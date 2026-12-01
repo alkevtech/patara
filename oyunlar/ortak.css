@@ -1,0 +1,71 @@
+/* Patara Oyunları · BIOBUZZ · ortak görünüm */
+:root {
+  --paper: #f1eadc;
+  --sheet: #fffaf0;
+  --ink: #171411;
+  --ink-soft: rgba(23, 20, 17, .68);
+  --ink-faint: rgba(23, 20, 17, .16);
+  --amber: #e8a33d;
+  --amber-deep: #b8741a;
+  --honey: #f4c430;
+  --leaf: #5e9b3f;
+  --brush: "Caveat Brush", "Comic Sans MS", cursive;
+  --serif: "Fraunces", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.45; overflow: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* oyun sayfası: üstte ince başlık, ortada sahne, altta ped şeridi */
+.oyun { display: grid; grid-template-rows: 46px minmax(0, 1fr) 54px; height: 100%; }
+.ust { display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.ust a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: var(--sheet); border: 2px solid var(--ink); border-radius: 99px; padding: 3px 12px 3px 8px; font-size: 14px; }
+.ust h1 { font-family: var(--brush); font-weight: 400; font-size: 26px; margin: 0; line-height: 1; }
+.ust .etiket { margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.sahne { display: grid; place-items: center; min-height: 0; }
+.kutu { position: relative; }
+#oyun { display: block; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--sheet); box-shadow: 4px 5px 0 var(--ink-faint); touch-action: none; }
+
+/* bilgi paneli: menü, seviye sonu, oyun sonu */
+.panel { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(241, 234, 220, .55); border-radius: 14px; }
+.panel .kart { width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; padding: 20px 24px; box-shadow: 4px 5px 0 var(--ink-faint); }
+.panel h2 { font-family: var(--brush); font-weight: 400; font-size: 40px; line-height: 1; margin: 0 0 6px; }
+.panel p { margin: 6px 0; }
+.panel small, .panel .ust-yazi { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber-deep); }
+.panel .tuslar { display: grid; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+.panel .tuslar li { display: flex; align-items: center; gap: 10px; }
+.panel .bilgi { background: #eef4e3; border: 2px dashed var(--leaf); border-radius: 10px; padding: 8px 12px; margin: 12px 0 4px; font-size: 15px; }
+.panel .secenek { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.panel .secenek span { border: 2px solid var(--ink); border-radius: 99px; padding: 4px 12px; font-size: 15px; background: var(--sheet); }
+.panel .secenek span.on { background: var(--honey); box-shadow: 2px 2px 0 var(--ink); }
+.panel .basla { margin-top: 12px; font-family: var(--brush); font-size: 24px; animation: nabiz 1.4s ease-in-out infinite; }
+.panel .yildiz { font-size: 34px; letter-spacing: 4px; color: var(--amber); }
+@keyframes nabiz { 50% { opacity: .55; } }
+
+kbd, .ped { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; font-family: var(--mono); font-size: 12.5px; font-weight: 500; padding: 2px 7px; border: 2px solid var(--ink); border-bottom-width: 3.5px; border-radius: 7px; background: var(--sheet); white-space: nowrap; }
+
+/* ped şeridi: Patara'nın hangi pedine dokunulduğunu canlı gösterir */
+.pedler { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; flex-wrap: wrap; }
+.pedler .baslik { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 4px; }
+.pedler .ped { opacity: .3; transition: background .08s, transform .08s; }
+.pedler .ped.kullan { opacity: 1; }
+.pedler .ped.bas { background: var(--honey); transform: translateY(2px); border-bottom-width: 2px; }
+.pedler .ayrac { width: 1px; height: 22px; background: var(--ink-faint); margin: 0 4px; }
+
+@media (max-width: 640px) {
+  .ust h1 { font-size: 21px; }
+  .ust .etiket { display: none; }
+  .panel h2 { font-size: 30px; }
+  .pedler .baslik { display: none; }
+}
+@media (max-height: 520px) {
+  .oyun { grid-template-rows: 38px minmax(0, 1fr) 44px; }
+  .panel .kart { padding: 12px 16px; font-size: 14px; }
+  .panel h2 { font-size: 28px; }
+  .panel .bilgi { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .panel .basla { animation: none; } }

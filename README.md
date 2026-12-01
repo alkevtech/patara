@@ -63,6 +63,21 @@ Klavyeyle de oynanır: kasabada `←` `→` (ya da `A` `D`) Patara'yı yürütü
 
 Adres parametreleri: `?tanitimsiz` tanıtımı atlar, `?sifirla` ilerlemeyi siler, `?istasyon=halka` doğrudan bir istasyonla açar.
 
+## Patara ile arı oyunları (BIOBUZZ)
+
+`oyunlar/` altında Patara Kart ile meyvelere dokunarak oynanan dört oyun var: <https://hakanatas.github.io/patara/oyunlar/>
+FIRST Tech Challenge 2026–27 sezon oyunu BIOBUZZ™'ın arı, polen, nektar, kovan ve biyolojik çeşitlilik temasından esinlenir (resmî FIRST içeriği değildir).
+Hepsi yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır: ↑ ↓ ← →, Space, Enter, sol tık, sağ tık. Altta canlı bir ped şeridi dokunulan pedi gösterir.
+
+| Oyun | Pedler | İçerik |
+| --- | --- | --- |
+| `ucus.html` Polen Uçuşu | ↑ ↓ | Arıyla uç, polen topla, ilaç bulutlarından kaç, kovana bal taşı; çeşitlilik bonusu |
+| `dans.html` Sallanma Dansı | ← ↓ ↑ → | Dört şeritli ritim oyunu; dansçı arı gerçek sallanma dansını yapar, sonunda yönü ve uzaklığı açıklanır |
+| `bahce.html` Tozlaşma Bahçesi | oklar · Space · Enter | Beş bahçelik bulmaca: polen al, aynı türden tomurcuğu tozlaştır; Enter dans ipucu |
+| `yaris.html` Kovan Yarışı | ← → · Space Enter (sol/sağ tık) | İki takım ya da robot arıya karşı: iki pede sırayla dokunarak kanat çırp |
+
+Ortak motor `oyunlar/ortak.js` (giriş, ölçekleme, ses, arı/çiçek/kovan çizimleri), görünüm `oyunlar/ortak.css`; çizimler Devre Kasabası'nın mürekkep setini (`cocuk/js/patara-cizim.js`) kullanır.
+
 ## Kaynaklar
 
 - Ürün deposu: <https://github.com/Robotistan/Patara-Board> (Apache‑2.0)
