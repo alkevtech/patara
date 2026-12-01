@@ -71,7 +71,7 @@ Yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır: ↑ ↓ ← 
 
 | Oyun | İçerik |
 | --- | --- |
-| `arena.html` BIOBUZZ Arenası | FTC maçı gibi: 20 sn otonom (pedlerle yazılan program, puanlar ×2), 100 sn sürücü fazı (tank sürüşü, kovana nişanlı atış, çiçek tozlaştırma, çeşitlilik bonusu), son 20 sn park. Üç zorlukta yapay zekâlı rakip robot |
+| `arena.html` BIOBUZZ Arenası | Resmî Yarışma Kılavuzu'na (TU11) göre 2'ye 2 maç: 30 sn AUTO (pedlerle yazılan program), 8 sn geçiş, 2 dk TELEOP. Kovanın yukarı bakan hücresine fırlatıp devirme (TIP, +20, insan oyuncu nektar sokar), son 60 sn çiçeklere nektar (G410), çiçek sahipliği ve en alttaki nektar bonusu, bahçe, ayrılma, yükleme bölgesinde park; G407 (en çok 4 öğe), G408, AUTO yarı saha faulü; Tablo 10-2 puanları ve Sürü / Polenleyici sıralama puanları. Sadeleştirme: devrilme eşiği yük birimiyle (polen 1, nektar 2; ≥ 7), sabit fırlatma menzili |
 | `atici.html` Kovan Atıcısı | 8 bölümlük eğik atış: açı, hız, rüzgâr, engeller, hareketli hedefler; hafif polen ve ağır nektar; her atıştan sonra menzil ve tepe yüksekliği (m) |
 
 Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır; görseller Devre Kasabası'nın mürekkep setiyle (`cocuk/js/patara-cizim.js`) çizilip Phaser dokusuna çevrilir. Ortak giriş, ses ve ped şeridi `oyunlar/ortak.js` içindedir.
