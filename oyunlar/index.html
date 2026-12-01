@@ -26,7 +26,7 @@
   .oyun-k { display: flex; flex-direction: column; text-decoration: none; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 5px 0 var(--ink-faint); transition: transform .12s, box-shadow .12s; }
   .oyun-k:hover, .oyun-k.sec { transform: translateY(-4px); box-shadow: 6px 9px 0 rgba(232, 163, 61, .55); }
   .oyun-k.sec { outline: 4px solid var(--amber); outline-offset: 3px; }
-  .oyun-k canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-bottom: 2.5px solid var(--ink); background: #fbf6e6; }
+  .oyun-k img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2.5px solid var(--ink); background: #fbf6e6; }
   .oyun-k .ic { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .oyun-k h2 { font-family: var(--brush); font-weight: 400; font-size: 30px; line-height: 1; margin: 0; }
   .oyun-k p { margin: 0; font-size: 15px; }
@@ -63,11 +63,11 @@
   </div>
 
   <nav class="oyunlar" aria-label="Oyunlar">
-    <a class="oyun-k" href="arena.html" data-ciz="arena"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+    <a class="oyun-k" href="arena.html"><img src="img/arena.jpg" alt="BIOBUZZ Arenası: üç boyutlu saha, kovan çerçevesi, çiçek kuleleri ve dört robot" loading="lazy"><div class="ic">
       <span class="meta">FTC 2026–27 kurallarıyla · 2'ye 2 · 10–14 yaş</span><h2>BIOBUZZ Arenası</h2>
       <p>Resmî BIOBUZZ maçı: 30 sn otonom (programını pedlerle yazarsın), 8 sn geçiş, 2 dk sürücü fazı. Polen ve nektarı kovanının yukarı bakan hücresine fırlat, kovanı devir (+20); son 60 sn nektarla çiçekleri sahiplen, yükleme bölgene park et. Sen ve yapay zekâ ortağın mavi, iki robot kırmızı ittifakta. Maç sonunda resmî puan tablosu ve sıralama puanları.</p>
       <span class="tus"><span class="ped">↑ ↓ ← →</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">SOL TIK</span><span class="ped">SAĞ TIK</span></span></div></a>
-    <a class="oyun-k" href="atici.html" data-ciz="atici"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+    <a class="oyun-k" href="atici.html"><img src="img/atici.jpg" alt="Kovan Atıcısı: fırlatıcılı robot, ağaç ve kovan" loading="lazy"><div class="ic">
       <span class="meta">eğik atış fiziği · 8 bölüm · 10–14 yaş</span><h2>Kovan Atıcısı</h2>
       <p>Fırlatıcının açısını ve hızını ayarla; rüzgârı, engelleri ve hareketli dalları hesaba kat. Hafif polen rüzgâra açık, ağır nektar daha isabetli. Her atıştan sonra menzil ve tepe yüksekliği metre olarak yazılır.</p>
       <span class="tus"><span class="ped">↑ ↓ açı</span><span class="ped">← → hız</span><span class="ped">SPACE</span><span class="ped">ENTER</span></span></div></a>
@@ -92,45 +92,6 @@
 (function () {
   const O = OYUN, C = PT.C;
   const kartlar = [...document.querySelectorAll('.oyun-k')];
-  /* küçük resimler: her kart kendi tuvaline 960 × 600 sahnenin yarısı ölçekte çizilir */
-  const SAHNE = {
-    arena(K, t) {
-      const ctx = O.ctx;
-      for (let r = 0; r < 7; r++) for (let c = 0; c < 11; c++) { ctx.fillStyle = (r + c) % 2 ? '#d9d6cf' : '#cfcbc3'; ctx.fillRect(c * 90, r * 90, 90, 90); }
-      ctx.fillStyle = '#b9d3e8'; ctx.fillRect(0, 420, 200, 180); ctx.fillStyle = '#efc2b6'; ctx.fillRect(760, 0, 200, 180);
-      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) { const x = 480 + c * 44 + (r % 2 ? 22 : 0), y = 300 + r * 38; if (Math.hypot(x - 480, y - 300) < 100) O.petek(x, y, 24, (r + c + 9) % 3 !== 0, { kalin: 2.4 }); }
-      [[180, 160], [300, 470], [700, 450], [820, 300], [260, 300]].forEach(([x, y], i) => K.circle(x, y, 15, { lit: i % 2 ? '#f08c3a' : '#f4c430', w: 2.4 }));
-      const u = (t * 0.5) % 1, bx = 200 + u * 160, by = 470 - u * 80;
-      ctx.save(); ctx.setLineDash([6, 10]); ctx.strokeStyle = '#3a9a3a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(bx + 50, by - 25); ctx.lineTo(480, 300); ctx.stroke(); ctx.restore();
-      K.rot(bx, by, -0.46, () => { K.shape(`M${bx - 48} ${by - 44} L ${bx + 48} ${by - 44} L ${bx + 48} ${by + 44} L ${bx - 48} ${by + 44} Z`, { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#3f7fd1'; ctx.fillRect(bx - 52, by - 48, 104, 12); ctx.fillRect(bx - 52, by + 36, 104, 12); K.circle(bx, by, 18, { lit: '#f4c430', w: 2.4, hatch: false }); });
-      K.rot(780, 140, 2.3, () => { K.shape('M732 96 L 828 96 L 828 184 L 732 184 Z', { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#d14a3f'; ctx.fillRect(728, 92, 104, 12); ctx.fillRect(728, 176, 104, 12); });
-    },
-    atici(K, t) {
-      const ctx = O.ctx, g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, '#fdf3d6'); g.addColorStop(1, '#eef5df');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 600); ctx.fillStyle = '#7fb35a'; ctx.fillRect(0, 520, 960, 80);
-      ctx.strokeStyle = '#171411'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 520); ctx.lineTo(960, 520); ctx.stroke();
-      K.shape('M60 430 L 230 430 L 230 490 L 60 490 Z', { lit: '#3f7fd1', w: 3 }); K.circle(100, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false }); K.circle(195, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false });
-      K.rot(150, 425, -0.75, () => K.shape('M150 413 L 270 413 L 270 437 L 150 437 Z', { lit: '#b9bfc9', w: 2.6 }));
-      ctx.fillStyle = '#7a5434'; ctx.fillRect(600, 300, 26, 220); K.circle(613, 260, 90, { lit: '#6aa84f', w: 3 });
-      O.kovan(820, 520, 1.3);
-      const f = (t * 0.45) % 1, x = 240 + f * 580, y = 330 - Math.sin(f * Math.PI) * 300 + f * 120;
-      ctx.fillStyle = 'rgba(23,20,17,.45)'; for (let i = 0; i < 10; i++) { const ff = i / 10 * 0.45; ctx.beginPath(); ctx.arc(240 + ff * 580, 330 - Math.sin(ff * Math.PI) * 300 + ff * 120, 6, 0, 7); ctx.fill(); }
-      K.circle(x, y, 18, { lit: f > 0.5 ? '#f08c3a' : '#f4c430', w: 2.6 });
-    },
-  };
-  const tuvaller = kartlar.map((k) => ({ cv: k.querySelector('canvas'), ad: k.dataset.ciz }));
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function ciz(now) {
-    const t = now / 1000;
-    tuvaller.forEach(({ cv, ad }) => {
-      const K = O.tuval(cv); K.t = t;
-      O.ctx.setTransform(cv.width / 960, 0, 0, cv.height / 600, 0, 0);
-      try { SAHNE[ad](K, t); } catch (e) { console.error(e); }
-    });
-    if (!azHareket) requestAnimationFrame(ciz);
-  }
-  requestAnimationFrame(ciz);
-
   /* Patara ile gezinme: ← → (↑ ↓) seç, SPACE / ENTER aç */
   let sec = -1;
   const isaretle = (i) => { sec = (i + kartlar.length) % kartlar.length; kartlar.forEach((k, j) => k.classList.toggle('sec', j === sec)); kartlar[sec].focus({ preventScroll: true }); kartlar[sec].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); O.ses.tik(); };
