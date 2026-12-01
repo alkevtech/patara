@@ -63,6 +63,19 @@ Klavyeyle de oynanır: kasabada `←` `→` (ya da `A` `D`) Patara'yı yürütü
 
 Adres parametreleri: `?tanitimsiz` tanıtımı atlar, `?sifirla` ilerlemeyi siler, `?istasyon=halka` doğrudan bir istasyonla açar.
 
+## Patara ile BIOBUZZ oyunları (ortaokul)
+
+`oyunlar/` altında Patara Kart ile oynanan, ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için iki oyun var: <https://hakanatas.github.io/patara/oyunlar/>
+FIRST Tech Challenge 2026–27 sezon oyunu BIOBUZZ™'ın arı, polen, nektar, kovan ve biyolojik çeşitlilik temasından esinlenir (resmî FIRST içeriği değildir).
+Yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır: ↑ ↓ ← →, Space, Enter, sol tık, sağ tık. Altta canlı bir ped şeridi dokunulan pedi gösterir.
+
+| Oyun | İçerik |
+| --- | --- |
+| `arena.html` BIOBUZZ Arenası | Resmî Yarışma Kılavuzu'na (TU11) göre 2'ye 2 maç: 30 sn AUTO (pedlerle yazılan program), 8 sn geçiş, 2 dk TELEOP. Kovanın yukarı bakan hücresine fırlatıp devirme (TIP, +20, insan oyuncu nektar sokar), son 60 sn çiçeklere nektar (G410), çiçek sahipliği ve en alttaki nektar bonusu, bahçe, ayrılma, yükleme bölgesinde park; G407 (en çok 4 öğe), G408, AUTO yarı saha faulü; Tablo 10-2 puanları ve Sürü / Polenleyici sıralama puanları. Sadeleştirme: devrilme eşiği yük birimiyle (polen 1, nektar 2; ≥ 7), sabit fırlatma menzili |
+| `atici.html` Kovan Atıcısı | 8 bölümlük eğik atış: açı, hız, rüzgâr, engeller, hareketli hedefler; hafif polen ve ağır nektar; her atıştan sonra menzil ve tepe yüksekliği (m) |
+
+Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır; görseller Devre Kasabası'nın mürekkep setiyle (`cocuk/js/patara-cizim.js`) çizilip Phaser dokusuna çevrilir. Ortak giriş, ses ve ped şeridi `oyunlar/ortak.js` içindedir.
+
 ## Kaynaklar
 
 - Ürün deposu: <https://github.com/Robotistan/Patara-Board> (Apache‑2.0)
@@ -72,4 +85,5 @@ Adres parametreleri: `?tanitimsiz` tanıtımı atlar, `?sifirla` ilerlemeyi sile
 ## Üçüncü taraf
 
 - Three.js r170 (MIT) — `vendor/three/` (bkz. `vendor/three/LICENSE`)
+- Phaser 3.90.0 (MIT) — `vendor/phaser/` (bkz. `vendor/phaser/LICENSE.md`)
 - Fraunces ve Instrument Sans (SIL Open Font License) — `assets/fonts/`

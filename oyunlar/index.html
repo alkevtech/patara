@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patara ile BIOBUZZ Oyunları</title>
+<meta name="description" content="Patara Kart ile oynanan FTC tarzı oyunlar: BIOBUZZ Arenası (otonom programlama ve robot maçı) ve Kovan Atıcısı (eğik atış fiziği). Ortaokul için.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<style>
+  body { overflow: auto; }
+  .sayfa { max-width: 1120px; margin: 0 auto; padding: 18px 18px 40px; }
+  .ust { padding: 0; margin-bottom: 18px; }
+  .giris { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-bottom: 22px; }
+  .giris h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: .95; margin: 0 0 10px; }
+  .giris p { margin: 0 0 8px; font-size: 18px; max-width: 46ch; }
+  .giris .not { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--ink-soft); }
+  .hazirlik { background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; padding: 14px 18px; box-shadow: 4px 5px 0 var(--ink-faint); }
+  .hazirlik h2 { font-family: var(--brush); font-weight: 400; font-size: 26px; margin: 0 0 6px; }
+  .hazirlik ol { margin: 0; padding-left: 20px; }
+  .hazirlik li { margin: 4px 0; }
+  .oyunlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .oyun-k { display: flex; flex-direction: column; text-decoration: none; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 5px 0 var(--ink-faint); transition: transform .12s, box-shadow .12s; }
+  .oyun-k:hover, .oyun-k.sec { transform: translateY(-4px); box-shadow: 6px 9px 0 rgba(232, 163, 61, .55); }
+  .oyun-k.sec { outline: 4px solid var(--amber); outline-offset: 3px; }
+  .oyun-k canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-bottom: 2.5px solid var(--ink); background: #fbf6e6; }
+  .oyun-k .ic { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .oyun-k h2 { font-family: var(--brush); font-weight: 400; font-size: 30px; line-height: 1; margin: 0; }
+  .oyun-k p { margin: 0; font-size: 15px; }
+  .oyun-k .meta { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--amber-deep); }
+  .oyun-k .tus { display: flex; gap: 4px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+  .oyun-k .tus .ped { font-size: 11px; min-width: 0; padding: 1px 6px; }
+  .gezin { text-align: center; margin: 16px 0 26px; font-family: var(--brush); font-size: 22px; }
+  .alt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 15px; }
+  .alt section { border-top: 2px solid var(--ink-faint); padding-top: 10px; }
+  .alt h3 { font-family: var(--brush); font-weight: 400; font-size: 24px; margin: 0 0 4px; }
+  .alt p { margin: 4px 0; }
+  @media (max-width: 960px) { .giris { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .oyunlar, .alt { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
+  <div class="giris">
+    <div>
+      <h1>Patara ile BIOBUZZ oyunları</h1>
+      <p>Patara bilgisayara <b>klavye ve fare</b> olarak bağlanır. Kıskaçla bir muzu yukarı ok tuşuna, bir elmayı Space'e çevir; bu oyunları meyvelere dokunarak oyna. Ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için.</p>
+      <p class="not">Hepsi ↑ ↓ ← → · SPACE · ENTER · sol tık · sağ tık ile oynanır: Patara'nın pedlerinin gönderdiği tuşlar.</p>
+    </div>
+    <div class="hazirlik">
+      <h2>Oynamadan önce</h2>
+      <ol>
+        <li>Patara'yı USB kablosuyla bilgisayara tak.</li>
+        <li>Oyunun kartında yazan pedlere kıskaçla meyve bağla.</li>
+        <li>Siyah GND kablosunu eline al.</li>
+        <li>Oyunu aç ve bir meyveye dokun: alttaki ped şeridinde o ped yanmalı.</li>
+      </ol>
+    </div>
+  </div>
+
+  <nav class="oyunlar" aria-label="Oyunlar">
+    <a class="oyun-k" href="arena.html" data-ciz="arena"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+      <span class="meta">FTC 2026–27 kurallarıyla · 2'ye 2 · 10–14 yaş</span><h2>BIOBUZZ Arenası</h2>
+      <p>Resmî BIOBUZZ maçı: 30 sn otonom (programını pedlerle yazarsın), 8 sn geçiş, 2 dk sürücü fazı. Polen ve nektarı kovanının yukarı bakan hücresine fırlat, kovanı devir (+20); son 60 sn nektarla çiçekleri sahiplen, yükleme bölgene park et. Sen ve yapay zekâ ortağın mavi, iki robot kırmızı ittifakta. Maç sonunda resmî puan tablosu ve sıralama puanları.</p>
+      <span class="tus"><span class="ped">↑ ↓ ← →</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">SOL TIK</span><span class="ped">SAĞ TIK</span></span></div></a>
+    <a class="oyun-k" href="atici.html" data-ciz="atici"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+      <span class="meta">eğik atış fiziği · 8 bölüm · 10–14 yaş</span><h2>Kovan Atıcısı</h2>
+      <p>Fırlatıcının açısını ve hızını ayarla; rüzgârı, engelleri ve hareketli dalları hesaba kat. Hafif polen rüzgâra açık, ağır nektar daha isabetli. Her atıştan sonra menzil ve tepe yüksekliği metre olarak yazılır.</p>
+      <span class="tus"><span class="ped">↑ ↓ açı</span><span class="ped">← → hız</span><span class="ped">SPACE</span><span class="ped">ENTER</span></span></div></a>
+  </nav>
+  <p class="gezin">Patara ile seç: ← → oyun seç · SPACE ya da ENTER aç</p>
+
+  <div class="alt">
+    <section>
+      <h3>Sınıfta</h3>
+      <p>Bir Patara ile 2–3 öğrenci oynar: biri sürücü (sol kol: oklar), biri operatör (sağ kol: SPACE, ENTER, tıklar). Arena'da otonom planı birlikte yazılır; tıpkı FTC'de olduğu gibi strateji, kodlama ve sürüş ayrı roller olur. Kovan Atıcısı'nda öğrenciler atış ölçümlerini tabloya yazıp açı–menzil ilişkisini kendileri bulabilir.</p>
+    </section>
+    <section>
+      <h3>BIOBUZZ hakkında</h3>
+      <p>Oyunlar, FIRST Tech Challenge'ın 2026–27 sezon oyunu BIOBUZZ™ ve FIRST CANOPY™ sezonunun biyolojik çeşitlilik temasından esinlenmiştir. Resmî FIRST içeriği değildir; BIOBUZZ ve FIRST, FIRST'ün markalarıdır. Türkiye'deki sezon için: <a href="https://ftcturkiye.org/">ftcturkiye.org</a>.</p>
+      <p>Daha fazlası: <a href="../cocuk/">Devre Kasabası</a> · <a href="../">Patara Kart</a></p>
+    </section>
+  </div>
+</div>
+<script src="../cocuk/js/patara-cizim.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function () {
+  const O = OYUN, C = PT.C;
+  const kartlar = [...document.querySelectorAll('.oyun-k')];
+  /* küçük resimler: her kart kendi tuvaline 960 × 600 sahnenin yarısı ölçekte çizilir */
+  const SAHNE = {
+    arena(K, t) {
+      const ctx = O.ctx;
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 11; c++) { ctx.fillStyle = (r + c) % 2 ? '#d9d6cf' : '#cfcbc3'; ctx.fillRect(c * 90, r * 90, 90, 90); }
+      ctx.fillStyle = '#b9d3e8'; ctx.fillRect(0, 420, 200, 180); ctx.fillStyle = '#efc2b6'; ctx.fillRect(760, 0, 200, 180);
+      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) { const x = 480 + c * 44 + (r % 2 ? 22 : 0), y = 300 + r * 38; if (Math.hypot(x - 480, y - 300) < 100) O.petek(x, y, 24, (r + c + 9) % 3 !== 0, { kalin: 2.4 }); }
+      [[180, 160], [300, 470], [700, 450], [820, 300], [260, 300]].forEach(([x, y], i) => K.circle(x, y, 15, { lit: i % 2 ? '#f08c3a' : '#f4c430', w: 2.4 }));
+      const u = (t * 0.5) % 1, bx = 200 + u * 160, by = 470 - u * 80;
+      ctx.save(); ctx.setLineDash([6, 10]); ctx.strokeStyle = '#3a9a3a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(bx + 50, by - 25); ctx.lineTo(480, 300); ctx.stroke(); ctx.restore();
+      K.rot(bx, by, -0.46, () => { K.shape(`M${bx - 48} ${by - 44} L ${bx + 48} ${by - 44} L ${bx + 48} ${by + 44} L ${bx - 48} ${by + 44} Z`, { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#3f7fd1'; ctx.fillRect(bx - 52, by - 48, 104, 12); ctx.fillRect(bx - 52, by + 36, 104, 12); K.circle(bx, by, 18, { lit: '#f4c430', w: 2.4, hatch: false }); });
+      K.rot(780, 140, 2.3, () => { K.shape('M732 96 L 828 96 L 828 184 L 732 184 Z', { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#d14a3f'; ctx.fillRect(728, 92, 104, 12); ctx.fillRect(728, 176, 104, 12); });
+    },
+    atici(K, t) {
+      const ctx = O.ctx, g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, '#fdf3d6'); g.addColorStop(1, '#eef5df');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 600); ctx.fillStyle = '#7fb35a'; ctx.fillRect(0, 520, 960, 80);
+      ctx.strokeStyle = '#171411'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 520); ctx.lineTo(960, 520); ctx.stroke();
+      K.shape('M60 430 L 230 430 L 230 490 L 60 490 Z', { lit: '#3f7fd1', w: 3 }); K.circle(100, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false }); K.circle(195, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false });
+      K.rot(150, 425, -0.75, () => K.shape('M150 413 L 270 413 L 270 437 L 150 437 Z', { lit: '#b9bfc9', w: 2.6 }));
+      ctx.fillStyle = '#7a5434'; ctx.fillRect(600, 300, 26, 220); K.circle(613, 260, 90, { lit: '#6aa84f', w: 3 });
+      O.kovan(820, 520, 1.3);
+      const f = (t * 0.45) % 1, x = 240 + f * 580, y = 330 - Math.sin(f * Math.PI) * 300 + f * 120;
+      ctx.fillStyle = 'rgba(23,20,17,.45)'; for (let i = 0; i < 10; i++) { const ff = i / 10 * 0.45; ctx.beginPath(); ctx.arc(240 + ff * 580, 330 - Math.sin(ff * Math.PI) * 300 + ff * 120, 6, 0, 7); ctx.fill(); }
+      K.circle(x, y, 18, { lit: f > 0.5 ? '#f08c3a' : '#f4c430', w: 2.6 });
+    },
+  };
+  const tuvaller = kartlar.map((k) => ({ cv: k.querySelector('canvas'), ad: k.dataset.ciz }));
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ciz(now) {
+    const t = now / 1000;
+    tuvaller.forEach(({ cv, ad }) => {
+      const K = O.tuval(cv); K.t = t;
+      O.ctx.setTransform(cv.width / 960, 0, 0, cv.height / 600, 0, 0);
+      try { SAHNE[ad](K, t); } catch (e) { console.error(e); }
+    });
+    if (!azHareket) requestAnimationFrame(ciz);
+  }
+  requestAnimationFrame(ciz);
+
+  /* Patara ile gezinme: ← → (↑ ↓) seç, SPACE / ENTER aç */
+  let sec = -1;
+  const isaretle = (i) => { sec = (i + kartlar.length) % kartlar.length; kartlar.forEach((k, j) => k.classList.toggle('sec', j === sec)); kartlar[sec].focus({ preventScroll: true }); kartlar[sec].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); O.ses.tik(); };
+  addEventListener('keydown', (e) => {
+    const yon = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (yon) { e.preventDefault(); isaretle(sec < 0 ? 0 : sec + yon); return; }
+    if ((e.key === ' ' || e.key === 'Enter') && sec >= 0) { e.preventDefault(); location.href = kartlar[sec].getAttribute('href'); }
+  });
+})();
+</script>
+</body>
+</html>
