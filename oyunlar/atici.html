@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kovan Yarışı · Patara Oyunları</title>
-<meta name="description" content="İki arı, iki takım: pedlere sırayla dokunarak kanat çırp, nektarı kovana ilk sen taşı.">
+<title>Kovan Atıcısı · Patara Oyunları</title>
+<meta name="description" content="Eğik atış fiziği: açıyı, hızı ve rüzgârı ayarla, polen ve nektarı kovanlara fırlat. Patara Kart ile oynanan 8 bölümlük oyun.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,12 +13,13 @@
 </head>
 <body>
 <div class="oyun">
-  <header class="ust"><a href="./">← Oyunlar</a><h1>Kovan Yarışı</h1><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
-  <main class="sahne"><div class="kutu"><canvas id="oyun" aria-label="Kovan Yarışı oyun alanı"></canvas><div class="panel" id="panel" aria-live="polite" hidden></div></div></main>
+  <header class="ust"><a href="./">← Oyunlar</a><h1>Kovan Atıcısı</h1><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
+  <main class="sahne"><div class="kutu" id="kok" role="application" aria-label="Kovan Atıcısı oyun alanı"><div class="panel" id="panel" aria-live="polite" hidden></div></div></main>
   <footer class="pedler" aria-label="Patara pedleri: basılan ped yanar"></footer>
 </div>
+<script src="../vendor/phaser/phaser.min.js"></script>
 <script src="../cocuk/js/patara-cizim.js"></script>
 <script src="ortak.js"></script>
-<script src="js/yaris.js"></script>
+<script src="js/atici.js"></script>
 </body>
 </html>

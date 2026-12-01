@@ -51,6 +51,8 @@
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => Object.keys(held).forEach((a) => { held[a] = false; yak(a, false); }));
   /* bu karede basılan tuşlar (tuşun basıldığı an da gelir: ritim oyunu için) */
+  /* Phaser sahneleri kendi döngüsünde her karede bir kez çağırır */
+  O.kareAl = () => { kare = gelen.splice(0); return kare; };
   O.bas = (...as) => kare.some((x) => as.includes(x.a));
   O.basilar = () => kare;
   O.basili = (a) => !!held[a];
@@ -238,6 +240,17 @@
       // dolgu kenarsız, yalnız üst çizgi çizilir: döşemeler arasında dikey çizgi kalmasın
       for (let i = 0; i < 2; i++) K.at(off + i * W - 0.5, 0, 1, () => { K.shape(ust + ' L 961 600 L -1 600 Z', { lit: col, w: 0, hatchK: 0.5 }); K.line(ust, { w: 2.2, trace: false }); });
     });
+  };
+
+  /* mürekkep çizimini Phaser dokusuna çevir: ciz(K) w×h kutuya (R kat çözünürlük) çizer */
+  O.doku = (sahne, ad, w, h, ciz, R = 2) => {
+    const el = document.createElement('canvas'); el.width = Math.ceil(w * R); el.height = Math.ceil(h * R);
+    const eski = [ctx, K], K2 = O.tuval(el); O.ctx.setTransform(R, 0, 0, R, 0, 0); K2.t = 0;
+    ciz(K2, O.ctx);
+    if (eski[0]) { ctx = O.ctx = eski[0]; K = O.K = eski[1]; }
+    if (sahne.textures.exists(ad)) sahne.textures.remove(ad);
+    sahne.textures.addCanvas(ad, el);
+    return ad;
   };
 
   /* ── oyun döngüsü: menu → oyna → bitti ── */

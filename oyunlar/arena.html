@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Polen Uçuşu · Patara Oyunları</title>
-<meta name="description" content="Arı Vızvız ile çiçekten çiçeğe uç, polen topla, ilaç bulutlarından kaç ve kovana bal taşı. Patara ile iki pedle oynanır.">
+<title>BIOBUZZ Arenası · Patara Oyunları</title>
+<meta name="description" content="FTC tarzı robot maçı: otonom programını yaz, robotunu sür, polen ve nektarı kovana fırlat, çiçekleri tozlaştır. Patara Kart ile oynanır.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,12 +13,13 @@
 </head>
 <body>
 <div class="oyun">
-  <header class="ust"><a href="./">← Oyunlar</a><h1>Polen Uçuşu</h1><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
-  <main class="sahne"><div class="kutu"><canvas id="oyun" aria-label="Polen Uçuşu oyun alanı"></canvas><div class="panel" id="panel" aria-live="polite" hidden></div></div></main>
+  <header class="ust"><a href="./">← Oyunlar</a><h1>BIOBUZZ Arenası</h1><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
+  <main class="sahne"><div class="kutu" id="kok" role="application" aria-label="BIOBUZZ Arenası oyun alanı"><div class="panel" id="panel" aria-live="polite" hidden></div></div></main>
   <footer class="pedler" aria-label="Patara pedleri: basılan ped yanar"></footer>
 </div>
+<script src="../vendor/phaser/phaser.min.js"></script>
 <script src="../cocuk/js/patara-cizim.js"></script>
 <script src="ortak.js"></script>
-<script src="js/ucus.js"></script>
+<script src="js/arena.js"></script>
 </body>
 </html>
