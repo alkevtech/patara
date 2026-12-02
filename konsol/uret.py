@@ -56,10 +56,11 @@ VIDA_DELIK = 2.8
 PUL_CUKUR_R = 3.4    # M2.5 pul (DIN 125: Ø6 x 0.5) + tel
 PUL_CUKUR_DERIN = 0.9
 
-# Tuş vidaları (M4 bombe başlı, ISO 7380, M4 x 8)
+# Tuş vidaları (M4 x 10 bombe başlı, ISO 7380) ve M4 fiberli somun (DIN 985, 5 mm): vida ucu z=0.3'te,
+# naylon halkanın içinden geçer ama alttan taşmaz
 M4_DELIK = 4.4
 M4_SOMUN_AA = 7.3    # M4 somun (anahtar ağzı 7) + tolerans
-M4_TAVAN = 7.0       # somun yuvasının tavanı: tel 0.5 + pul 0.8 + somun 3.2 bunun altına
+M4_TAVAN = 7.0       # somun yuvasının tavanı: tel 0.5 + pul 0.8, altında 5.7 mm somun yeri (fiberli somun 5.0)
 M4_PUL_R = 4.9       # M4 pul (Ø9) + tel halkası için yuvarlak kısım
 M4_PUL_KAT = 1.3     # tavanın altında yuvarlak kısmın yüksekliği
 ADA_YUKSEK = 1.2     # hap adacığı yüzeyden bu kadar yükselir
