@@ -78,14 +78,15 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Konsol (3B baskı)
 
-`konsol/`: Patara'nın vidalarla takıldığı, bakır bant pedli oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her pedin ortasından izole bandın üstünde bir GND şeridi geçtiği için tek parmakla dokunmak yeter. Pedler Patara'ya üst yüzeydeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır; kablonun iki ucu da "J" kıvrılıp pul ve vidayla sıkıştırılır. Patara yüzü yukarı yuvaya oturur, sekiz M2,5 topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
+`konsol/`: Patara'nın vidalarla takıldığı, bakır bant pedli oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her pedin ortasından izole bandın üstünde bir GND şeridi geçtiği için tek parmakla dokunmak yeter. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile somun yuvalarından uzak bulunur); kablonun iki ucu da "J" kıvrılıp pul ve vidayla sıkıştırılır. Patara yüzü yukarı yuvaya oturur, sekiz M2,5 topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
 
 | Dosya | İçerik |
 | --- | --- |
 | `konsol/index.html` | 3B önizleme (adım adım kurulum), malzeme listesi, baskı ayarları |
 | `konsol/uret.py` | Bütün STL'leri üreten parametrik betik (`pip install manifold3d shapely trimesh numpy`) |
 | `konsol/veri/patara-kart.json` | Kartın STEP modelinden (EasyEDA Pro) çıkarılan dış hattı, delikleri ve arka yüz parçaları (mm) |
-| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar), tek parça, 2 kama, 8 topuz, deneme parçası |
+| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar), her biri gövde + aksan (çok renkli baskı); tek parça, 2 kama, 8 topuz, deneme parçası |
+| `konsol/gorsel/` | Önizleme görüntüleri |
 
 ## Kaynaklar
 

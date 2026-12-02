@@ -55,7 +55,7 @@
   <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">3B baskı · bakır bant · kablo yok</span></header>
   <div class="giris">
     <h1>Patara Konsol</h1>
-    <p>Patara'yı konsolun yuvasına koy, sekiz topuzu elle sık: sol tarafta <b>↑ ↓ ← →</b>, sağda <b>SPACE</b> ve <b>ENTER</b>. Pedler bakır banttan, bağlantılar ince tek damarlı kabloyla; kablolar yüzeydeki kanallardan geçer, iki ucu da vida ve pulla sıkıştırılır. Her pedin ortasından geçen GND şeridi sayesinde tek parmakla dokunmak yeter.</p>
+    <p>Patara'yı konsolun yuvasına koy, sekiz topuzu elle sık: sol tarafta <b>↑ ↓ ← →</b>, sağda <b>SPACE</b> ve <b>ENTER</b>. Pedler bakır banttan, bağlantılar ince tek damarlı kabloyla. Kablolar alt yüzdeki kanallardan geçer ve yalnızca Patara'nın ve pedlerin altından yukarı çıkar, üstten görünmez; iki ucu da vida ve pulla sıkıştırılır. Her pedin ortasından geçen GND şeridi sayesinde tek parmakla dokunmak yeter.</p>
     <p>Ölçüler Patara'nın kendi 3B modelinden (STEP) alındı. Kartın arkasındaki parçalar için cep var; her Patara aynı yuvaya oturur.</p>
   </div>
 
@@ -75,21 +75,25 @@
 
   <h2>Dosyalar</h2>
   <div class="indir">
-    <a href="stl/patara-konsol-sol.stl" download>sol yarı (STL)</a>
-    <a href="stl/patara-konsol-sag.stl" download>sağ yarı (STL)</a>
+    <a href="stl/patara-konsol-sol-govde.stl" download>sol gövde</a>
+    <a href="stl/patara-konsol-sol-aksan.stl" download>sol aksan</a>
+    <a href="stl/patara-konsol-sag-govde.stl" download>sağ gövde</a>
+    <a href="stl/patara-konsol-sag-aksan.stl" download>sağ aksan</a>
     <a href="stl/patara-konsol-kama-x2.stl" download>kama × 2</a>
     <a href="stl/patara-konsol-topuz-x8.stl" download>topuz × 8</a>
     <a href="stl/patara-konsol-deneme.stl" download>deneme parçası</a>
-    <a href="stl/patara-konsol-tek-parca.stl" download>tek parça (300 mm tabla)</a>
+    <a href="stl/patara-konsol-tek-parca-govde.stl" download>tek parça gövde</a>
+    <a href="stl/patara-konsol-tek-parca-aksan.stl" download>tek parça aksan</a>
   </div>
-  <p class="uyari"><b>Önce deneme parçasını bas</b> (yaklaşık 15 dk): sol kolun köşesi. Patara'nın sol kolunu yuvaya koy; beş delik vida deliklerinin tam üstüne gelmeli, kart yuvaya boşluksuz ama zorlamadan girmeli. Elindeki kablo kanala bastırınca oturmalı ve yüzeyden taşmamalı. Sıkıysa <code>uret.py</code> içinde <code>BOSLUK</code> değerini 0.4'ten 0.6'ya, kanal dar gelirse <code>KABLO_EN</code> değerini 1.5'ten 1.7'ye çıkar.</p>
+  <p class="uyari"><b>Önce deneme parçasını bas</b> (yaklaşık 15 dk): sol kolun köşesi. Patara'nın sol kolunu yuvaya koy; beş delik vida deliklerinin tam üstüne gelmeli, kart yuvaya boşluksuz ama zorlamadan girmeli. Alttaki kanala elindeki kablo bastırınca oturmalı ve yüzeyden taşmamalı. Sıkıysa <code>uret.py</code> içinde <code>BOSLUK</code> değerini 0.4'ten 0.6'ya, kanal dar gelirse <code>KABLO_EN</code> değerini 1.5'ten 1.7'ye çıkar.</p>
 
   <div class="izgara">
     <div class="kutu">
       <h3>Malzemeler</h3>
       <table>
         <tr><th>Parça</th><th>Adet</th><th>Not</th></tr>
-        <tr><td>PLA ya da PETG filament</td><td>~320 g</td><td>iki yarı + küçük parçalar</td></tr>
+        <tr><td>PLA filament, ana renk</td><td>~320 g</td><td>gövde (öneri: kırık beyaz ya da açık gri)</td></tr>
+        <tr><td>PLA filament, aksan rengi</td><td>~5 g</td><td>ped çerçeveleri, yuva çizgisi, yazılar (öneri: Patara yeşili)</td></tr>
         <tr><td>Tek damarlı kablo, 24 AWG (Ø0,5 mm iletken)</td><td>~1,5 m</td><td>6 renkli + siyah (GND); jumper ya da zil teli</td></tr>
         <tr><td>Bakır bant, iletken yapışkanlı, 25 mm</td><td>~40 cm</td><td>tuş pedleri</td></tr>
         <tr><td>Bakır bant, iletken yapışkanlı, 6 mm</td><td>~60 cm</td><td>GND şeritleri</td></tr>
@@ -109,6 +113,7 @@
         <tr><td>Katman</td><td>0,2 mm</td></tr>
         <tr><td>Duvar</td><td>3</td></tr>
         <tr><td>Doluluk</td><td>%15 (topuz %40)</td></tr>
+        <tr><td>Renk</td><td>gövde ve aksan dosyalarını birlikte aç, "tek nesne, çok parça" olarak yükle, aksana ikinci rengi ata</td></tr>
         <tr><td>Destek</td><td>gerekmez; parçalar düz yüzleri tablada olacak şekilde basılır</td></tr>
         <tr><td>Tabla</td><td>her yarı 148 × 141 mm, 220 mm tablaya sığar</td></tr>
       </table>
@@ -118,14 +123,14 @@
 
   <h2>Kurulum</h2>
   <ol class="kurulum">
-    <li><b>Bas ve birleştir.</b> İki yarıyı yan yana koy, alttaki papyon yuvalarına iki kamayı yapıştırıcıyla bastır. Sekiz lastik ayağı alttaki yuvarlak izlere yapıştır.</li>
-    <li><b>Somunlar.</b> Konsolu ters çevir; on altı altıgen yuvaya birer M2,5 somun it. Somun yuvanın dibine kadar girer, vida sıkılınca kendini çeker.</li>
-    <li><b>Kabloları kes.</b> Boylar (iki uca 3'er cm pay dahil): UP 14 cm, LEFT 22, RIGHT 8, DOWN 13, SPACE 13, ENTER 13, iki GND 15'er cm. Her kablonun iki ucundan 12 mm yalıtım soy.</li>
-    <li><b>Kanallara döşe.</b> Kabloyu kanala parmakla ya da bir kalem kapağıyla bastır. <b>Önce UP</b>: kesişme yerindeki çukura insin, LEFT kablosu onun üstünden geçer. Gerekirse kanal başına bir damla sıcak silikon.</li>
-    <li><b>Patara tarafı uç.</b> Soyulmuş ucu yuvadaki vida deliğinin çevresine "J" gibi kıvır (ucu kendi üstüne binmesin), yuvarlak çukura yatır, üstüne bir pul koy. Kart takılınca ped halkası pulu tele bastırır.</li>
-    <li><b>Ped tarafı uç.</b> Soyulmuş ucu ped vidasının çevresindeki halka oluğuna aynı şekilde kıvır. Üstüne bakır bant pedi yapıştır (25 mm kareler; SPACE 50 × 32, ENTER 30 × 26), vida deliğini bizle del, pul ve M2,5 × 8 vidayla alttaki somuna sık. Vida başı da pedin bir parçasıdır.</li>
-    <li><b>GND şeridi.</b> Pedlerin ortasındaki ince oluk boyunca, yalnızca pedlerin üstüne 9–10 mm izole bant (19 mm'lik bandı ortadan kes), sonra oluğun tamamına 6 mm bakır bant yapıştır. Şerit, pedlerin altındaki GND vidasında biter: GND kablosunun ucu orada aynı vida-pul yöntemiyle şeride sıkıştırılır. Şeritlerin kesiştiği yerde bakır bakırın üstüne binsin.</li>
-    <li><b>Patara'yı tak.</b> Patara'yı yüzü yukarı bakacak şekilde yuvaya koy. M2,5 × 8 vidaları topuzlara yapıştır; sekiz topuzu pedlerin tam deliklerinden geçirip elle sık.</li>
+    <li><b>Bas ve birleştir.</b> Her yarıyı gövde + aksan olarak tek seferde iki renkle bas. İki yarıyı yan yana koy, alttaki papyon yuvalarına iki kamayı yapıştırıcıyla bastır.</li>
+    <li><b>Somunlar.</b> Konsolu ters çevir; on altı altıgen yuvaya birer M2,5 somun it.</li>
+    <li><b>Kabloları kes.</b> Boylar (uçlara pay dahil): UP 12 cm, LEFT 15, RIGHT 9, DOWN 11, SPACE 12, ENTER 11, iki GND 15'er cm. Her kablonun iki ucundan 12 mm yalıtım soy.</li>
+    <li><b>Alttan döşe.</b> Konsol ters dururken kabloyu pedin altındaki Ø2 delikten yukarı it, alttaki kanala bastırarak Patara yuvasındaki Ø2 delikten yukarı çıkar. Kablolar hiçbir yerde kesişmez, sıra önemli değil. Bittiğinde sekiz lastik ayağı yapıştır; ayaklar kanalları masadan ayırır.</li>
+    <li><b>Patara tarafı uç.</b> Yuvadan çıkan ucu kartın altında kalacak küçük oluğa yatır, soyulmuş kısmı vida deliğinin çevresine "J" gibi kıvır (ucu kendi üstüne binmesin), yuvarlak çukura yerleştir, üstüne bir pul koy.</li>
+    <li><b>Ped tarafı uç.</b> Pedden çıkan ucu kısa oluğa yatır, soyulmuş kısmı ped vidasının çevresindeki halka oluğuna kıvır. Üstüne bakır bant pedi yapıştır (25 mm kareler; SPACE 50 × 32, ENTER 30 × 26), vida deliğini bizle del, pul ve M2,5 × 8 vidayla sık.</li>
+    <li><b>GND şeridi.</b> Pedlerin üstüne, ortadaki ince oluk boyunca 9–10 mm izole bant (19 mm'lik bandı ortadan kes); sonra oluğun tamamına 6 mm bakır bant. Şeritler haçın ortasındaki ve SPACE ile ENTER arasındaki GND vidasında buluşur; GND kablosu orada aynı vida-pul yöntemiyle sıkıştırılır.</li>
+    <li><b>Patara'yı tak.</b> Patara'yı yüzü yukarı yuvaya koy. M2,5 × 8 vidaları topuzlara yapıştır; sekiz topuzu pedlerin tam deliklerinden geçirip elle sık.</li>
     <li><b>Dene.</b> USB kablosunu şapkanın üstündeki kanaldan geçir, oyunlardaki ped şeridinde her tuşun yandığını kontrol et. Başka bir Patara takmak için topuzları gevşetmek yeter; kablolar yerinde kalır.</li>
   </ol>
 
@@ -133,7 +138,7 @@
     <div class="kutu">
       <h3>Nasıl çalışıyor?</h3>
       <p>Patara bir pedi GND'ye bağlandığında o tuşa basılmış sayar; arada insan derisi bile olabilir. Konsolun her pedinde iki bakır var: altta tuşun bakırı, ortada izole bandın üstünde GND şeridi. Parmak ikisine birden değince devre kapanır. Kablolar yalıtımlı olduğu için onlara dokunmak bir şey yapmaz.</p>
-      <p><span class="renk" style="background:#c8743a"></span>tuş bakırı <span class="renk" style="background:#26221e"></span>izole bant <span class="renk" style="background:#f2c46b"></span>GND şeridi <span class="renk" style="background:#d23c2f"></span>tuş kablosu <span class="renk" style="background:#1d1b19"></span>GND kablosu</p>
+      <p><span class="renk" style="background:#c8743a"></span>tuş bakırı <span class="renk" style="background:#26221e"></span>izole bant <span class="renk" style="background:#f2c46b"></span>GND şeridi <span class="renk" style="background:#3f8f3a"></span>aksan rengi <span class="renk" style="background:#d23c2f"></span>tuş kablosu <span class="renk" style="background:#1d1b19"></span>GND kablosu</p>
     </div>
     <div class="kutu">
       <h3>Sorun çıkarsa</h3>
@@ -210,10 +215,11 @@ function yazi(metin, x, y, z, boy = 9) {
   return m;
 }
 
-const [yer, sol, sag, onBaski] = await Promise.all([
+const [yer, sol, sag, aksanBuf, onBaski] = await Promise.all([
   fetch('veri/yerlesim.json').then((r) => r.json()),
-  fetch('stl/patara-konsol-sol.stl').then((r) => r.arrayBuffer()),
-  fetch('stl/patara-konsol-sag.stl').then((r) => r.arrayBuffer()),
+  fetch('stl/patara-konsol-sol-govde.stl').then((r) => r.arrayBuffer()),
+  fetch('stl/patara-konsol-sag-govde.stl').then((r) => r.arrayBuffer()),
+  fetch('stl/patara-konsol-tek-parca-aksan.stl').then((r) => r.arrayBuffer()),
   new THREE.TextureLoader().loadAsync('../assets/board-front.webp'),
 ]);
 document.getElementById('yukleniyor').remove();
@@ -225,6 +231,10 @@ for (const [buf, mat] of [[sol, plastik], [sag, plastik2]]) {
   m.castShadow = m.receiveShadow = true;
   scene.add(m);
 }
+const aksanMat = new THREE.MeshStandardMaterial({ color: '#3f8f3a', roughness: 0.55 });
+const aksanMesh = new THREE.Mesh(stlOku(aksanBuf), aksanMat);
+aksanMesh.castShadow = aksanMesh.receiveShadow = true;
+scene.add(aksanMesh);
 
 const U = yer.ust, OT = yer.oturma;
 const kablolar = new THREE.Group(), bakir = new THREE.Group(), gnd = new THREE.Group();
@@ -242,16 +252,17 @@ function jUc(x, y, z) {
 }
 for (const [k, noktalar] of Object.entries(yer.kablolar)) {
   const renk = k.startsWith('GND') ? '#1d1b19' : '#d23c2f';
-  const egri = new THREE.CatmullRomCurve3(noktalar.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, 'catmullrom', 0.1);
-  const tup = new THREE.Mesh(new THREE.TubeGeometry(egri, noktalar.length * 2, 0.65, 8), new THREE.MeshStandardMaterial({ color: renk, roughness: 0.5 }));
+  const yol = new THREE.CurvePath();
+  for (let i = 1; i < noktalar.length; i++) yol.add(new THREE.LineCurve3(new THREE.Vector3(...noktalar[i - 1]), new THREE.Vector3(...noktalar[i])));
+  const tup = new THREE.Mesh(new THREE.TubeGeometry(yol, noktalar.length * 6, 0.65, 8), new THREE.MeshStandardMaterial({ color: renk, roughness: 0.5 }));
   tup.castShadow = true;
   kablolar.add(tup);
   const [px, py] = yer.pedler[k], [kx, ky] = yer.konsol_vida[k];
-  kablolar.add(jUc(px, py, OT - 0.6), jUc(kx, ky, U - 0.6));
+  kablolar.add(jUc(px, py, OT - 0.6), jUc(kx, ky, U - yer.ped_derin - 0.35));
 }
 /* Patara tarafındaki pullar kablolarla birlikte görünür; ped tarafındakiler pedle birlikte */
 for (const [x, y] of Object.values(yer.pedler)) { const p = new THREE.Mesh(pulGeo, pulMat); p.position.set(x, y, OT - 0.15); kablolar.add(p); }
-bakir.add(katman(yer.bakir, U - 0.28, '#c8743a'));
+bakir.add(katman(yer.bakir, U - yer.ped_derin + 0.02, '#c8743a'));
 const vidaGeo = new THREE.CylinderGeometry(2.2, 2.2, 1.6, 20);
 vidaGeo.rotateX(Math.PI / 2);
 for (const [x, y] of Object.values(yer.konsol_vida)) {
@@ -296,19 +307,20 @@ for (const [k, [x, y, , h]] of Object.entries(yer.tuslar)) {
   const ustte = k === 'DOWN' || k === 'ENTER';   /* altlarında GND vidası var */
   yazilar.add(yazi(ETIKET[k], x, ustte ? y + h / 2 + 6 : y - h / 2 - 7, U + 0.3, k.length > 4 ? 10 : 13));
 }
-scene.add(yazilar);
+/* etiketler artık baskıda: oklar çerçevede, SPACE / ENTER aksan yazısı */
 
 const ADIMLAR = [
-  ['Baskı: iki yarı, kamalar ve topuzlar. Ortadaki yuva Patara\'nın dış hattıdır; derin cepler kartın arkasındaki parçalar için, kollar düz zemine oturur. İnce kanallar kablo yolu, yuvarlak çukurlar bağlantı noktası; alttaki altıgen yuvalara M2,5 somun girer.', [0, 0, 0, 0]],
-  ['Kablolar: 24 AWG tek damarlı kablo kanala bastırılır, önce UP (kesişmede alttan geçer). Patara tarafında soyulmuş uç vida deliğinin çevresine "J" kıvrılıp çukura yatar, üstüne pul gelir.', [1, 0, 0, 0]],
-  ['Bakır pedler: kablonun öbür ucu ped vidasının çevresindeki oluğa kıvrılır, üstüne 25 mm bakır bant yapıştırılır; pul ve kalıcı vida teli bandın altına sıkıştırır.', [1, 1, 0, 0]],
-  ['GND şeridi: pedlerin üstünde izole bant, onun üstünde 6 mm bakır. Şerit her pedin ortasından geçer ve GND kablosunun bağlı olduğu vidada biter. Parmak hem tuş bakırına hem şeride değince tuş basılır.', [1, 1, 1, 0]],
-  ['Patara yüzü yukarı yuvaya oturur, sekiz topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır: ped halkası pulu tele bastırır. USB kablosu şapkanın üstündeki kanaldan çıkar.', [1, 1, 1, 1]],
+  ['Baskı: gövde kırık beyaz, aksan Patara yeşili. Ortadaki yuva Patara\'nın dış hattıdır; derin cepler kartın arkasındaki parçalar için, kollar düz zemine oturur. Yön pedlerinin çerçevesi okun baktığı yönde sivrilir.', [0, 0, 0, 0, 0]],
+  ['Kablolar alttan geçer: gövde burada yarı saydam gösteriliyor. Her kablo pedin altındaki delikten iner, alt yüzdeki kanaldan geçer ve Patara\'nın altındaki delikten çıkar; uçlar vida deliklerinin çevresine "J" kıvrılır.', [1, 0, 0, 0, 1]],
+  ['Bakır pedler: kablonun ucu ped vidasının çevresindeki oluğa kıvrılır, üstüne 25 mm bakır bant yapıştırılır; pul ve kalıcı vida teli bandın altına sıkıştırır.', [1, 1, 0, 0, 0]],
+  ['GND şeridi: pedlerin üstünde izole bant, onun üstünde 6 mm bakır. Şeritler haçın ortasındaki ve SPACE ile ENTER arasındaki GND vidasında buluşur. Parmak hem tuş bakırına hem şeride değince tuş basılır.', [1, 1, 1, 0, 0]],
+  ['Patara yüzü yukarı yuvaya oturur, sekiz topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır: ped halkası pulu tele bastırır. Üstten hiç kablo görünmez.', [1, 1, 1, 1, 0]],
 ];
 const dugmeler = [...document.querySelectorAll('[data-adim]')];
 function adim(i) {
-  const [metin, [k, b, g, pa]] = ADIMLAR[i];
+  const [metin, [k, b, g, pa, saydam]] = ADIMLAR[i];
   kablolar.visible = !!k; bakir.visible = !!b; gnd.visible = !!g; patara.visible = !!pa;
+  for (const m of [plastik, plastik2, aksanMat]) { m.transparent = !!saydam; m.opacity = saydam ? 0.28 : 1; m.depthWrite = !saydam; m.needsUpdate = true; }
   dugmeler.forEach((d, j) => d.setAttribute('aria-pressed', String(i === j)));
   document.getElementById('aciklama').textContent = metin;
 }
