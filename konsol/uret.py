@@ -433,7 +433,7 @@ def yumusak_govde():
 def konsol():
     m = yumusak_govde()
     m -= prizma(yuva, OTURMA, UST + 1)
-    m -= prizma(cep, CEP_TABAN, UST + 1)
+    m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
     # Patara tarafı: pul çukuru, vida, alttan somun
@@ -456,7 +456,7 @@ def konsol():
                 m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2), OTURMA - UST_OLUK_DERIN, UST + 1)
             else:                 # somun yuvasının üst kısmına çıkar
                 m -= prizma(daire(q, CIKIS_R), -1, M4_TAVAN)
-                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), M4_TAVAN - M4_PUL_KAT, M4_TAVAN)
+                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), M4_TAVAN - M4_PUL_KAT, M4_TAVAN - 0.1)
     for x, y, _, _ in KESISIM:
         m -= prizma(daire((x, y), 1.8), -1, 3.0)
     for p in AYAKLAR:
@@ -489,8 +489,8 @@ def kama():
 
 def topuz():
     """M2.5x8 imbus vidanın başına geçen tırtıllı topuz. Ø8: ped delikleri arası 8.3–9.8 mm."""
-    dis = Point(0, 0).buffer(4.0, resolution=48)
-    tirtil = unary_union([Point(4.0 * math.cos(a), 4.0 * math.sin(a)).buffer(0.45, resolution=12)
+    dis = Point(0, 0).buffer(3.8, resolution=48)       # Ø7.6: en yakın iki ped 8.26 mm, arada ~0.66 mm
+    tirtil = unary_union([Point(3.8 * math.cos(a), 3.8 * math.sin(a)).buffer(0.45, resolution=12)
                           for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)])
     m = prizma(dis.difference(tirtil), 0, 8.4) + prizma(dis.difference(tirtil).buffer(-0.5), 8.4, 9.0)
     m -= prizma(Point(0, 0).buffer(2.3, resolution=32), -1, 2.6)
@@ -540,6 +540,36 @@ def onizleme_verisi():
     }
 
 
+def yaz_3mf(parcalar, ad):
+    """Tek nesne, çok parça 3MF: köşeler numarayla saklanır, Manifold'un temiz topolojisi aynen korunur.
+    Bambu Studio / OrcaSlicer / PrusaSlicer bunu iki parçalı tek nesne olarak açar; aksana ikinci renk atanır."""
+    import zipfile
+    nesneler, bilesen = [], []
+    for i, (parca_ad, m) in enumerate(parcalar, start=1):
+        mesh = m.to_mesh()
+        v, f = mesh.vert_properties[:, :3], mesh.tri_verts
+        vs = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in v)
+        ts = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in f)
+        nesneler.append(f'<object id="{i}" name="{parca_ad}" type="model"><mesh><vertices>{vs}</vertices>'
+                        f'<triangles>{ts}</triangles></mesh></object>')
+        bilesen.append(f'<component objectid="{i}"/>')
+    kok = len(parcalar) + 1
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<model unit="millimeter" xml:lang="tr" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<resources>{"".join(nesneler)}<object id="{kok}" name="{ad[:-4]}" type="model"><components>{"".join(bilesen)}</components></object></resources>'
+             f'<build><item objectid="{kok}"/></build></model>')
+    tur = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+           '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(os.path.join(KLASOR, 'stl', ad), 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', tur)
+        z.writestr('_rels/.rels', rels)
+        z.writestr('3D/3dmodel.model', model)
+    print(f'{ad}: {len(parcalar)} parça')
+
+
 if __name__ == '__main__':
     os.makedirs(os.path.join(KLASOR, 'stl'), exist_ok=True)
     for eski in os.listdir(os.path.join(KLASOR, 'stl')):
@@ -556,6 +586,9 @@ if __name__ == '__main__':
     yaz(kama(), 'patara-konsol-kama-x2.stl')
     yaz(topuz(), 'patara-konsol-topuz-x8.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
+    yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
+    yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
+    yaz_3mf([('govde', tum), ('aksan', ak)], 'patara-konsol-tek-parca.3mf')
     json.dump(onizleme_verisi(), open(os.path.join(KLASOR, 'veri', 'yerlesim.json'), 'w'))
     print('baglantilar:', [(a, x, y) for a, x, y in BAGLANTILAR])
     print('kesisimler:', KESISIM)

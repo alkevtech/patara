@@ -74,6 +74,8 @@
 
   <h2>Dosyalar</h2>
   <div class="indir">
+    <a href="stl/patara-konsol-sol.3mf" download>sol yarı (3MF, iki renk)</a>
+    <a href="stl/patara-konsol-sag.3mf" download>sağ yarı (3MF, iki renk)</a>
     <a href="stl/patara-konsol-sol-govde.stl" download>sol gövde</a>
     <a href="stl/patara-konsol-sol-aksan.stl" download>sol aksan</a>
     <a href="stl/patara-konsol-sag-govde.stl" download>sağ gövde</a>
@@ -91,12 +93,12 @@
       <h3>Malzemeler</h3>
       <table>
         <tr><th>Parça</th><th>Adet</th><th>Not</th></tr>
-        <tr><td>PLA filament, ana renk</td><td>~320 g</td><td>gövde (öneri: kırık beyaz ya da açık gri)</td></tr>
+        <tr><td>PLA filament, ana renk</td><td>~180 g</td><td>gövde (öneri: kırık beyaz ya da açık gri)</td></tr>
         <tr><td>PLA filament, aksan rengi</td><td>~5 g</td><td>ped çerçeveleri, yuva çizgisi, yazılar (öneri: Patara yeşili)</td></tr>
         <tr><td>Tek damarlı kablo, 24 AWG</td><td>~1 m</td><td>6 renkli + 2 siyah (GND)</td></tr>
         <tr><td>M4 × 10 bombe başlı imbus vida (ISO 7380, paslanmaz)</td><td>13</td><td>6 tuş (SPACE 2) + 2 × 3 avuçluk</td></tr>
         <tr><td>M4 fiberli somun (DIN 985)</td><td>13</td><td>alttaki yuvalara, naylon halka aşağı bakar; gevşemez</td></tr>
-        <tr><td>M4 pul (DIN 125, Ø9)</td><td>8</td><td>kablonun bağlandığı vidalara</td></tr>
+        <tr><td>M4 pul (DIN 125, Ø9)</td><td>13</td><td>her somunun üstüne; kablo pulun altında sıkışır</td></tr>
         <tr><td>M2,5 × 8 imbus vida, M2,5 somun (normal), M2,5 pul</td><td>8'er</td><td>Patara'yı tutan topuzlar; sık sökülür, fiberli somun kullanma</td></tr>
         <tr><td>Lastik ayak, Ø10</td><td>8</td><td>alttaki yuvarlak izlere; kanalları masadan ayırır</td></tr>
         <tr><td>Japon yapıştırıcı</td><td>az</td><td>kamalar ve topuzlar için</td></tr>
@@ -109,7 +111,7 @@
         <tr><td>Katman</td><td>0,2 mm</td></tr>
         <tr><td>Duvar</td><td>3</td></tr>
         <tr><td>Doluluk</td><td>%15 (topuz %40)</td></tr>
-        <tr><td>Renk</td><td>gövde ve aksan dosyalarını birlikte aç, "tek nesne, çok parça" olarak yükle, aksana ikinci rengi ata</td></tr>
+        <tr><td>Renk</td><td>3MF dosyasını aç: gövde ve aksan tek nesnenin iki parçası; aksana ikinci rengi ata. STL kullanacaksan gövde ve aksanı birlikte aç, "tek nesne, çok parça" de</td></tr>
         <tr><td>Destek</td><td>gerekmez; parçalar düz yüzleri tablada olacak şekilde basılır</td></tr>
         <tr><td>Tabla</td><td>her yarı 148 × 141 mm, 220 mm tablaya sığar</td></tr>
       </table>
@@ -290,7 +292,7 @@ kart.castShadow = kart.receiveShadow = true;
 const patara = new THREE.Group();
 patara.add(kart);
 const topuzMat = new THREE.MeshStandardMaterial({ color: '#3b6fb6', roughness: 0.5 });
-const topuzGeo = new THREE.CylinderGeometry(4, 4, 9, 18);
+const topuzGeo = new THREE.CylinderGeometry(3.8, 3.8, 9, 18);
 topuzGeo.rotateX(Math.PI / 2);
 for (const [x, y] of Object.values(yer.pedler)) {
   const t = new THREE.Mesh(topuzGeo, topuzMat);

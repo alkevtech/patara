@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Baskıdan önce kontrol: STL'lerin sağlamlığı, parçaların çakışması, ince duvarlar, ölçüler.
+
+Kullanım:  python3 kontrol.py      (önce uret.py çalıştırılmış olmalı)
+"""
+import itertools
+import math
+import os
+
+import numpy as np
+import trimesh
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
+from shapely.ops import unary_union
+
+import uret as u
+
+KLASOR = os.path.dirname(os.path.abspath(__file__))
+TABLA = 220.0
+NOZUL = 0.4
+sorun = []
+
+
+def tamam(kosul, mesaj):
+    print(('  ✓ ' if kosul else '  ✗ ') + mesaj)
+    if not kosul:
+        sorun.append(mesaj)
+
+
+def yukle(ad):
+    """STL'i dilimleyicinin yaptığı gibi okur: köşeler yalnızca tam aynı koordinattaysa birleşir."""
+    ham = trimesh.load(os.path.join(KLASOR, 'stl', ad), process=False)
+    v = np.asarray(ham.vertices, dtype=np.float32)
+    tek, ters = np.unique(v, axis=0, return_inverse=True)
+    return trimesh.Trimesh(vertices=tek.astype(np.float64), faces=ters.reshape(-1)[ham.faces], process=False)
+
+
+print('1. Baskı dosyaları')
+from collections import Counter
+
+
+def kenar_sayim(t):
+    e = np.sort(np.concatenate([t.faces[:, [0, 1]], t.faces[:, [1, 2]], t.faces[:, [2, 0]]]), axis=1)
+    return Counter(Counter(map(tuple, e)).values())
+
+
+for ad in sorted(f for f in os.listdir(os.path.join(KLASOR, 'stl')) if f.endswith('.stl')):
+    t = yukle(ad)
+    b = t.bounds
+    olcu = b[1] - b[0]
+    ks = kenar_sayim(t)
+    tamam(ks.get(1, 0) == 0 and t.volume > 0,
+          f'{ad}: açık kenar yok, hacim {t.volume / 1000:.1f} cm3, {olcu[0]:.1f} x {olcu[1]:.1f} x {olcu[2]:.1f} mm'
+          + (f' (bilgi: {ks[4]} kenarda iki boşluk birbirine değiyor; dilimleyici onarır)' if ks.get(4) else ''))
+    tamam(abs(b[0][2]) < 1e-6 or 'aksan' in ad, f'   {ad}: tabanı z=0 düzleminde')
+    if 'tek-parca' not in ad:
+        tamam(olcu[0] <= TABLA and olcu[1] <= TABLA, f'   {ad}: {TABLA:.0f} mm tablaya sığar')
+
+import re, zipfile
+for ad in sorted(f for f in os.listdir(os.path.join(KLASOR, 'stl')) if f.endswith('.3mf')):
+    xml = zipfile.ZipFile(os.path.join(KLASOR, 'stl', ad)).read('3D/3dmodel.model').decode()
+    for nesne in re.findall(r'<object id="\d+" name="([^"]+)" type="model"><mesh>(.*?)</mesh>', xml, flags=re.S):
+        isim, govde_xml = nesne
+        v = np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"/>', govde_xml), dtype=float)
+        f = np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/>', govde_xml), dtype=int)
+        t = trimesh.Trimesh(v, f, process=False)
+        tamam(t.is_watertight and t.is_winding_consistent and set(kenar_sayim(t)) == {2},
+              f'{ad} / {isim}: su geçirmez, her kenar tam iki yüzeyde, hacim {t.volume / 1000:.1f} cm3')
+    tamam('<components>' in xml, f'{ad}: gövde ve aksan tek nesnenin parçaları')
+
+print('\nTek gövde kontrolü (Manifold)')
+tum0 = u.konsol()
+sol0, sag0 = u.yarilar(tum0)
+for isim, m in [('sol gövde', sol0), ('sağ gövde', sag0), ('deneme', u.deneme(tum0)), ('kama', u.kama()), ('topuz', u.topuz())]:
+    tamam(len(m.decompose()) == 1, f'{isim}: tek parça, kopuk küçük parça yok')
+
+print('\n2. Gövde ve aksan (çok renkli baskı)')
+for yan in ('sol', 'sag'):
+    gov = yukle(f'patara-konsol-{yan}-govde.stl')
+    aks = yukle(f'patara-konsol-{yan}-aksan.stl')
+    from manifold3d import Manifold, Mesh
+    def mf(t):
+        return Manifold(Mesh(vert_properties=np.asarray(t.vertices, dtype=np.float32), tri_verts=np.asarray(t.faces, dtype=np.uint32)))
+    kesisim = (mf(gov) ^ mf(aks)).volume()
+    tamam(kesisim < 0.5, f'{yan}: gövde ile aksan çakışmıyor (ortak hacim {kesisim:.2f} mm3)')
+    dokunma = (mf(gov) ^ mf(aks).translate((0, 0, -0.05))).volume()
+    tamam(dokunma > 1.0, f'{yan}: aksan gövdeye oturuyor (temas var)')
+
+print('\n3. İnce duvar taraması (gövde kesitleri, en az 2 çizgi = 0.8 mm)')
+tum = u.konsol()
+for z in (0.3, 1.0, 2.0, 2.8, 4.0, 5.0, 6.0, 6.8, 7.3, 8.0, 8.7, 9.0):
+    kes = tum.slice(z).to_polygons()
+    poly = unary_union([Polygon(p).buffer(0) for p in kes if len(p) > 2])
+    # kesit çokgenleri iç içe gelir: tek-çift kuralıyla
+    halkalar = [Polygon(p).buffer(0) for p in kes if len(p) > 2]
+    alan = Polygon()
+    for h in halkalar:
+        alan = alan.symmetric_difference(h)
+    ince = alan.difference(alan.buffer(-NOZUL).buffer(NOZUL + 0.01))
+    ince = [p for p in (ince.geoms if hasattr(ince, 'geoms') else [ince]) if p.area > 0.6]
+    yerler = ', '.join(f'({p.centroid.x:.0f},{p.centroid.y:.0f}) {p.area:.1f}mm2' for p in sorted(ince, key=lambda p: -p.area)[:4])
+    tamam(not ince, f'z={z}: 0.8 mm\'den ince duvar ' + ('yok' if not ince else f'var: {yerler}'))
+
+print('\n4. Vida, somun ve kablo ölçüleri')
+ust_ada = u.UST + u.ADA_YUKSEK
+uc = ust_ada - 10.0
+tamam(0 < uc < 0.7, f'M4 x 10: baş altı z={ust_ada:.1f}, uç z={uc:.1f} (alttan taşmaz, fiberli somunun naylon halkasından geçer)')
+somun_yer = u.M4_TAVAN - u.M4_PUL_KAT
+tamam(somun_yer >= 5.0 + 0.5, f'M4 fiberli somun (5.0 mm) yeri: {somun_yer:.1f} mm')
+tamam(u.M4_SOMUN_AA > 7.0, f'M4 somun yuvası anahtar ağzı {u.M4_SOMUN_AA} mm (somun 7.0)')
+tamam(u.M4_DELIK >= 4.3, f'M4 vida deliği Ø{u.M4_DELIK} mm')
+m25_uc = u.UST - 8.0
+tamam(1.0 <= m25_uc + 0.05 and m25_uc < 3.0, f'M2.5 x 8 topuz vidası: uç z={m25_uc:.1f}, somun 1.0–3.0 arasında, {3.0 - max(m25_uc, 1.0):.1f} mm diş')
+tamam(u.VIDA_DELIK >= 2.7, f'M2.5 vida deliği Ø{u.VIDA_DELIK} mm (Patara deliği Ø3.0)')
+pedler = list(u.PEDLER.values())
+en_yakin = min(math.dist(a, b) for a, b in itertools.combinations(pedler, 2))
+tamam(en_yakin - 7.6 > 0.5, f'topuzlar Ø7.6: en yakın iki ped {en_yakin:.2f} mm, aralarında {en_yakin - 7.6:.2f} mm')
+tamam(en_yakin - 2 * 3.0 > 1.5, f'Patara tarafı pullar Ø6: komşu pula {en_yakin - 6.0:.2f} mm')
+m4 = u.M4_VIDALAR
+tamam(min(math.dist(a, b) for a, b in itertools.combinations(m4, 2)) >= 12.0 - 1e-6, 'bombe başlar (Ø7.6) birbirine değmez, en az 12 mm aralık')
+cikis = list(u.CIKIS.values())
+tamam(min(math.dist(a, b) for a, b in itertools.combinations(cikis, 2)) > 2 * u.CIKIS_R + 1.5, 'kablo çıkış delikleri birbirinden ayrı')
+tamam(not u.KESISIM, 'kablolar kesişmez')
+for ad, a, b in u.BAGLANTILAR:
+    C = LineString(u.ALT_YOL[ad]).buffer(u.KABLO_EN / 2)
+    uclar = [u.uc_nokta(a), u.uc_nokta(b)]
+    diger = unary_union([g for g, q in zip(u.tum_somun, u.tum_somun_nokta) if not any(e in q for e in uclar)])
+    d = C.distance(diger)
+    tamam(d >= 0.8, f'{ad}: kanal ile öteki somun yuvaları arası {d:.2f} mm')
+    tamam(C.within(u.govde.buffer(-2.0)), f'{ad}: kanal gövdenin kenarından en az 2 mm içeride')
+
+print('\n5. Yerleşim')
+tamam(u.adalar.distance(u.yuva) > 3, f'adacıklar Patara yuvasından uzak ({u.adalar.distance(u.yuva):.1f} mm)')
+tamam(u.adalar.distance(u.yazilar) > 2, f'adacıklar yazılardan ayrı ({u.adalar.distance(u.yazilar):.1f} mm)')
+tamam(u.adalar.distance(u.govde.exterior) > 2, f'adacıklar kenardan içeride ({u.adalar.distance(u.govde.exterior):.1f} mm)')
+ayak = unary_union([u.daire(p, 5.2) for p in u.AYAKLAR])
+tamam(ayak.distance(unary_union(u.tum_somun)) > 2, 'lastik ayaklar somun yuvalarına denk gelmez')
+alt_kanal = unary_union([LineString(u.ALT_YOL[ad]).buffer(u.KABLO_EN / 2) for ad, _, _ in u.BAGLANTILAR])
+tamam(alt_kanal.distance(ayak) > 1, 'lastik ayaklar kablo kanallarına denk gelmez')
+tamam(alt_kanal.distance(box(u.ORTA_X - 0.01, -10, u.ORTA_X + 0.01, 200)) > 1, 'hiçbir kablo iki yarının birleşim çizgisinden geçmez')
+for k, s in u.PEDLER.items():
+    tamam(u.cep.distance(Point(s)) >= u.PUL_CUKUR_R, f'{k}: Patara pedinin altında Ø{2 * u.PUL_CUKUR_R:.1f} düz oturma alanı')
+
+print('\n' + ('Sorun yok.' if not sorun else f'{len(sorun)} sorun:\n  - ' + '\n  - '.join(sorun)))

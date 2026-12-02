@@ -85,7 +85,8 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 | `konsol/index.html` | 3B önizleme (adım adım kurulum), malzeme listesi, baskı ayarları |
 | `konsol/uret.py` | Bütün STL'leri üreten parametrik betik (`pip install manifold3d shapely trimesh numpy`) |
 | `konsol/veri/patara-kart.json` | Kartın STEP modelinden (EasyEDA Pro) çıkarılan dış hattı, delikleri ve arka yüz parçaları (mm) |
-| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar), her biri gövde + aksan (çok renkli baskı); tek parça, 2 kama, 8 topuz, deneme parçası |
+| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; tek parça, 2 kama, 8 topuz, deneme parçası |
+| `konsol/kontrol.py` | Baskı öncesi kontrol: açık kenar, kopuk parça, gövde/aksan çakışması, 0,8 mm'den ince duvar, vida/somun/kablo ölçüleri |
 | `konsol/gorsel/` | Önizleme görüntüleri |
 
 ## Kaynaklar
