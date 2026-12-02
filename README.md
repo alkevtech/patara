@@ -78,7 +78,7 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Konsol (3B baskı)
 
-`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların alt kenarındaki GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliği bir avuçluk vidasına takılır. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, sekiz M2,5 topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
+`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların alt kenarındaki GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliği bir avuçluk vidasına takılır. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, sekiz topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
 
 | Dosya | İçerik |
 | --- | --- |

@@ -108,13 +108,20 @@ somun_yer = u.M4_TAVAN - u.M4_PUL_KAT
 tamam(somun_yer >= 5.0 + 0.5, f'M4 fiberli somun (5.0 mm) yeri: {somun_yer:.1f} mm')
 tamam(u.M4_SOMUN_AA > 7.0, f'M4 somun yuvası anahtar ağzı {u.M4_SOMUN_AA} mm (somun 7.0)')
 tamam(u.M4_DELIK >= 4.3, f'M4 vida deliği Ø{u.M4_DELIK} mm')
-m25_uc = u.UST - 8.0
-tamam(1.0 <= m25_uc + 0.05 and m25_uc < 3.0, f'M2.5 x 8 topuz vidası: uç z={m25_uc:.1f}, somun 1.0–3.0 arasında, {3.0 - max(m25_uc, 1.0):.1f} mm diş')
-tamam(u.VIDA_DELIK >= 2.7, f'M2.5 vida deliği Ø{u.VIDA_DELIK} mm (Patara deliği Ø3.0)')
+pv, ad_v = u._PV, u.PATARA_VIDA
+somun_alt = 3.0 - pv['somun_h']
+for boy in (8, 10):
+    uc_z = u.UST - boy
+    tamam(uc_z <= somun_alt + 0.05, f'{ad_v} x {boy} topuz vidası: uç z={uc_z:.1f}, somun {somun_alt:.1f}–3.0 arası, tam diş'
+          + (f' (alttan {-uc_z:.1f} mm taşar, lastik ayaklar kapatır)' if uc_z < 0 else ''))
+tamam(pv['somun_aa'] - 4.0 * (1 if ad_v == 'M2' else 1.25) > 0.2, f'{ad_v} somun yuvası anahtar ağzı {pv["somun_aa"]} mm, somun dönmez')
+tamam(2.0 < u.VIDA_DELIK < 3.0 and u.VIDA_DELIK > (2.0 if ad_v == 'M2' else 2.5) + 0.25, f'{ad_v} vida deliği Ø{u.VIDA_DELIK} mm (Patara deliği Ø3.0)')
+tamam(abs(u.PUL_CUKUR_DERIN - (pv['pul'][1] + 0.5) + 0.1) < 1e-6, f'pul çukuru {u.PUL_CUKUR_DERIN} mm: {ad_v} pul ({pv["pul"][1]} mm) + tel 0.5 mm, pul 0.1 mm taşar')
+tamam(pv['pul'][0] / 2 < u.PUL_CUKUR_R, f'{ad_v} pul Ø{pv["pul"][0]} çukura (Ø{2 * u.PUL_CUKUR_R}) sığar')
 pedler = list(u.PEDLER.values())
 en_yakin = min(math.dist(a, b) for a, b in itertools.combinations(pedler, 2))
 tamam(en_yakin - 7.6 > 0.5, f'topuzlar Ø7.6: en yakın iki ped {en_yakin:.2f} mm, aralarında {en_yakin - 7.6:.2f} mm')
-tamam(en_yakin - 2 * 3.0 > 1.5, f'Patara tarafı pullar Ø6: komşu pula {en_yakin - 6.0:.2f} mm')
+tamam(en_yakin - pv['pul'][0] > 1.5, f'Patara tarafı pullar Ø{pv["pul"][0]}: komşu pula {en_yakin - pv["pul"][0]:.2f} mm')
 m4 = u.M4_VIDALAR
 tamam(min(math.dist(a, b) for a, b in itertools.combinations(m4, 2)) >= 12.0 - 1e-6, 'bombe başlar (Ø7.6) birbirine değmez, en az 12 mm aralık')
 cikis = list(u.CIKIS.values())

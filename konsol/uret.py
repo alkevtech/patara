@@ -50,11 +50,18 @@ ORTA_X = 68.1        # iki yarı burada birleşir
 UST_YUVARLAK = 1.6   # üst kenar yarıçapı
 ALT_PAH = 0.6
 
-# Patara tarafı (M2.5)
-SOMUN_AA = 5.3
-VIDA_DELIK = 2.8
-PUL_CUKUR_R = 3.4    # M2.5 pul (DIN 125: Ø6 x 0.5) + tel
-PUL_CUKUR_DERIN = 0.9
+# Patara tarafı: Patara'yı tutan topuz vidaları. 'M2': M2 x 8 yıldız silindir başlı (DIN 7985),
+# 'M2.5': M2.5 x 8 imbus (DIN 912). Somun yuvası, pul çukuru ve topuz buna göre değişir.
+PATARA_VIDA = 'M2'
+_PV = {
+    #         somun AA+pay, delik, pul (Ø, kalınlık), somun yük., baş (Ø, yük.)
+    'M2':   dict(somun_aa=4.3, delik=2.4, pul=(5.0, 0.3), somun_h=1.6, bas=(4.0, 1.6)),
+    'M2.5': dict(somun_aa=5.3, delik=2.8, pul=(6.0, 0.5), somun_h=2.0, bas=(4.5, 2.5)),
+}[PATARA_VIDA]
+SOMUN_AA = _PV['somun_aa']
+VIDA_DELIK = _PV['delik']
+PUL_CUKUR_R = 3.4    # pul + tel halkası için yuvarlak çukur (Ø6.8)
+PUL_CUKUR_DERIN = round(_PV['pul'][1] + 0.5 - 0.1, 2)   # pul + 0.5 mm tel; pul 0.1 mm taşar, kart bastırınca sıkışır
 
 # Tuş vidaları (M4 x 10 bombe başlı, ISO 7380) ve M4 fiberli somun (DIN 985, 5 mm): vida ucu z=0.3'te,
 # naylon halkanın içinden geçer ama alttan taşmaz
@@ -493,8 +500,9 @@ def topuz():
     tirtil = unary_union([Point(3.8 * math.cos(a), 3.8 * math.sin(a)).buffer(0.45, resolution=12)
                           for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)])
     m = prizma(dis.difference(tirtil), 0, 8.4) + prizma(dis.difference(tirtil).buffer(-0.5), 8.4, 9.0)
-    m -= prizma(Point(0, 0).buffer(2.3, resolution=32), -1, 2.6)
-    m -= prizma(Point(0, 0).buffer(1.4, resolution=24), -1, 10)
+    bas_r, bas_h = _PV['bas'][0] / 2 + 0.05, _PV['bas'][1] + 0.1
+    m -= prizma(Point(0, 0).buffer(bas_r, resolution=32), -1, bas_h)          # vida başı alttan girer, yapıştırılır
+    m -= prizma(Point(0, 0).buffer(_PV['delik'] / 2 - 0.1, resolution=24), -1, 10)
     return m
 
 
