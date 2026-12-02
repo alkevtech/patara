@@ -235,11 +235,12 @@ def kama():
 
 
 def topuz():
-    """M2.5x8 imbus vidanın başına geçen tırtıllı topuz (vida başı Ø4.5 x 2.5)."""
-    dis = Point(0, 0).buffer(7.0, resolution=48)
-    tirtil = unary_union([Point(7.0 * math.cos(a), 7.0 * math.sin(a)).buffer(0.9, resolution=12)
-                          for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)])
-    m = prizma(dis.difference(tirtil), 0, 6.0)
+    """M2.5x8 imbus vidanın başına geçen tırtıllı topuz (vida başı Ø4.5 x 2.5).
+    Ø8: Patara'nın ped delikleri arası 8.3–9.8 mm, komşu topuzlar birbirine değmez."""
+    dis = Point(0, 0).buffer(4.0, resolution=48)
+    tirtil = unary_union([Point(4.0 * math.cos(a), 4.0 * math.sin(a)).buffer(0.45, resolution=12)
+                          for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)])
+    m = prizma(dis.difference(tirtil), 0, 9.0)
     m -= prizma(Point(0, 0).buffer(2.3, resolution=32), -1, 2.6)      # vida başı (alttan girer)
     m -= prizma(Point(0, 0).buffer(1.4, resolution=24), -1, 10)       # vida gövdesi / alyan ağzı
     return m

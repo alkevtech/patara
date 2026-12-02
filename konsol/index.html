@@ -280,11 +280,11 @@ kart.castShadow = kart.receiveShadow = true;
 const patara = new THREE.Group();
 patara.add(kart);
 const topuzMat = new THREE.MeshStandardMaterial({ color: '#3b6fb6', roughness: 0.5 });
-const topuzGeo = new THREE.CylinderGeometry(7, 7, 6, 18);
+const topuzGeo = new THREE.CylinderGeometry(4, 4, 9, 18);
 topuzGeo.rotateX(Math.PI / 2);
 for (const [x, y] of Object.values(yer.pedler)) {
   const t = new THREE.Mesh(topuzGeo, topuzMat);
-  t.position.set(x, y, U + 3);
+  t.position.set(x, y, U + 4.5);
   t.castShadow = true;
   patara.add(t);
 }
