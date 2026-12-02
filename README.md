@@ -78,7 +78,7 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Konsol (3B baskı)
 
-`konsol/`: Patara'nın vidalarla takıldığı, bakır bant pedli oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her pedin ortasından izole bandın üstünde bir GND şeridi geçtiği için tek parmakla dokunmak yeter. Patara yüzü yukarı yuvaya oturur, sekiz M2,5 topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır; kartın arkasındaki ped halkası bakır bandın ucuna bastırılır.
+`konsol/`: Patara'nın vidalarla takıldığı, bakır bant pedli oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her pedin ortasından izole bandın üstünde bir GND şeridi geçtiği için tek parmakla dokunmak yeter. Pedler Patara'ya üst yüzeydeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır; kablonun iki ucu da "J" kıvrılıp pul ve vidayla sıkıştırılır. Patara yüzü yukarı yuvaya oturur, sekiz M2,5 topuz pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
 
 | Dosya | İçerik |
 | --- | --- |
