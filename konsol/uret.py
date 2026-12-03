@@ -107,7 +107,7 @@ GND_AVUC = {
     'GND_S': [(-63.0, 30.0), (-51.0, 30.0), (-39.0, 30.0)],
     'GND_D': [(175.0, 30.0), (187.0, 30.0), (199.0, 30.0)],
 }
-YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0)}
+YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-29.0, 124.0)}
 AYAKLAR = [(-70, 62), (-60, 118), (206, 62), (196, 118), (30, 8), (106, 8), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
 KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)   # iki yarıyı hizalayan kama yuvası (her yarıda 5 mm)
@@ -209,7 +209,9 @@ def metin(yazi, merkez, boy=4.6, aralik=0.55):
         if konturlar:
             harfler.append(reduce(lambda a, b: a.symmetric_difference(b), konturlar))
         x += f['hmtx'][g][0] * olcek + aralik
-    g = unary_union(harfler)
+    g = unary_union(harfler).buffer(0.42, resolution=8).buffer(-0.42, resolution=8)   # 0.8 mm'den dar girintiler dolsun
+    # 1.5 mm2'den küçük iç boşlukları doldur: gövde renginde basılamayacak kadar küçük adacık kalmasın
+    g = unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= 1.5]) for p in parcalar_(g)])
     minx, miny, maxx, maxy = g.bounds
     return affinity.translate(g, merkez[0] - (minx + maxx) / 2, merkez[1] - (miny + maxy) / 2)
 
