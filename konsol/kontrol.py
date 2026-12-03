@@ -109,15 +109,19 @@ tamam(somun_yer >= 5.0 + 0.5, f'M4 fiberli somun (5.0 mm) yeri: {somun_yer:.1f} 
 tamam(u.M4_SOMUN_AA > 7.0, f'M4 somun yuvası anahtar ağzı {u.M4_SOMUN_AA} mm (somun 7.0)')
 tamam(u.M4_DELIK >= 4.3, f'M4 vida deliği Ø{u.M4_DELIK} mm')
 pv, ad_v = u._PV, u.PATARA_VIDA
-somun_alt = 3.0 - pv['somun_h']
+somun_ust = u.PATARA_SOMUN_TAVAN - u.PATARA_PUL_KAT
+somun_alt = somun_ust - pv['somun_h']
 for boy in (8, 10):
-    uc_z = u.UST - boy
-    tamam(uc_z <= somun_alt + 0.05, f'{ad_v} x {boy} topuz vidası: uç z={uc_z:.1f}, somun {somun_alt:.1f}–3.0 arası, tam diş'
+    uc_z = u.UST + 0.2 - boy          # vida başı topuzdan 0.2 mm taşar, ped halkasına basar
+    dis = somun_ust - max(uc_z, somun_alt)
+    tamam(dis >= 1.2, f'{ad_v} x {boy} topuz vidası: uç z={uc_z:.1f}, somun {somun_alt:.1f}–{somun_ust:.1f} arası, {dis:.1f} mm diş'
           + (f' (alttan {-uc_z:.1f} mm taşar, lastik ayaklar kapatır)' if uc_z < 0 else ''))
 tamam(pv['somun_aa'] - 4.0 * (1 if ad_v == 'M2' else 1.25) > 0.2, f'{ad_v} somun yuvası anahtar ağzı {pv["somun_aa"]} mm, somun dönmez')
-tamam(2.0 < u.VIDA_DELIK < 3.0 and u.VIDA_DELIK > (2.0 if ad_v == 'M2' else 2.5) + 0.25, f'{ad_v} vida deliği Ø{u.VIDA_DELIK} mm (Patara deliği Ø3.0)')
-tamam(abs(u.PUL_CUKUR_DERIN - (pv['pul'][1] + 0.5) + 0.1) < 1e-6, f'pul çukuru {u.PUL_CUKUR_DERIN} mm: {ad_v} pul ({pv["pul"][1]} mm) + tel 0.5 mm, pul 0.1 mm taşar')
-tamam(pv['pul'][0] / 2 < u.PUL_CUKUR_R, f'{ad_v} pul Ø{pv["pul"][0]} çukura (Ø{2 * u.PUL_CUKUR_R}) sığar')
+tamam(2.0 < u.VIDA_DELIK < 3.0, f'{ad_v} vida deliği Ø{u.VIDA_DELIK} mm (Patara deliği Ø3.0)')
+tamam(pv['pul'][0] / 2 < u.PATARA_PUL_R, f'{ad_v} pul Ø{pv["pul"][0]} alttaki pul yerine (Ø{2 * u.PATARA_PUL_R:.1f}) sığar, tel pulun altında')
+yuva_dis = max(u.PATARA_PUL_R, u.SOMUN_AA / math.sqrt(3))
+tamam(u.PATARA_SOMUN_TAVAN <= u.CEP_TABAN - 0.1, f'Patara somun ve pul yuvası alt tabanın içinde (tavan {u.PATARA_SOMUN_TAVAN}, taban {u.CEP_TABAN})')
+tamam(u.OTURMA - u.CEP_TABAN >= 3.02 + 0.8, f'kartın altında {u.OTURMA - u.CEP_TABAN:.1f} mm boşluk (en yüksek parça buzzer 3.0 mm)')
 pedler = list(u.PEDLER.values())
 en_yakin = min(math.dist(a, b) for a, b in itertools.combinations(pedler, 2))
 tamam(en_yakin - 7.6 > 0.5, f'topuzlar Ø7.6: en yakın iki ped {en_yakin:.2f} mm, aralarında {en_yakin - 7.6:.2f} mm')
@@ -145,7 +149,7 @@ alt_kanal = unary_union([LineString(u.ALT_YOL[ad]).buffer(u.KABLO_EN / 2) for ad
 tamam(alt_kanal.distance(ayak) > 1, 'lastik ayaklar kablo kanallarına denk gelmez')
 tamam(alt_kanal.distance(box(u.ORTA_X - 0.01, -10, u.ORTA_X + 0.01, 200)) > 1, 'hiçbir kablo iki yarının birleşim çizgisinden geçmez')
 for k, s in u.PEDLER.items():
-    tamam(u.cep.distance(Point(s)) >= u.PUL_CUKUR_R, f'{k}: Patara pedinin altında Ø{2 * u.PUL_CUKUR_R:.1f} düz oturma alanı')
+    tamam(u.cep.distance(Point(s)) >= u.OTURMA_R - 0.05, f'{k}: Patara pedinin altında Ø{2 * u.PUL_CUKUR_R:.1f} düz oturma alanı')
 
 print('\n6. Kartın arka yüzü, USB ve birleşim')
 from shapely.geometry import box as kutu

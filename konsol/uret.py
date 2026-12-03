@@ -43,7 +43,7 @@ FONT = os.path.join(KLASOR, '..', 'assets', 'fonts', 'InstrumentSans-Variable.tt
 UST = 9.1            # konsolun üst yüzeyi (kartın ön yüzüyle aynı hizada)
 KART_KAL = 1.6
 OTURMA = UST - KART_KAL   # kartın arka yüzünün oturduğu düzlem (7.5)
-CEP_TABAN = 3.0      # arka yüz parçaları için cebin tabanı
+CEP_TABAN = 3.6      # kartın altındaki boşluğun tabanı: en yüksek parça (buzzer 3.0 mm) ile arada 0.9 mm
 BOSLUK = 0.4         # kart yuvasının kenar boşluğu
 PARCA_PAY = 1.2
 ORTA_X = 68.1        # iki yarı burada birleşir
@@ -60,8 +60,13 @@ _PV = {
 }[PATARA_VIDA]
 SOMUN_AA = _PV['somun_aa']
 VIDA_DELIK = _PV['delik']
-PUL_CUKUR_R = _PV['pul'][0] / 2 + 0.5   # pul + tel halkası için yuvarlak çukur (M2: Ø6, M2.5: Ø7)
-PUL_CUKUR_DERIN = round(_PV['pul'][1] + 0.5 - 0.1, 2)   # pul + 0.5 mm tel; pul 0.1 mm taşar, kart bastırınca sıkışır
+# Patara tarafı bağlantı alttan: kablo kanaldan somun yuvasına girer, ucu vidaya "J" kıvrılır, pul + somun sıkar.
+# Vida başı (topuzun içinde) Patara'nın ön yüzündeki ped halkasına basar; akım vida ve somun üzerinden tele geçer.
+PATARA_SOMUN_TAVAN = 3.5                         # somun yuvasının tavanı: alt tabanın (3.6 mm) içinde
+PATARA_PUL_R = _PV['pul'][0] / 2 + 0.4           # pul + tel halkası için yuvarlak kısım
+PATARA_PUL_KAT = round(_PV['pul'][1] + 0.5 + 0.1, 2)   # pul + 0.5 mm tel
+OTURMA_R = 3.1                                   # her ped deliğinin çevresinde kartın oturduğu en küçük düz alan
+PUL_CUKUR_R = OTURMA_R                           # (eski ad; kontrol betiği için)
 
 # Tuş vidaları (M4 x 10 bombe başlı, ISO 7380) ve M4 fiberli somun (DIN 985, 5 mm): vida ucu z=0.3'te,
 # naylon halkanın içinden geçer ama alttan taşmaz
@@ -77,7 +82,6 @@ ADA_R = 7.5          # hap adacığının yarı genişliği
 KABLO_EN = 1.5       # 24 AWG tek damarlı kablo
 KABLO_DERIN = 1.6    # alt yüz kanalı
 CIKIS_R = 1.0        # kablonun yukarı çıktığı delik (Ø2)
-UST_OLUK_DERIN = 1.8 # Patara'nın altında kalan gizli oluk
 AKSAN_GOMME = 0.6
 
 # Patara'nın vidalanan pedleri: tam deliğin merkezi (STEP)
@@ -234,7 +238,7 @@ usb_kanal = box(57.0, 117.0, 78.0, 145.0)
 # Kartın altı tamamen boş: arka yüzdeki hiçbir parça konsola değmez. Kart yalnızca desteklere oturur:
 #   * 8 ped noktası (vidanın geçtiği yer), * 4 montaj deliğinin çevresi, * birleşim çizgisi boyunca orta kaburga.
 destek_ped = unary_union([daire(p, 5.5) for p in PEDLER.values()]).difference(parcalar.buffer(0.6)) \
-    .union(unary_union([daire(p, PUL_CUKUR_R + 0.1) for p in PEDLER.values()]))
+    .union(unary_union([daire(p, OTURMA_R) for p in PEDLER.values()]))
 destek_montaj = unary_union([daire(p, 3.0) for p in MONTAJ]).difference(parcalar.buffer(0.6))
 orta_kaburga = box(ORTA_X - 6.0, -10, ORTA_X + 6.0, 200).intersection(yuva).difference(parcalar.buffer(1.0)).difference(usb_kanal.buffer(1.0))
 orta_kaburga = unary_union([p for p in parcalar_(orta_kaburga.buffer(-0.5).buffer(0.5)) if p.area > 20])
@@ -352,13 +356,14 @@ for ad, a, b in BAGLANTILAR:
         diger = uc_nokta(b if i == 0 else a)
         merkez = uc_nokta(uc)
         tercih = (diger[0] - merkez[0], diger[1] - merkez[1] + 1e-4)
-        mevcut = unary_union([daire(q, 2 * CIKIS_R + 3.2) for q in secilen]) if secilen else Polygon()
+        mevcut = unary_union([daire(q, 2 * CIKIS_R + 1.6) for q in secilen]) if secilen else Polygon()   # delikler arası en az 1.6 mm duvar
         if uc[0] == 'P':
-            diger_pul = unary_union([daire(q, PUL_CUKUR_R + 0.6) for n, q in PEDLER.items() if n != uc[1]] + [mevcut])   # kartın altı boş: kablo boşluğa çıkar
+            diger_pul = unary_union([daire(q, PATARA_PUL_R + 0.8) for n, q in PEDLER.items() if n != uc[1]] + [mevcut])
             diger_somun = unary_union([g for g, q in zip(tum_somun, tum_somun_nokta) if merkez not in q])
-            ok = lambda pt: (pt.buffer(CIKIS_R).within(kart_ici) and not pt.buffer(CIKIS_R).intersects(diger_pul)
-                             and not pt.buffer(CIKIS_R + 0.75).intersects(diger_somun))
-            p = cikis_noktasi(merkez, 5.1, ok, (-1, 0) if merkez[0] < ORTA_X else (1, 0))
+            ok = lambda pt: (pt.buffer(CIKIS_R).within(govde.buffer(-3)) and not pt.buffer(CIKIS_R).intersects(diger_pul)
+                             and not pt.buffer(CIKIS_R + 0.75).intersects(diger_somun)
+                             and not LineString([pt, merkez]).buffer(KABLO_EN / 2 + 0.1).intersects(diger_pul))
+            p = cikis_noktasi(merkez, PATARA_PUL_R + 1.0, ok, tercih)
         else:
             diger_somun = unary_union([g.buffer(0.9) for g, q in zip(tum_somun, tum_somun_nokta) if merkez not in q])
             kendi = unary_union([g for g, q in zip(tum_somun, tum_somun_nokta) if merkez in q])
@@ -477,20 +482,14 @@ def konsol():
     m = yumusak_govde()
     m -= prizma(yuva, OTURMA, UST + 1)
     m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
-    # pul çukurlarının olduğu en üst katmanda 0.9 mm'den ince kalan destek şeritlerini kaldır (basılamazlar)
-    cukurlar = unary_union([daire(p, PUL_CUKUR_R) for p in PEDLER.values()])
-    ust_destek = destekler.difference(cukurlar)
-    ince = ust_destek.difference(ust_destek.buffer(-0.45).buffer(0.46))
-    if not ince.is_empty:
-        m -= prizma(ince, OTURMA - PUL_CUKUR_DERIN, OTURMA + 0.01)
     m -= prizma(tasan, CEP_TABAN, UST + 1)     # kenardan taşan soketler: kart dikey inerken takılmasın, üstü açık
-    m -= prizma(usb_kanal.intersection(govde.buffer(5)), CEP_TABAN, UST + 1)   # USB fişi: üstü açık kanal
+    m -= prizma(usb_kanal.intersection(govde.buffer(5)), 3.0, UST + 1)   # USB fişi: üstü açık kanal (fiş kartın 4.1 mm altına iner)
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
-    # Patara tarafı: pul çukuru, vida, alttan somun
+    # Patara tarafı: vida, alttan somun + pul yuvası (destek sütununun içinde)
     for s in PEDLER.values():
-        m -= prizma(daire(s, PUL_CUKUR_R), OTURMA - PUL_CUKUR_DERIN, UST + 1)
-        m -= prizma(altigen(s, SOMUN_AA), -1, 3.0)
+        m -= prizma(altigen(s, SOMUN_AA), -1, PATARA_SOMUN_TAVAN)
+        m -= prizma(daire(s, PATARA_PUL_R), PATARA_SOMUN_TAVAN - PATARA_PUL_KAT, PATARA_SOMUN_TAVAN)
         m -= prizma(daire(s, VIDA_DELIK / 2), -1, UST + 1)
     # tuş vidaları: M4 delik, alttan somun + pul yuvası
     for g in GRUPLAR:
@@ -502,9 +501,9 @@ def konsol():
         m -= prizma(LineString(ALT_YOL[ad]).buffer(KABLO_EN / 2, resolution=8), -1, KABLO_DERIN)
         for i, uc in enumerate((a, b)):
             q, merkez = CIKIS[(ad, i)], uc_nokta(uc)
-            if uc[0] == 'P':      # kartın altına çıkar, gizli oluktan vidaya
-                m -= prizma(daire(q, CIKIS_R), -1, UST + 1)
-                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2), OTURMA - UST_OLUK_DERIN, UST + 1)
+            if uc[0] == 'P':      # alttan açık yarık: kablo kanaldan doğrudan Patara vidasının pulunun altına girer
+                m -= prizma(daire(q, CIKIS_R), -1, CEP_TABAN - 0.6)          # üstte en az 0.6 mm taban kalsın
+                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), -1, CEP_TABAN - 0.6)
             else:                 # alttan açık yarık: kablo alttan bastırılır, doğrudan pulun altına girer
                 m -= prizma(daire(q, CIKIS_R), -1, M4_TAVAN - 0.1)
                 m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), -1, M4_TAVAN - 0.1)
@@ -546,7 +545,7 @@ def topuz():
     tirtil = unary_union([Point(3.8 * math.cos(a), 3.8 * math.sin(a)).buffer(0.45, resolution=12)
                           for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)])
     m = prizma(dis.difference(tirtil), 0, 8.4) + prizma(dis.difference(tirtil).buffer(-0.5), 8.4, 9.0)
-    bas_r, bas_h = _PV['bas'][0] / 2 + 0.05, _PV['bas'][1] + 0.1
+    bas_r, bas_h = _PV['bas'][0] / 2 + 0.05, _PV['bas'][1] - 0.2      # baş 0.2 mm dışarı taşar: ped halkasına basar
     m -= prizma(Point(0, 0).buffer(bas_r, resolution=32), -1, bas_h)          # vida başı alttan girer, yapıştırılır
     m -= prizma(Point(0, 0).buffer(_PV['delik'] / 2 - 0.1, resolution=24), -1, 10)
     return m
@@ -568,7 +567,7 @@ def kablo_3b(ad, a, b):
     pts += [[x, y, z_alt] for x, y in ALT_YOL[ad][1:-1]]
     q, merkez = CIKIS[(ad, 0)], uc_nokta(a)
     if a[0] == 'P':
-        pts += [[*q, z_alt], [*q, OTURMA - 0.9], [*merkez, OTURMA - 0.7]]
+        pts += [[*q, z_alt], [*q, PATARA_SOMUN_TAVAN - 0.35], [*merkez, PATARA_SOMUN_TAVAN - 0.35]]
     else:
         pts += [[*q, z_alt], [*q, M4_TAVAN - 0.35], [*merkez, M4_TAVAN - 0.35]]
     return [[round(v, 2) for v in p] for p in pts]
@@ -587,7 +586,7 @@ def kablo_boylari():
 def onizleme_verisi():
     return {
         'kart': KART['dis'], 'delikler': KART['delikler'], 'pedler': PEDLER, 'ust': UST, 'oturma': OTURMA,
-        'tus_vida': {k: t['vidalar'] for k, t in TUSLAR.items()}, 'gnd_vida': GND_AVUC, 'ada_yuksek': ADA_YUKSEK, 'm4_tavan': M4_TAVAN,
+        'patara_tavan': PATARA_SOMUN_TAVAN, 'tus_vida': {k: t['vidalar'] for k, t in TUSLAR.items()}, 'gnd_vida': GND_AVUC, 'ada_yuksek': ADA_YUKSEK, 'm4_tavan': M4_TAVAN,
         'kablolar': {ad: dict(nokta=kablo_3b(ad, a, b), gnd=ad.startswith('GND'),
                               uclar=[uc_nokta(a), uc_nokta(b)], patara=a[0] == 'P') for ad, a, b in BAGLANTILAR},
         'kablo_cm': kablo_boylari(), 'kesisim': KESISIM,
