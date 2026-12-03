@@ -80,7 +80,7 @@
     <a href="stl/patara-konsol-sol-aksan.stl" download>sol aksan</a>
     <a href="stl/patara-konsol-sag-govde.stl" download>sağ gövde</a>
     <a href="stl/patara-konsol-sag-aksan.stl" download>sağ aksan</a>
-    <a href="stl/patara-konsol-kama-x2.stl" download>kama × 2</a>
+    <a href="stl/patara-konsol-kama-x3.stl" download>kama × 3</a>
     <a href="stl/patara-konsol-topuz-x8.stl" download>topuz × 8</a>
     <a href="stl/patara-konsol-deneme.stl" download>deneme parçası</a>
     <a href="stl/patara-konsol-tek-parca-govde.stl" download>tek parça gövde</a>
@@ -121,11 +121,11 @@
 
   <h2>Kurulum</h2>
   <ol class="kurulum">
-    <li><b>Bas ve birleştir.</b> Her yarıyı gövde + aksan olarak tek seferde iki renkle bas. İki yarıyı yan yana koy, alttaki papyon yuvalarına iki kamayı yapıştırıcıyla bastır.</li>
+    <li><b>Bas ve birleştir.</b> Her yarıyı gövde + aksan olarak tek seferde iki renkle bas. Kamayı 3 kez bas. İki yarının birleşim yüzünde karşılıklı 3 dikdörtgen yuva var (biri alt kenarda, ikisi kartın altındaki orta kaburgada). Kamaları bir yarının yuvalarına yapıştır, birleşim yüzüne de yapıştırıcı sür, öbür yarıyı kamalara geçirip bastır; kamalar iki yarıyı hizalar.</li>
     <li><b>Kabloları kes.</b> Boylar (uçlara pay dahil): UP 12 cm, LEFT 13, RIGHT 8, DOWN 10, SPACE 13, ENTER 10, iki GND 15'er cm. Her kablonun Patara ucundan 12 mm yalıtım soy. Tuş ucundan 12 mm; SPACE ucundan 30 mm, GND ucundan 40 mm soy (bu kablolar birden fazla vidanın altından geçer).</li>
-    <li><b>Alttan döşe.</b> Konsolu ters çevir. Kabloyu Patara yuvasındaki Ø2 delikten aşağı it, alttaki kanala bastırarak somun yuvasının yanındaki delikten yuvaya sok. Kablolar hiçbir yerde kesişmez.</li>
+    <li><b>Alttan döşe.</b> Konsolu ters çevir. Kabloyu kartın altındaki boşluktan Ø2 delikle aşağı it, alttaki kanala bastır. Tuş tarafında kanal, somun yuvasına açılan alttan açık bir yarıkla biter: kabloyu yarığa bastır, ucu doğrudan pulun altına gelir. Kablolar hiçbir yerde kesişmez.</li>
     <li><b>Tuş vidaları.</b> M4 × 10 bombe başlı vidaları üstten adacıklara tak. Alttan önce soyulmuş teli vidanın gövdesine "J" gibi kıvır, sonra pulu ve fiberli somunu (naylon halka aşağıda) tak, üstten alyanla sık; somun yuvasında dönmez. SPACE'te ve avuçluklarda tel oluk boyunca bütün vidaların altından geçer; her vidanın pulu teli bastırır. Bittiğinde sekiz lastik ayağı yapıştır.</li>
-    <li><b>Patara tarafı uç.</b> Konsolu düz çevir. Yuvadan çıkan ucu kartın altında kalacak küçük oluğa yatır, soyulmuş kısmı vida deliğinin çevresine "J" gibi kıvır, yuvarlak çukura yerleştir, üstüne bir M2 pul koy.</li>
+    <li><b>Patara tarafı uç.</b> Konsolu düz çevir. Kartın altındaki boşluğa çıkan ucu ped desteğindeki küçük oluğa yatır, soyulmuş kısmı vida deliğinin çevresine "J" gibi kıvır, yuvarlak çukura yerleştir, üstüne bir M2 pul koy.</li>
     <li><b>Patara'yı tak.</b> Patara'yı yüzü yukarı yuvaya koy. M2 × 8 yıldız vidaları başından topuzlara yapıştır; sekiz topuzu pedlerin tam deliklerinden geçirip elle sık.</li>
     <li><b>Dene.</b> USB kablosunu şapkanın üstündeki kanaldan geçir. Avucunu GND avuçluğuna koy, tuş vidalarına dokun; oyunlardaki ped şeridinde her tuş yanmalı. Başka bir Patara takmak için topuzları gevşetmek yeter.</li>
   </ol>
@@ -303,7 +303,7 @@ for (const [x, y] of Object.values(yer.pedler)) {
 scene.add(patara);
 
 const ADIMLAR = [
-  ['Baskı: gövde kırık beyaz, aksan Patara yeşili. Ortadaki yuva Patara\'nın dış hattıdır. Yeşil adacıklar tuşların yeri; yön tuşlarında okun baktığı yönde sivrilir. Kanatların alt kenarındaki uzun adacıklar GND avuçluğu.', [0, 0, 0, 0]],
+  ['Baskı: gövde kırık beyaz, aksan Patara yeşili. Ortadaki yuva Patara\'nın dış hattıdır; kartın altı boştur, kart yalnızca ped noktalarına, montaj deliklerine ve orta kaburgaya oturur. Şapkanın üstündeki kanal USB fişi içindir. Yeşil adacıklar tuşların yeri; yön tuşlarında okun baktığı yönde sivrilir. Kanatların alt kenarındaki uzun adacıklar GND avuçluğu.', [0, 0, 0, 0]],
   ['Kablolar alttan geçer: gövde burada yarı saydam. Her kablo Patara\'nın altındaki delikten iner, alt yüzdeki kanaldan geçer, tuş vidasının somun yuvasına çıkar; ucu vidanın gövdesine "J" kıvrılıp pul ve somunla sıkıştırılır. GND kablosu avuçluğun üç vidasının altından tek parça geçer.', [1, 0, 0, 1]],
   ['Bombe başlı vidalar: her tuşta bir tane (SPACE\'te iki), her avuçlukta üç tane. M4 × 10, alttaki fiberli somunlara.', [1, 1, 0, 0]],
   ['Patara yüzü yukarı yuvaya oturur, sekiz topuzla sıkılır. Parmak tuş vidasına basarken avuç GND avuçluğuna dayanır; devre insanın üstünden kapanır. İstenirse GND bilekliğinin kıskacı bir avuçluk vidasına takılır.', [1, 1, 1, 0]],

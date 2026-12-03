@@ -147,4 +147,25 @@ tamam(alt_kanal.distance(box(u.ORTA_X - 0.01, -10, u.ORTA_X + 0.01, 200)) > 1, '
 for k, s in u.PEDLER.items():
     tamam(u.cep.distance(Point(s)) >= u.PUL_CUKUR_R, f'{k}: Patara pedinin altında Ø{2 * u.PUL_CUKUR_R:.1f} düz oturma alanı')
 
+print('\n6. Kartın arka yüzü, USB ve birleşim')
+from shapely.geometry import box as kutu
+parca_izleri = unary_union([kutu(b[0], b[1], b[3], b[4]) for b in u.KART['alt_parcalar']])
+tamam(parca_izleri.distance(u.destekler) >= 0.4,
+      f'arka yüzdeki hiçbir parça desteklere değmez (en yakın {parca_izleri.distance(u.destekler):.2f} mm)')
+tasma = parca_izleri.difference(u.yuva)
+tamam(tasma.difference(u.tasan).area < 0.01, f'kart kenarından taşan soketler ({tasma.area:.1f} mm2) için üstü açık yer var')
+usb = (62.83, 122.2, -3.16, 71.77, 130.1, 1.5)   # USB-C (STEP): karta gömülü, arka yüz listesinde yok
+kes = tum0.slice(8.5).to_polygons()
+ust = Polygon()
+for p in kes:
+    if len(p) > 2:
+        ust = ust.symmetric_difference(Polygon(p).buffer(0))
+usb_yol = kutu(usb[0] - 1, usb[4], usb[3] + 1, 141)
+tamam(usb_yol.intersection(ust).area < 0.01, 'USB fişinin geçeceği kanal üstten açık (z=8.5 kesitinde malzeme yok)')
+tamam(len(u.KAMA_YERLERI) >= 3, f'iki yarıyı hizalayan {len(u.KAMA_YERLERI)} kama yuvası')
+for y in u.KAMA_YERLERI:
+    oyuk = u.kama_oyugu(y).buffer(0.8, join_style=2)
+    tamam(oyuk.within(u.govde.buffer(-1.0).difference(u.yuva).union(u.orta_kaburga)), f'kama yuvası y={y:.1f}: çevresinde en az 0.8 mm malzeme')
+tamam(u.orta_kaburga.area > 200, f'orta kaburga kartın ortasını destekler ({u.orta_kaburga.area:.0f} mm2)')
+
 print('\n' + ('Sorun yok.' if not sorun else f'{len(sorun)} sorun:\n  - ' + '\n  - '.join(sorun)))

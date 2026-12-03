@@ -55,18 +55,18 @@ ALT_PAH = 0.6
 PATARA_VIDA = 'M2'
 _PV = {
     #         somun AA+pay, delik, pul (Ø, kalınlık), somun yük., baş (Ø, yük.)
-    'M2':   dict(somun_aa=4.3, delik=2.4, pul=(5.0, 0.3), somun_h=1.6, bas=(4.0, 1.6)),
+    'M2':   dict(somun_aa=4.5, delik=2.4, pul=(5.0, 0.3), somun_h=1.6, bas=(4.0, 1.6)),
     'M2.5': dict(somun_aa=5.3, delik=2.8, pul=(6.0, 0.5), somun_h=2.0, bas=(4.5, 2.5)),
 }[PATARA_VIDA]
 SOMUN_AA = _PV['somun_aa']
 VIDA_DELIK = _PV['delik']
-PUL_CUKUR_R = 3.4    # pul + tel halkası için yuvarlak çukur (Ø6.8)
+PUL_CUKUR_R = _PV['pul'][0] / 2 + 0.5   # pul + tel halkası için yuvarlak çukur (M2: Ø6, M2.5: Ø7)
 PUL_CUKUR_DERIN = round(_PV['pul'][1] + 0.5 - 0.1, 2)   # pul + 0.5 mm tel; pul 0.1 mm taşar, kart bastırınca sıkışır
 
 # Tuş vidaları (M4 x 10 bombe başlı, ISO 7380) ve M4 fiberli somun (DIN 985, 5 mm): vida ucu z=0.3'te,
 # naylon halkanın içinden geçer ama alttan taşmaz
 M4_DELIK = 4.4
-M4_SOMUN_AA = 7.3    # M4 somun (anahtar ağzı 7) + tolerans
+M4_SOMUN_AA = 7.5    # M4 somun (anahtar ağzı 7) + baskıdaki daralma payı
 M4_TAVAN = 7.0       # somun yuvasının tavanı: tel 0.5 + pul 0.8, altında 5.7 mm somun yeri (fiberli somun 5.0)
 M4_PUL_R = 4.9       # M4 pul (Ø9) + tel halkası için yuvarlak kısım
 M4_PUL_KAT = 1.3     # tavanın altında yuvarlak kısmın yüksekliği
@@ -109,8 +109,8 @@ GND_AVUC = {
 }
 YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0)}
 AYAKLAR = [(-70, 62), (-60, 118), (206, 62), (196, 118), (30, 8), (106, 8), (30, 133), (106, 133)]
-KAMA_Y = [38.0, 98.0]
-KAMA_DERIN = 2.5
+MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
+KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)   # iki yarıyı hizalayan kama yuvası (her yarıda 5 mm)
 M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']] + [v for g in GND_AVUC.values() for v in g]
 
 
@@ -226,8 +226,39 @@ govde = unary_union([
 parcalar = unary_union([box(b[0], b[1], b[3], b[4]).buffer(PARCA_PAY, join_style=2) for b in KART['alt_parcalar']])
 parcalar = parcalar.buffer(2.0, join_style=2).buffer(-2.0, join_style=2)
 usb_kanal = box(57.0, 117.0, 78.0, 145.0)
-cep = unary_union([parcalar.intersection(yuva), usb_kanal]).intersection(govde.buffer(5))
-cep = cep.difference(unary_union([daire(p, PUL_CUKUR_R + 0.1) for p in PEDLER.values()]))
+# Kartın altı tamamen boş: arka yüzdeki hiçbir parça konsola değmez. Kart yalnızca desteklere oturur:
+#   * 8 ped noktası (vidanın geçtiği yer), * 4 montaj deliğinin çevresi, * birleşim çizgisi boyunca orta kaburga.
+destek_ped = unary_union([daire(p, 5.5) for p in PEDLER.values()]).difference(parcalar.buffer(0.6)) \
+    .union(unary_union([daire(p, PUL_CUKUR_R + 0.1) for p in PEDLER.values()]))
+destek_montaj = unary_union([daire(p, 3.0) for p in MONTAJ]).difference(parcalar.buffer(0.6))
+orta_kaburga = box(ORTA_X - 6.0, -10, ORTA_X + 6.0, 200).intersection(yuva).difference(parcalar.buffer(1.0)).difference(usb_kanal.buffer(1.0))
+orta_kaburga = unary_union([p for p in parcalar_(orta_kaburga.buffer(-0.5).buffer(0.5)) if p.area > 20])
+destekler = unary_union([destek_ped, destek_montaj, orta_kaburga])
+cep = yuva.difference(destekler)
+tasan = parcalar.difference(yuva).buffer(0.6, join_style=2).intersection(govde.buffer(-1.5))   # kenardan taşan ayak soketleri
+
+
+def kama_yerleri():
+    """İki yarıyı hizalayan kama yuvalarının y konumları: birleşim çizgisinin dolu olduğu her parçada bir tane."""
+    dolu = govde.buffer(-1.0).difference(yuva).union(orta_kaburga).difference(usb_kanal.buffer(1.0))
+    hat = LineString([(ORTA_X, -5), (ORTA_X, 150)]).intersection(dolu)
+    yerler = []
+    for parca in parcalar_(hat):
+        y0, y1 = parca.bounds[1], parca.bounds[3]
+        n = max(1, int((y1 - y0) // 25))                  # uzun parçalarda her ~25 mm'de bir kama
+        for i in range(n):
+            yc = y0 + (y1 - y0) * (i + 0.5) / n
+            oyuk = box(ORTA_X - KAMA['uzun'] / 2, yc - KAMA['en'] / 2, ORTA_X + KAMA['uzun'] / 2, yc + KAMA['en'] / 2)
+            if oyuk.buffer(0.8).within(dolu):
+                yerler.append(round(yc, 2))
+    return yerler
+
+
+KAMA_YERLERI = kama_yerleri()
+
+
+def kama_oyugu(yc, pay=0.0):
+    return box(ORTA_X - KAMA['uzun'] / 2 - pay, yc - KAMA['en'] / 2 - pay, ORTA_X + KAMA['uzun'] / 2 + pay, yc + KAMA['en'] / 2 + pay)
 
 
 def ada(vidalar, ok=None):
@@ -318,7 +349,7 @@ for ad, a, b in BAGLANTILAR:
         tercih = (diger[0] - merkez[0], diger[1] - merkez[1] + 1e-4)
         mevcut = unary_union([daire(q, 2 * CIKIS_R + 3.2) for q in secilen]) if secilen else Polygon()
         if uc[0] == 'P':
-            diger_pul = unary_union([daire(q, PUL_CUKUR_R + 0.6) for n, q in PEDLER.items() if n != uc[1]] + [cep.buffer(0.6), mevcut])
+            diger_pul = unary_union([daire(q, PUL_CUKUR_R + 0.6) for n, q in PEDLER.items() if n != uc[1]] + [mevcut])   # kartın altı boş: kablo boşluğa çıkar
             diger_somun = unary_union([g for g, q in zip(tum_somun, tum_somun_nokta) if merkez not in q])
             ok = lambda pt: (pt.buffer(CIKIS_R).within(kart_ici) and not pt.buffer(CIKIS_R).intersects(diger_pul)
                              and not pt.buffer(CIKIS_R + 0.75).intersects(diger_somun))
@@ -393,7 +424,7 @@ def kablo_yollari():
     sabit = unary_union([
         somun_engel.buffer(yari - 0.6),
         unary_union([daire(p, 5.2) for p in AYAKLAR]).buffer(yari),
-        unary_union([papyon(ORTA_X, y, 0.15) for y in KAMA_Y]).buffer(yari),
+        unary_union([kama_oyugu(y) for y in KAMA_YERLERI]).buffer(yari),
         govde.exterior.buffer(3.0 + yari),
         box(ORTA_X - 1.2 - yari, -10, ORTA_X + 1.2 + yari, 200),
     ]).union(Polygon(govde.exterior).buffer(0).symmetric_difference(box(X0, Y0, X1, Y1)))
@@ -441,6 +472,14 @@ def konsol():
     m = yumusak_govde()
     m -= prizma(yuva, OTURMA, UST + 1)
     m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
+    # pul çukurlarının olduğu en üst katmanda 0.9 mm'den ince kalan destek şeritlerini kaldır (basılamazlar)
+    cukurlar = unary_union([daire(p, PUL_CUKUR_R) for p in PEDLER.values()])
+    ust_destek = destekler.difference(cukurlar)
+    ince = ust_destek.difference(ust_destek.buffer(-0.45).buffer(0.46))
+    if not ince.is_empty:
+        m -= prizma(ince, OTURMA - PUL_CUKUR_DERIN, OTURMA + 0.01)
+    m -= prizma(tasan, CEP_TABAN, UST + 1)     # kenardan taşan soketler: kart dikey inerken takılmasın, üstü açık
+    m -= prizma(usb_kanal.intersection(govde.buffer(5)), CEP_TABAN, UST + 1)   # USB fişi: üstü açık kanal
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
     # Patara tarafı: pul çukuru, vida, alttan somun
@@ -461,9 +500,9 @@ def konsol():
             if uc[0] == 'P':      # kartın altına çıkar, gizli oluktan vidaya
                 m -= prizma(daire(q, CIKIS_R), -1, UST + 1)
                 m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2), OTURMA - UST_OLUK_DERIN, UST + 1)
-            else:                 # somun yuvasının üst kısmına çıkar
-                m -= prizma(daire(q, CIKIS_R), -1, M4_TAVAN)
-                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), M4_TAVAN - M4_PUL_KAT, M4_TAVAN - 0.1)
+            else:                 # alttan açık yarık: kablo alttan bastırılır, doğrudan pulun altına girer
+                m -= prizma(daire(q, CIKIS_R), -1, M4_TAVAN - 0.1)
+                m -= prizma(LineString([q, merkez]).buffer(KABLO_EN / 2 + 0.1), -1, M4_TAVAN - 0.1)
     for x, y, _, _ in KESISIM:
         m -= prizma(daire((x, y), 1.8), -1, 3.0)
     for p in AYAKLAR:
@@ -479,19 +518,21 @@ def aksan():
     return ada_m + prizma(gomme_aksan, UST - AKSAN_GOMME, UST)
 
 
-def yarilar(m, kama_oyugu=True):
+def yarilar(m, kamali=True):
     sol = m ^ prizma(box(-200, -50, ORTA_X, 200), -5, 20)
     sag = m ^ prizma(box(ORTA_X, -50, 300, 200), -5, 20)
-    if kama_oyugu:
-        for y in KAMA_Y:
-            oyuk = prizma(papyon(ORTA_X, y, 0.15), -1, KAMA_DERIN + 0.2)
+    if kamali:
+        for y in KAMA_YERLERI:
+            oyuk = prizma(kama_oyugu(y, KAMA['pay'] / 2), KAMA['z0'], KAMA['z1'])
             sol -= oyuk
             sag -= oyuk
     return sol, sag
 
 
 def kama():
-    return prizma(papyon(0, 0), 0, KAMA_DERIN)
+    """Hizalama kaması: iki yarının karşılıklı yuvalarına girer, yapıştırılır. Düz yatırılarak basılır."""
+    k = KAMA
+    return prizma(box(0, 0, k['uzun'] - k['pay'], k['en'] - k['pay']), 0, (k['z1'] - k['z0']) - k['pay'])
 
 
 def topuz():
@@ -584,14 +625,14 @@ if __name__ == '__main__':
         os.remove(os.path.join(KLASOR, 'stl', eski))
     tum, ak = konsol(), aksan()
     sol, sag = yarilar(tum)
-    asol, asag = yarilar(ak, kama_oyugu=False)
+    asol, asag = yarilar(ak, kamali=False)
     yaz(tum, 'patara-konsol-tek-parca-govde.stl')
     yaz(ak, 'patara-konsol-tek-parca-aksan.stl')
     yaz(sol, 'patara-konsol-sol-govde.stl')
     yaz(asol, 'patara-konsol-sol-aksan.stl')
     yaz(sag, 'patara-konsol-sag-govde.stl')
     yaz(asag, 'patara-konsol-sag-aksan.stl')
-    yaz(kama(), 'patara-konsol-kama-x2.stl')
+    yaz(kama(), f'patara-konsol-kama-x{len(KAMA_YERLERI)}.stl')
     yaz(topuz(), 'patara-konsol-topuz-x8.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
