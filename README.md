@@ -78,14 +78,14 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Konsol (3B baskı)
 
-`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların alt kenarındaki GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliği bir avuçluk vidasına takılır. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, sekiz topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
+`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların alt kenarındaki GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliği bir avuçluk vidasına takılır. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, on topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır ve ped halkası pulu tele bastırır.
 
 | Dosya | İçerik |
 | --- | --- |
 | `konsol/index.html` | 3B önizleme (adım adım kurulum), malzeme listesi, baskı ayarları |
 | `konsol/uret.py` | Bütün STL'leri üreten parametrik betik (`pip install manifold3d shapely trimesh numpy`) |
 | `konsol/veri/patara-kart.json` | Kartın STEP modelinden (EasyEDA Pro) çıkarılan dış hattı, delikleri ve arka yüz parçaları (mm) |
-| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; tek parça, 3 hizalama kaması, 8 topuz, deneme parçası |
+| `konsol/stl/` | Sol ve sağ yarı (148 × 141 mm, 220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; tek parça, 3 hizalama kaması, 10 topuz, deneme parçası |
 | `konsol/kontrol.py` | Baskı öncesi kontrol: açık kenar, kopuk parça, gövde/aksan çakışması, 0,8 mm'den ince duvar, vida/somun/kablo ölçüleri |
 | `konsol/gorsel/` | Önizleme görüntüleri |
 

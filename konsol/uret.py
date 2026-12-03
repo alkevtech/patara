@@ -90,6 +90,9 @@ PEDLER = {
     'SPACE': (97.2, 87.4),
     'ENTER': (115.7, 71.4),
     'GND_D': (114.8, 62.6),
+    # kablosuz: yalnızca kolu tutar; ileride sol/sağ tıklama tuşu eklenirse yeri hazır
+    'LCLICK': (106.3, 86.1),
+    'RCLICK': (113.3, 79.3),
 }
 
 ART = (-29.0, 76.0)  # yön haçının merkezi
@@ -635,7 +638,7 @@ if __name__ == '__main__':
     yaz(sag, 'patara-konsol-sag-govde.stl')
     yaz(asag, 'patara-konsol-sag-aksan.stl')
     yaz(kama(), f'patara-konsol-kama-x{len(KAMA_YERLERI)}.stl')
-    yaz(topuz(), 'patara-konsol-topuz-x8.stl')
+    yaz(topuz(), f'patara-konsol-topuz-x{len(PEDLER)}.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
