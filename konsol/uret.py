@@ -117,7 +117,15 @@ GND_AVUC = {
 YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-29.0, 124.0)}
 AYAKLAR = [(-70, 62), (-60, 118), (206, 62), (196, 118), (30, 8), (106, 8), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
-KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)   # iki yarıyı hizalayan kama yuvası (her yarıda 5 mm)
+KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)
+
+# USB kablosu gerilme önleyici: konsolun üst ortasında bir dil. Fiş (gövdesi 15-25 mm) dilin üstündeki
+# kanala yatar, fişin bittiği yerde kablo bir oluğa geçer ve iki yarıktan geçen kablo bağıyla dile bağlanır.
+DIL = (53.0, 83.0, 174.0)          # x0, x1, uç (y)
+FIS_SON = 160.0                     # fiş kanalı buraya kadar (kartın kenarı y=131.3: 29 mm fiş yeri)
+KABLO_OLUK = dict(en=5.0, taban=4.6)   # Ø3–4.5 USB kablosu; taban fişin eksen yüksekliğine göre
+BAG_YARIK = dict(y=166.0, boy=5.4, en=2.2, ic=3.6)   # kablo bağı (en çok 4.8 mm) için iki yarık; oluğun iki yanında
+ALT_KAPAK = dict(derin=1.3, kalin=1.2, pay=0.2)      # birleşim çizgisinin altına yapışan plaka   # iki yarıyı hizalayan kama yuvası (her yarıda 5 mm)
 M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']] + [v for g in GND_AVUC.values() for v in g]
 
 
@@ -230,11 +238,19 @@ govde = unary_union([
     yuvarlak_dikd(4.0, 0.0, 132.2, 141.0, 10),
     yuvarlak_dikd(-80.0, 18.0, 22.0, 136.0, 24),
     yuvarlak_dikd(114.2, 18.0, 216.2, 136.0, 24),
+    yuvarlak_dikd(DIL[0], 130.0, DIL[1], DIL[2], 8),      # USB kablosunun bağlandığı dil
 ]).buffer(-8, resolution=24).buffer(8, resolution=24).buffer(10, resolution=24).buffer(-10, resolution=24)
 
 parcalar = unary_union([box(b[0], b[1], b[3], b[4]).buffer(PARCA_PAY, join_style=2) for b in KART['alt_parcalar']])
 parcalar = parcalar.buffer(2.0, join_style=2).buffer(-2.0, join_style=2)
-usb_kanal = box(57.0, 117.0, 78.0, 145.0)
+usb_kanal = box(57.0, 117.0, 78.0, FIS_SON)   # USB-C fişi: kartın kenarından dilin üstüne kadar, üstü açık
+kablo_olugu = box(ORTA_X - KABLO_OLUK['en'] / 2, FIS_SON - 1.0, ORTA_X + KABLO_OLUK['en'] / 2, DIL[2] + 5)
+bag_yariklari = unary_union([box(ORTA_X + i * BAG_YARIK['ic'], BAG_YARIK['y'] - BAG_YARIK['boy'] / 2,
+                                 ORTA_X + i * (BAG_YARIK['ic'] + BAG_YARIK['en']), BAG_YARIK['y'] + BAG_YARIK['boy'] / 2)
+                             for i in (-1, 1)])
+# alt kapak: birleşim çizgisinin altında, kartın ortasından dilin ucuna kadar
+alt_kapak_yuva = unary_union([yuvarlak_dikd(ORTA_X - 22, 14.0, ORTA_X + 22, 128.0, 6),
+                              yuvarlak_dikd(DIL[0] + 3, 120.0, DIL[1] - 3, DIL[2] - 3, 6)])
 # Kartın altı tamamen boş: arka yüzdeki hiçbir parça konsola değmez. Kart yalnızca desteklere oturur:
 #   * 8 ped noktası (vidanın geçtiği yer), * 4 montaj deliğinin çevresi, * birleşim çizgisi boyunca orta kaburga.
 destek_ped = unary_union([daire(p, 5.5) for p in PEDLER.values()]).difference(parcalar.buffer(0.6)) \
@@ -484,6 +500,9 @@ def konsol():
     m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
     m -= prizma(tasan, CEP_TABAN, UST + 1)     # kenardan taşan soketler: kart dikey inerken takılmasın, üstü açık
     m -= prizma(usb_kanal.intersection(govde.buffer(5)), 3.0, UST + 1)   # USB fişi: üstü açık kanal (fiş kartın 4.1 mm altına iner)
+    m -= prizma(kablo_olugu, KABLO_OLUK['taban'], UST + 1)                 # fişin arkasında kablo oluğu
+    m -= prizma(bag_yariklari, -1, UST + 1)                                 # kablo bağı yarıkları
+    m -= prizma(alt_kapak_yuva, -1, ALT_KAPAK['derin'])                     # alt kapağın yuvası
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
     # Patara tarafı: vida, alttan somun + pul yuvası (destek sütununun içinde)
@@ -549,6 +568,13 @@ def topuz():
     m -= prizma(Point(0, 0).buffer(bas_r, resolution=32), -1, bas_h)          # vida başı alttan girer, yapıştırılır
     m -= prizma(Point(0, 0).buffer(_PV['delik'] / 2 - 0.1, resolution=24), -1, 10)
     return m
+
+
+def alt_kapak():
+    """Birleşim çizgisinin altına yapışan plaka: iki yarıyı geniş alandan bağlar. Düz yatırılarak basılır."""
+    k = ALT_KAPAK
+    m = prizma(alt_kapak_yuva.buffer(-k['pay'], resolution=16), 0, k['kalin'])
+    return m - prizma(bag_yariklari.buffer(k['pay']), -1, 5)
 
 
 def deneme(m):
@@ -639,6 +665,7 @@ if __name__ == '__main__':
     yaz(kama(), f'patara-konsol-kama-x{len(KAMA_YERLERI)}.stl')
     yaz(topuz(), f'patara-konsol-topuz-x{len(PEDLER)}.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
+    yaz(alt_kapak(), 'patara-konsol-alt-kapak.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
     yaz_3mf([('govde', tum), ('aksan', ak)], 'patara-konsol-tek-parca.3mf')

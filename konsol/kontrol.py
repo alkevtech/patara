@@ -172,4 +172,28 @@ for y in u.KAMA_YERLERI:
     tamam(oyuk.within(u.govde.buffer(-1.0).difference(u.yuva).union(u.orta_kaburga)), f'kama yuvası y={y:.1f}: çevresinde en az 0.8 mm malzeme')
 tamam(u.orta_kaburga.area > 200, f'orta kaburga kartın ortasını destekler ({u.orta_kaburga.area:.0f} mm2)')
 
+print('\n7. USB kablo bağı ve alt kapak')
+dil_kes = kesit_al = None
+tum7 = tum0
+ust7 = Polygon()
+for p in tum7.slice(8.5).to_polygons():
+    if len(p) > 2:
+        ust7 = ust7.symmetric_difference(Polygon(p).buffer(0))
+fis = kutu(57.5, 131.5, 77.5, u.FIS_SON - 0.5)
+tamam(fis.intersection(ust7).area < 0.01, f'USB fişi için kanal kartın kenarından dilde y={u.FIS_SON:.0f}\'e kadar açık ({u.FIS_SON - 131.3:.0f} mm fiş yeri)')
+tamam(u.kablo_olugu.intersection(ust7).area < 0.01 and u.KABLO_OLUK['taban'] < 6.67 - 1.5, f'kablo oluğu {u.KABLO_OLUK["en"]} mm genişliğinde, dilin ucuna kadar açık')
+alt7 = Polygon()
+for p in tum7.slice(4.0).to_polygons():
+    if len(p) > 2:
+        alt7 = alt7.symmetric_difference(Polygon(p).buffer(0))
+tamam(u.bag_yariklari.intersection(alt7).area < 0.01, f'kablo bağı yarıkları ({u.BAG_YARIK["boy"]} x {u.BAG_YARIK["en"]} mm) baştan sona açık')
+kopru = kutu(u.ORTA_X - u.BAG_YARIK['ic'] + 0.1, u.BAG_YARIK['y'] - 1, u.ORTA_X + u.BAG_YARIK['ic'] - 0.1, u.BAG_YARIK['y'] + 1)
+tamam(kopru.within(alt7), f'iki yarık arasındaki köprü dolu ({2 * u.BAG_YARIK["ic"]:.1f} mm): kablo bağı bunun altından geçer')
+kapak = yukle('patara-konsol-alt-kapak.stl')
+tamam(kapak.is_watertight and abs(kapak.bounds[1][2] - u.ALT_KAPAK['kalin']) < 0.01, f'alt kapak {kapak.bounds[1][0]-kapak.bounds[0][0]:.0f} x {kapak.bounds[1][1]-kapak.bounds[0][1]:.0f} x {u.ALT_KAPAK["kalin"]} mm, tek parça')
+tamam(u.ALT_KAPAK['kalin'] < u.ALT_KAPAK['derin'], f'alt kapak yuvasına gömülür ({u.ALT_KAPAK["derin"] - u.ALT_KAPAK["kalin"]:.1f} mm içeride)')
+tamam(u.alt_kapak_yuva.distance(unary_union(u.tum_somun)) > 2 and u.alt_kapak_yuva.distance(unary_union([u.daire(q, u.CIKIS_R) for q in u.CIKIS.values()])) > 2,
+      'alt kapak somun yuvalarını ve kablo yarıklarını kapatmaz')
+tamam(u.CEP_TABAN - u.ALT_KAPAK['derin'] >= 1.6, f'kapak yuvasının üstünde kart altı boşluğa {u.CEP_TABAN - u.ALT_KAPAK["derin"]:.1f} mm taban')
+
 print('\n' + ('Sorun yok.' if not sorun else f'{len(sorun)} sorun:\n  - ' + '\n  - '.join(sorun)))
