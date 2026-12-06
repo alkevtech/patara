@@ -125,7 +125,12 @@ DIL = (53.0, 83.0, 174.0)          # x0, x1, uç (y)
 FIS_SON = 160.0                     # fiş kanalı buraya kadar (kartın kenarı y=131.3: 29 mm fiş yeri)
 KABLO_OLUK = dict(en=5.0, taban=4.6)   # Ø3–4.5 USB kablosu; taban fişin eksen yüksekliğine göre
 BAG_YARIK = dict(y=166.0, boy=5.4, en=2.2, ic=3.6)   # kablo bağı (en çok 4.8 mm) için iki yarık; oluğun iki yanında
-ALT_KAPAK = dict(derin=1.3, kalin=1.2, pay=0.2)      # birleşim çizgisinin altına yapışan plaka   # iki yarıyı hizalayan kama yuvası (her yarıda 5 mm)
+ALT_KAPAK = dict(derin=1.3, kalin=1.2, pay=0.2)      # birleşim çizgisinin altına yapışan plaka
+
+# GND bilekliği kulağı: sol kanadın alt kenarında ince bir dil; üstünde M4 vida, altında pul + somun.
+# Bilekliğin timsah kıskacı bu dili ısırır. GND kablosu avuçluğun somun oluğundan kısa bir kanalla gelir.
+KULAK = dict(x0=-59.0, x1=-43.0, y0=3.0, y1=24.0, z0=5.3, z1=UST, vida=(-51.0, 10.0))   # üstü yüzeyle aynı hizada; altında pul + normal M4 somun
+
 M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']] + [v for g in GND_AVUC.values() for v in g]
 
 
@@ -503,6 +508,12 @@ def konsol():
     m -= prizma(kablo_olugu, KABLO_OLUK['taban'], UST + 1)                 # fişin arkasında kablo oluğu
     m -= prizma(bag_yariklari, -1, UST + 1)                                 # kablo bağı yarıkları
     m -= prizma(alt_kapak_yuva, -1, ALT_KAPAK['derin'])                     # alt kapağın yuvası
+    # GND bilekliği kulağı
+    m += prizma(kulak_sekli(), KULAK['z0'], KULAK['z1'])
+    m -= prizma(daire(KULAK['vida'], M4_DELIK / 2), -1, UST + 1)
+    avuc = GND_AVUC['GND_S']
+    orta = min(avuc, key=lambda v: abs(v[0] - KULAK['vida'][0]))
+    m -= prizma(LineString([(orta[0], orta[1] - 3.0), (KULAK['vida'][0], KULAK['y1'] - 4.0)]).buffer(KABLO_EN / 2 + 0.1), -1, KABLO_DERIN)
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
     # Patara tarafı: vida, alttan somun + pul yuvası (destek sütununun içinde)
@@ -568,6 +579,11 @@ def topuz():
     m -= prizma(Point(0, 0).buffer(bas_r, resolution=32), -1, bas_h)          # vida başı alttan girer, yapıştırılır
     m -= prizma(Point(0, 0).buffer(_PV['delik'] / 2 - 0.1, resolution=24), -1, 10)
     return m
+
+
+def kulak_sekli():
+    k = KULAK
+    return yuvarlak_dikd(k['x0'], k['y0'], k['x1'], k['y1'], 4)
 
 
 def alt_kapak():

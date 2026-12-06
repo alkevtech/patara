@@ -196,4 +196,22 @@ tamam(u.alt_kapak_yuva.distance(unary_union(u.tum_somun)) > 2 and u.alt_kapak_yu
       'alt kapak somun yuvalarını ve kablo yarıklarını kapatmaz')
 tamam(u.CEP_TABAN - u.ALT_KAPAK['derin'] >= 1.6, f'kapak yuvasının üstünde kart altı boşluğa {u.CEP_TABAN - u.ALT_KAPAK["derin"]:.1f} mm taban')
 
+print('\n8. GND bilekliği kulağı')
+kul = u.kulak_sekli()
+tamam(kul.intersection(u.govde).area > 60, f'kulak kanada {kul.intersection(u.govde).area:.0f} mm2 alanla bağlı, gövdeyle tek parça')
+k8 = u.KULAK
+kalin = k8['z1'] - k8['z0']
+somun_alt = k8['z0'] - 0.5 - 0.8 - 3.2          # tel + pul + normal M4 somun
+tamam(somun_alt >= 0.3, f'kulağın altında tel + pul + normal M4 somun: somun z={somun_alt:.1f}–{somun_alt + 3.2:.1f}, alttan taşmaz')
+for boy in (8, 10):
+    uc = k8['z1'] - boy
+    dis = (somun_alt + 3.2) - max(uc, somun_alt)
+    tamam(dis >= 2.0, f'M4 x {boy}: uç z={uc:.1f}, somuna {dis:.1f} mm diş' + (f' (alttan {-uc:.1f} mm taşar)' if uc < 0 else ''))
+kes8 = Polygon()
+for p in tum0.slice(7.0).to_polygons():
+    if len(p) > 2:
+        kes8 = kes8.symmetric_difference(Polygon(p).buffer(0))
+tamam(not kes8.contains(Point(k8['vida'])) and kes8.buffer(0.01).contains(Point(k8['vida'][0] + 4, k8['vida'][1])), 'kulakta M4 deliği açık, çevresi dolu')
+tamam(kul.difference(u.govde).bounds[1] >= 0, 'kulak konsolun alt kenarından dışarı uzanır (kıskaç ısırabilir)')
+
 print('\n' + ('Sorun yok.' if not sorun else f'{len(sorun)} sorun:\n  - ' + '\n  - '.join(sorun)))
