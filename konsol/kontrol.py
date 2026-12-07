@@ -55,7 +55,28 @@ for ad in sorted(f for f in os.listdir(os.path.join(KLASOR, 'stl')) if f.endswit
     if 'tek-parca' not in ad:
         tamam(olcu[0] <= TABLA and olcu[1] <= TABLA, f'   {ad}: {TABLA:.0f} mm tablaya sığar')
 
+# Tek parça: Bambu A1 (256 x 256) tablasına çapraz yatırılınca sığmalı
+from shapely.geometry import MultiPoint
+from shapely import affinity
+A1 = 256.0
+tp = np.vstack([yukle(f).vertices for f in ('patara-konsol-tek-parca-govde.stl', 'patara-konsol-tek-parca-aksan.stl')])
+kabuk = MultiPoint(tp[:, :2]).convex_hull
+olcu45 = max(np.ptp(np.array(affinity.rotate(kabuk, 45).exterior.coords), axis=0))
+en_iyi = min((max(np.ptp(np.array(affinity.rotate(kabuk, d).exterior.coords), axis=0)), d) for d in np.arange(30, 60.01, 0.5))
+tamam(olcu45 <= A1 - 6, f'tek parça 45° döndürülünce {olcu45:.1f} mm karenin içinde: A1 tablasına ({A1:.0f} mm) her kenarda '
+      f'{(A1 - olcu45) / 2:.1f} mm payla sığar (en iyi açı {en_iyi[1]:.1f}°: {en_iyi[0]:.1f} mm)')
+d45 = affinity.rotate(kabuk, 45)
+d45 = affinity.translate(d45, A1 / 2 - (d45.bounds[0] + d45.bounds[2]) / 2, A1 / 2 - (d45.bounds[1] + d45.bounds[3]) / 2)
+KULE = 40.0   # AMS temizleme kulesi (Bambu Studio'da genişlik 35 mm) + pay
+kuleler = [box(x, y, x + KULE, y + KULE) for x in (5, A1 - 5 - KULE) for y in (5, A1 - 5 - KULE)]
+bos = [k for k in kuleler if k.distance(d45) >= 5]
+tamam(len(bos) >= 1, f'   tablanın boş köşelerinden {len(bos)} tanesinde {KULE:.0f} x {KULE:.0f} mm temizleme kulesine yer var (çok renkli baskı)')
+
 import re, zipfile
+_x = zipfile.ZipFile(os.path.join(KLASOR, 'stl', 'patara-konsol-tek-parca.3mf')).read('3D/3dmodel.model').decode()
+_v = np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)"', _x), dtype=float)
+tamam(_v.min() >= 3 and _v.max() <= A1 - 3, f'patara-konsol-tek-parca.3mf 45° döndürülmüş kaydedildi: x {_v[:, 0].min():.1f}–{_v[:, 0].max():.1f}, '
+      f'y {_v[:, 1].min():.1f}–{_v[:, 1].max():.1f} mm, A1 tablasının içinde')
 for ad in sorted(f for f in os.listdir(os.path.join(KLASOR, 'stl')) if f.endswith('.3mf')):
     xml = zipfile.ZipFile(os.path.join(KLASOR, 'stl', ad)).read('3D/3dmodel.model').decode()
     for nesne in re.findall(r'<object id="\d+" name="([^"]+)" type="model"><mesh>(.*?)</mesh>', xml, flags=re.S):
@@ -70,7 +91,7 @@ for ad in sorted(f for f in os.listdir(os.path.join(KLASOR, 'stl')) if f.endswit
 print('\nTek gövde kontrolü (Manifold)')
 tum0 = u.konsol()
 sol0, sag0 = u.yarilar(tum0)
-for isim, m in [('sol gövde', sol0), ('sağ gövde', sag0), ('deneme', u.deneme(tum0)), ('kama', u.kama()), ('topuz', u.topuz())]:
+for isim, m in [('tek parça gövde', u.konsol(kapak_yuvasi=False)), ('sol gövde', sol0), ('sağ gövde', sag0), ('deneme', u.deneme(tum0)), ('kama', u.kama()), ('topuz', u.topuz())]:
     tamam(len(m.decompose()) == 1, f'{isim}: tek parça, kopuk küçük parça yok')
 
 print('\n2. Gövde ve aksan (çok renkli baskı)')

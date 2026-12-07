@@ -111,11 +111,11 @@ TUSLAR = {
 }
 # GND avuçlukları: kanatların alt kenarı, avucun dayandığı yer
 GND_AVUC = {
-    'GND_S': [(-63.0, 30.0), (-51.0, 30.0), (-39.0, 30.0)],
-    'GND_D': [(175.0, 30.0), (187.0, 30.0), (199.0, 30.0)],
+    'GND_S': [(-56.5, 48.5), (-48.0, 40.0), (-39.5, 31.5)],     # pahlı köşeye paralel, 45° eğik
+    'GND_D': [(175.7, 31.5), (184.2, 40.0), (192.7, 48.5)],
 }
-YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-29.0, 124.0)}
-AYAKLAR = [(-70, 62), (-60, 118), (206, 62), (196, 118), (30, 8), (106, 8), (30, 133), (106, 133)]
+YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-6.0, 124.0)}
+AYAKLAR = [(-66, 58), (-66, 95), (202.2, 58), (202.2, 95), (30, 8), (106, 8), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
 KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)
 
@@ -129,7 +129,7 @@ ALT_KAPAK = dict(derin=1.3, kalin=1.2, pay=0.2)      # birleşim çizgisinin alt
 
 # GND bilekliği kulağı: sol kanadın alt kenarında ince bir dil; üstünde M4 vida, altında pul + somun.
 # Bilekliğin timsah kıskacı bu dili ısırır. GND kablosu avuçluğun somun oluğundan kısa bir kanalla gelir.
-KULAK = dict(x0=-59.0, x1=-43.0, y0=3.0, y1=24.0, z0=5.3, z1=UST, vida=(-51.0, 10.0))   # üstü yüzeyle aynı hizada; altında pul + normal M4 somun
+KULAK = dict(x0=-30.0, x1=-14.0, y0=3.0, y1=24.0, z0=5.3, z1=UST, vida=(-22.0, 10.0))   # üstü yüzeyle aynı hizada; altında pul + normal M4 somun
 
 M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']] + [v for g in GND_AVUC.values() for v in g]
 
@@ -239,10 +239,19 @@ def metin(yazi, merkez, boy=4.6, aralik=0.55):
 # ---------------------------------------------------------------- yerleşim
 kart = Polygon(KART['dis'])
 yuva = kart.buffer(BOSLUK, resolution=16)
+# Bambu A1 (256 x 256) tablasına çapraz (45°) yatırıldığında tek parça sığsın diye kanatların dış köşeleri
+# 45° pahlı ve geniş yarıçapla yuvarlatılmış: gövde, merkezi ELMAS_MERKEZ olan bir eşkenar dörtgenin içinde kalır.
+CAPRAZ_KARE = 248.0                       # 45° döndürülmüş gövdenin sığacağı kare (A1: 256, kenarlarda 4'er mm pay)
+ELMAS_MERKEZ = (ORTA_X, 77.0)
+ELMAS_R = CAPRAZ_KARE / math.sqrt(2)      # |x - cx| + |y - cy| <= ELMAS_R
+_ex, _ey = ELMAS_MERKEZ
+elmas = Polygon([(_ex + ELMAS_R, _ey), (_ex, _ey + ELMAS_R), (_ex - ELMAS_R, _ey), (_ex, _ey - ELMAS_R)])
+KANAT_KOSE_R = 16.0
+kanatlar = unary_union([box(-80.0, 18.0, 22.0, 136.0), box(114.2, 18.0, 216.2, 136.0)]).intersection(elmas.buffer(-1.0, join_style=2))
+kanatlar = kanatlar.buffer(-KANAT_KOSE_R, resolution=24).buffer(KANAT_KOSE_R, resolution=24)
 govde = unary_union([
     yuvarlak_dikd(4.0, 0.0, 132.2, 141.0, 10),
-    yuvarlak_dikd(-80.0, 18.0, 22.0, 136.0, 24),
-    yuvarlak_dikd(114.2, 18.0, 216.2, 136.0, 24),
+    kanatlar,
     yuvarlak_dikd(DIL[0], 130.0, DIL[1], DIL[2], 8),      # USB kablosunun bağlandığı dil
 ]).buffer(-8, resolution=24).buffer(8, resolution=24).buffer(10, resolution=24).buffer(-10, resolution=24)
 
@@ -499,7 +508,7 @@ def yumusak_govde():
     return m
 
 
-def konsol():
+def konsol(kapak_yuvasi=True):
     m = yumusak_govde()
     m -= prizma(yuva, OTURMA, UST + 1)
     m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
@@ -507,7 +516,8 @@ def konsol():
     m -= prizma(usb_kanal.intersection(govde.buffer(5)), 3.0, UST + 1)   # USB fişi: üstü açık kanal (fiş kartın 4.1 mm altına iner)
     m -= prizma(kablo_olugu, KABLO_OLUK['taban'], UST + 1)                 # fişin arkasında kablo oluğu
     m -= prizma(bag_yariklari, -1, UST + 1)                                 # kablo bağı yarıkları
-    m -= prizma(alt_kapak_yuva, -1, ALT_KAPAK['derin'])                     # alt kapağın yuvası
+    if kapak_yuvasi:                                                         # yalnızca iki yarılı baskıda gerekir
+        m -= prizma(alt_kapak_yuva, -1, ALT_KAPAK['derin'])                 # alt kapağın yuvası
     # GND bilekliği kulağı
     m += prizma(kulak_sekli(), KULAK['z0'], KULAK['z1'])
     m -= prizma(daire(KULAK['vida'], M4_DELIK / 2), -1, UST + 1)
@@ -670,9 +680,10 @@ if __name__ == '__main__':
     for eski in os.listdir(os.path.join(KLASOR, 'stl')):
         os.remove(os.path.join(KLASOR, 'stl', eski))
     tum, ak = konsol(), aksan()
+    tek = konsol(kapak_yuvasi=False)    # tek parça: alt kapak yok
     sol, sag = yarilar(tum)
     asol, asag = yarilar(ak, kamali=False)
-    yaz(tum, 'patara-konsol-tek-parca-govde.stl')
+    yaz(tek, 'patara-konsol-tek-parca-govde.stl')
     yaz(ak, 'patara-konsol-tek-parca-aksan.stl')
     yaz(sol, 'patara-konsol-sol-govde.stl')
     yaz(asol, 'patara-konsol-sol-aksan.stl')
@@ -684,7 +695,10 @@ if __name__ == '__main__':
     yaz(alt_kapak(), 'patara-konsol-alt-kapak.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
-    yaz_3mf([('govde', tum), ('aksan', ak)], 'patara-konsol-tek-parca.3mf')
+    # A1 (256 mm) tablasına hazır: 45° döndürülmüş
+    cx, cy = ELMAS_MERKEZ
+    don = lambda m: m.translate([-cx, -cy, 0]).rotate([0, 0, 45]).translate([128.0, 128.0, 0])
+    yaz_3mf([('govde', don(tek)), ('aksan', don(ak))], 'patara-konsol-tek-parca.3mf')
     json.dump(onizleme_verisi(), open(os.path.join(KLASOR, 'veri', 'yerlesim.json'), 'w'))
     print('baglantilar:', [(a, x, y) for a, x, y in BAGLANTILAR])
     print('kesisimler:', KESISIM)
