@@ -71,7 +71,8 @@ PUL_CUKUR_R = OTURMA_R                           # (eski ad; kontrol betiği iç
 # Tuş vidaları (M4 x 10 bombe başlı, ISO 7380) ve M4 fiberli somun (DIN 985, 5 mm): vida ucu z=0.3'te,
 # naylon halkanın içinden geçer ama alttan taşmaz
 M4_DELIK = 4.4
-M4_SOMUN_AA = 7.5    # M4 somun (anahtar ağzı 7) + baskıdaki daralma payı
+M4_SOMUN_AA = 7.2    # M4 somun (anahtar ağzı 7) + 0.2 pay. 7.5'te fiberli somun döndü: köşeleri yuvarlak, köşeden köşeye ~7.5.
+                     # Yazıcıya göre ayarla: somun-deneme parçası 7.0–7.4 arası beş yuva sunar
 M4_TAVAN = 7.0       # somun yuvasının tavanı: tel 0.5 + pul 0.8, altında 5.7 mm somun yeri (fiberli somun 5.0)
 M4_PUL_R = 4.9       # M4 pul (Ø9) + tel halkası için yuvarlak kısım
 M4_PUL_KAT = 1.3     # tavanın altında yuvarlak kısmın yüksekliği
@@ -603,6 +604,20 @@ def alt_kapak():
     return m - prizma(bag_yariklari.buffer(k['pay']), -1, 5)
 
 
+def somun_deneme():
+    """M4 somun yuvası ölçü denemesi: 7.0–7.4 anahtar ağzı, gerçek yuvayla aynı derinlik. Fiberli somunun
+    elle bastırınca girip dönmediği yuvanın ölçüsünü M4_SOMUN_AA'ya yaz."""
+    olculer = [7.0, 7.1, 7.2, 7.3, 7.4]
+    m = prizma(yuvarlak_dikd(0, 0, 14 * len(olculer) + 2, 22, 3), 0, UST)
+    for i, aa in enumerate(olculer):
+        p = (8 + 14 * i, 8)
+        m -= prizma(altigen(p, aa), -1, M4_TAVAN - M4_PUL_KAT)
+        m -= prizma(daire(p, M4_PUL_R), M4_TAVAN - M4_PUL_KAT, M4_TAVAN)
+        m -= prizma(daire(p, M4_DELIK / 2), -1, UST + 1)
+        m -= prizma(metin(f'{aa:.1f}', (p[0], 17.5), boy=3.6), UST - 0.6, UST + 1)
+    return m
+
+
 def deneme(m):
     return m ^ prizma(box(8.0, 52.0, 46.0, 98.0), -5, 20)
 
@@ -692,6 +707,7 @@ if __name__ == '__main__':
     yaz(kama(), f'patara-konsol-kama-x{len(KAMA_YERLERI)}.stl')
     yaz(topuz(), f'patara-konsol-topuz-x{len(PEDLER)}.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
+    yaz(somun_deneme(), 'patara-konsol-somun-deneme.stl')
     yaz(alt_kapak(), 'patara-konsol-alt-kapak.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
