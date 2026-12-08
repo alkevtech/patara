@@ -187,7 +187,20 @@ for p in kes:
         ust = ust.symmetric_difference(Polygon(p).buffer(0))
 usb_yol = kutu(usb[0] - 1, usb[4], usb[3] + 1, 141)
 tamam(usb_yol.intersection(ust).area < 0.01, 'USB fişinin geçeceği kanal üstten açık (z=8.5 kesitinde malzeme yok)')
-tamam(len(u.KAMA_YERLERI) >= 3, f'iki yarıyı hizalayan {len(u.KAMA_YERLERI)} kama yuvası')
+tamam(len(u.KAMA_YERLERI) >= 2, f'iki yarıyı hizalayan {len(u.KAMA_YERLERI)} kama yuvası (alt kenardaki birleşimi CN2 kanalının altından geçen alt kapak tutar)')
+# CN1–CN3: ağzın önünde 4 Dupont fişinin geçeceği hacim (10,2 x 2,6 mm kesit) konsolun dışına kadar boş mu?
+ak0 = u.aksan()
+for ad, (a_, b_, n_) in u.JUMPERLAR.items():
+    a_, b_, n_ = np.array(a_), np.array(b_), np.array(n_)
+    t_ = (b_ - a_) / np.linalg.norm(b_ - a_)
+    o_ = (a_ + b_) / 2
+    fis = Polygon([tuple(o_ + t_ * 5.2), tuple(o_ - t_ * 5.2), tuple(o_ - t_ * 5.2 + n_ * 40), tuple(o_ + t_ * 5.2 + n_ * 40)])
+    hacim = u.prizma(fis, u.OTURMA - 2.6, u.OTURMA)
+    carpan = (tum0 ^ hacim).volume() + (ak0 ^ hacim).volume()
+    disari = not Point(o_ + n_ * 40).within(u.govde)
+    taban = u.OTURMA - 2.56 - u.CEP_TABAN
+    tamam(carpan < 1e-3 and disari, f'{ad}: ağzının önünden konsolun dışına kadar Dupont fişi için yol açık, üstü açık kanal '
+          f'({u.JUMPER_KANAL["en"]:.0f} mm), soketin altında {taban:.1f} mm boşluk')
 for y in u.KAMA_YERLERI:
     oyuk = u.kama_oyugu(y).buffer(0.8, join_style=2)
     tamam(oyuk.within(u.govde.buffer(-1.0).difference(u.yuva).union(u.orta_kaburga)), f'kama yuvası y={y:.1f}: çevresinde en az 0.8 mm malzeme')

@@ -78,14 +78,14 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Konsol (3B baskı)
 
-`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların pahlı alt köşelerindeki eğik GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliğinin kıskacı sol kanadın altındaki GND kulağına takılır. Kanat köşeleri 45° pahlı: konsol Bambu A1 (256 mm) tablasına çapraz yatırılıp tek parça basılabilir. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, on topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır; vida başı ped halkasına basar, kablonun ucu alttaki pul ile somun arasında sıkışır.
+`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların pahlı alt köşelerindeki eğik GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliğinin kıskacı sol kanadın altındaki GND kulağına takılır. Kanat köşeleri 45° pahlı: konsol Bambu A1 (256 mm) tablasına çapraz yatırılıp tek parça basılabilir. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, on topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır; vida başı ped halkasına basar, kablonun ucu alttaki pul ile somun arasında sıkışır. Kartın arkasındaki CN1–CN3 başlıklarının ağzından konsolun kenarına üstü açık kanallar gider; Patara konsoldayken de bunlara Dupont kablo takılabilir.
 
 | Dosya | İçerik |
 | --- | --- |
 | `konsol/index.html` | 3B önizleme (adım adım kurulum), malzeme listesi, baskı ayarları |
 | `konsol/uret.py` | Bütün STL'leri üreten parametrik betik (`pip install manifold3d shapely trimesh numpy`) |
 | `konsol/veri/patara-kart.json` | Kartın STEP modelinden (EasyEDA Pro) çıkarılan dış hattı, delikleri ve arka yüz parçaları (mm) |
-| `konsol/stl/` | Tek parça (296 × 174 mm; `tek-parca.3mf` A1 tablasına 45° yatırılmış, 246 mm'lik kareye sığar) ya da sol ve sağ yarı (220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; 3 hizalama kaması ve alt kapak (yalnızca iki yarı için), 10 topuz, deneme parçası |
+| `konsol/stl/` | Tek parça (296 × 174 mm; `tek-parca.3mf` A1 tablasına 45° yatırılmış, 246 mm'lik kareye sığar) ya da sol ve sağ yarı (220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; 2 hizalama kaması ve alt kapak (yalnızca iki yarı için), 10 topuz, deneme parçası |
 | `konsol/kontrol.py` | Baskı öncesi kontrol: A1 tablasına çapraz sığma, açık kenar, kopuk parça, gövde/aksan çakışması, 0,8 mm'den ince duvar, vida/somun/kablo ölçüleri |
 | `konsol/gorsel/` | Önizleme görüntüleri |
 
