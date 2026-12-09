@@ -344,7 +344,8 @@ def ada(vidalar, ok=None):
 
 
 adalar = unary_union([ada(t['vidalar'], t['ok']) for t in TUSLAR.values()] + [ada(g) for g in GND_AVUC.values()])
-yuva_cizgisi = yuva.buffer(3.4, resolution=24).difference(yuva.buffer(2.6, resolution=24)).difference(usb_kanal.buffer(1.0)).difference(jumper_kanallari.buffer(1.0))
+yuva_cizgisi = yuva.buffer(3.4, resolution=24).difference(yuva.buffer(2.6, resolution=24)).difference(usb_kanal.buffer(1.0)).difference(jumper_kanallari.buffer(1.0)).difference(tasan.buffer(0.8))
+yuva_cizgisi = unary_union([p for p in parcalar_(yuva_cizgisi) if p.area > 1.0])   # kesilmeden kalan minik parçalar basılmaz
 yazilar = unary_union([metin(t, p) for t, p in YAZILAR.items()])
 gomme_aksan = unary_union([yuva_cizgisi, yazilar])
 

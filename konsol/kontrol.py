@@ -106,6 +106,19 @@ for yan in ('sol', 'sag'):
     dokunma = (mf(gov) ^ mf(aks).translate((0, 0, -0.05))).volume()
     tamam(dokunma > 1.0, f'{yan}: aksan gövdeye oturuyor (temas var)')
 
+# Aksanın her yerinin altında gövde olmalı: havada kalan renk parçası basılamaz
+from functools import reduce as _red
+def _kesit(m, z):
+    ps = [Polygon(p) for p in m.slice(z).to_polygons() if len(p) >= 3]
+    return _red(lambda a, b: a.symmetric_difference(b), ps, Polygon()).buffer(0)
+_tek, _ak = u.konsol(kapak_yuvasi=False), u.aksan()
+_havada = Polygon()
+for _z in (u.UST - u.AKSAN_GOMME, u.UST - u.ADA_GOMME):
+    _yeni = _kesit(_ak, _z + 0.05).difference(_kesit(_ak, _z - 0.05).buffer(0.01))     # tabanı bu yükseklikte olan aksan
+    _havada = _havada.union(_yeni.difference(_kesit(_tek, _z - 0.05).buffer(0.05)))
+tamam(_havada.area < 0.2, f'aksanın altı her yerde dolu: havada kalan renk parçası yok ({_havada.area:.2f} mm2)'
+      + ('' if _havada.area < 0.2 else ' yerler: ' + ', '.join(f'({g.centroid.x:.0f},{g.centroid.y:.0f})' for g in getattr(_havada, 'geoms', [_havada]) if g.area > 0.05)))
+
 print('\n3. İnce duvar taraması (gövde kesitleri, en az 2 çizgi = 0.8 mm)')
 tum = u.konsol()
 for z in (0.3, 1.0, 2.0, 2.8, 4.0, 5.0, 6.0, 6.8, 7.3, 8.0, 8.7, 9.0):
