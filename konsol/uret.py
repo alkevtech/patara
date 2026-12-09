@@ -116,7 +116,7 @@ GND_AVUC = {
     'GND_D': [(175.7, 31.5), (184.2, 40.0), (192.7, 48.5)],
 }
 YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-6.0, 124.0)}
-AYAKLAR = [(-66, 58), (-66, 95), (202.2, 58), (202.2, 95), (30, 8), (106, 8), (30, 133), (106, 133)]
+AYAKLAR = [(-66, 58), (-66, 95), (202.2, 58), (202.2, 95), (48, 4.5), (88.2, 4.5), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
 KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)
 
@@ -240,6 +240,33 @@ def metin(yazi, merkez, boy=4.6, aralik=0.55):
 # ---------------------------------------------------------------- yerleşim
 kart = Polygon(KART['dis'])
 yuva = kart.buffer(BOSLUK, resolution=16)
+# Kartın arkasındaki üç yatay dişi başlık (CN1, CN2, CN3; 4 pin, 2,54 mm). Patara konsoldayken de Dupont kabloyla
+# kullanılabilsinler diye konsolun kenarı her başlığın ağzına kadar geri çekilir: ağzın önünde tam boy (tabanı da açık)
+# bir oyuk; ağızda başlık genişliğinde, dışa doğru 45° açılarak parmakların sığacağı genişliğe varır.
+# (STEP'ten: ağız yüzünün iki ucu ve dışa bakan yönü; soket kartın arka yüzünden 2,56 mm aşağı iner)
+JUMPERLAR = {
+    'CN1': ((38.58, 12.27), (32.05, 20.06), (-0.766, -0.643)),
+    'CN2': ((73.19, 10.15), (63.02, 10.15), (0.0, -1.0)),
+    'CN3': ((103.89, 19.26), (96.69, 12.06), (0.708, -0.707)),
+}
+JUMPER_OYUK = dict(agiz=14.0, duz=2.0, en=24.0, geri=0.4, boy=60.0)   # ağızdaki genişlik, düz kısım, en geniş, ağızın arkası
+
+
+def jumper_oyugu(a, b, n):
+    a, b, n = np.array(a), np.array(b), np.array(n)
+    t = (b - a) / np.linalg.norm(b - a)
+    o = (a + b) / 2
+    J = JUMPER_OYUK
+    w0, w1 = J['agiz'] / 2, J['en'] / 2
+    d1 = J['duz'] + (w1 - w0)                          # 45° açılma burada biter
+    noktalar = [(-J['geri'], w0), (J['duz'], w0), (d1, w1), (J['boy'], w1)]
+    sag = [tuple(o + n * d + t * w) for d, w in noktalar]
+    sol = [tuple(o + n * d - t * w) for d, w in noktalar[::-1]]
+    return Polygon(sag + sol)
+
+
+jumper_kanallari = unary_union([jumper_oyugu(*v) for v in JUMPERLAR.values()])
+
 # Bambu A1 (256 x 256) tablasına çapraz (45°) yatırıldığında tek parça sığsın diye kanatların dış köşeleri
 # 45° pahlı ve geniş yarıçapla yuvarlatılmış: gövde, merkezi ELMAS_MERKEZ olan bir eşkenar dörtgenin içinde kalır.
 CAPRAZ_KARE = 248.0                       # 45° döndürülmüş gövdenin sığacağı kare (A1: 256, kenarlarda 4'er mm pay)
@@ -255,6 +282,8 @@ govde = unary_union([
     kanatlar,
     yuvarlak_dikd(DIL[0], 130.0, DIL[1], DIL[2], 8),      # USB kablosunun bağlandığı dil
 ]).buffer(-8, resolution=24).buffer(8, resolution=24).buffer(10, resolution=24).buffer(-10, resolution=24)
+govde = govde.difference(jumper_kanallari).buffer(-2.0, resolution=24).buffer(2.0, resolution=24)   # başlık oyukları, köşeleri yuvarlak
+govde = govde.difference(govde.difference(govde.buffer(-6.0, resolution=24).buffer(6.0, resolution=24)).intersection(jumper_kanallari.buffer(9.0)))   # oyuk kenarındaki sivri uçlar
 
 parcalar = unary_union([box(b[0], b[1], b[3], b[4]).buffer(PARCA_PAY, join_style=2) for b in KART['alt_parcalar']])
 parcalar = parcalar.buffer(2.0, join_style=2).buffer(-2.0, join_style=2)
@@ -264,7 +293,7 @@ bag_yariklari = unary_union([box(ORTA_X + i * BAG_YARIK['ic'], BAG_YARIK['y'] - 
                                  ORTA_X + i * (BAG_YARIK['ic'] + BAG_YARIK['en']), BAG_YARIK['y'] + BAG_YARIK['boy'] / 2)
                              for i in (-1, 1)])
 # alt kapak: birleşim çizgisinin altında, kartın ortasından dilin ucuna kadar
-alt_kapak_yuva = unary_union([yuvarlak_dikd(ORTA_X - 22, 3.0, ORTA_X + 22, 128.0, 6),
+alt_kapak_yuva = unary_union([yuvarlak_dikd(ORTA_X - 22, 14.0, ORTA_X + 22, 128.0, 6),
                               yuvarlak_dikd(DIL[0] + 3, 120.0, DIL[1] - 3, DIL[2] - 3, 6)])
 # Kartın altı tamamen boş: arka yüzdeki hiçbir parça konsola değmez. Kart yalnızca desteklere oturur:
 #   * 8 ped noktası (vidanın geçtiği yer), * 4 montaj deliğinin çevresi, * birleşim çizgisi boyunca orta kaburga.
@@ -275,29 +304,9 @@ orta_kaburga = box(ORTA_X - 6.0, -10, ORTA_X + 6.0, 200).intersection(yuva).diff
 orta_kaburga = unary_union([p for p in parcalar_(orta_kaburga.buffer(-0.5).buffer(0.5)) if p.area > 20])
 destekler = unary_union([destek_ped, destek_montaj, orta_kaburga])
 cep = yuva.difference(destekler)
-tasan = parcalar.difference(yuva).buffer(0.6, join_style=2).intersection(govde.buffer(-1.5))   # kenardan taşan ayak soketleri
-
-# Kartın arkasındaki üç yatay dişi başlık (CN1, CN2, CN3; 4 pin, 2,54 mm): ağızlarının önünden konsolun dış
-# kenarına kadar üstü açık bir kanal. Patara konsoldayken de Dupont kabloyla kullanılabilsinler.
-# (STEP'ten: ağız yüzünün iki ucu ve dışa bakan yönü; soket kartın arka yüzünden 2,56 mm aşağı iner)
-JUMPERLAR = {
-    'CN1': ((38.58, 12.27), (32.05, 20.06), (-0.766, -0.643)),
-    'CN2': ((73.19, 10.15), (63.02, 10.15), (0.0, -1.0)),
-    'CN3': ((103.89, 19.26), (96.69, 12.06), (0.708, -0.707)),
-}
-JUMPER_KANAL = dict(en=13.0, boy=45.0, geri=1.0)   # genişlik (4 Dupont fişi 10,2 mm + parmak payı), uzunluk
-
-
-def jumper_kanali(a, b, n):
-    a, b, n = np.array(a), np.array(b), np.array(n)
-    t = (b - a) / np.linalg.norm(b - a)
-    o = (a + b) / 2
-    w, g, L = JUMPER_KANAL['en'] / 2, JUMPER_KANAL['geri'], JUMPER_KANAL['boy']
-    return Polygon([tuple(o + t * w - n * g), tuple(o - t * w - n * g), tuple(o - t * w + n * L), tuple(o + t * w + n * L)])
-
-
-jumper_kanallari = unary_union([jumper_kanali(*v) for v in JUMPERLAR.values()])
-
+tasan = parcalar.difference(yuva).buffer(0.6, join_style=2).intersection(govde.buffer(-1.5).union(jumper_kanallari.buffer(4.0)))   # kenardan taşan ayak soketleri
+_kalan = govde.difference(yuva).difference(tasan)        # başlık oyuklarının yanında, kart yuvasıyla arada kalan ince şeritler: üstü açık
+tasan = tasan.union(_kalan.difference(_kalan.buffer(-1.4).buffer(1.4)).intersection(jumper_kanallari.buffer(6.0)).buffer(0.05))
 
 def kama_yerleri():
     """İki yarıyı hizalayan kama yuvalarının y konumları: birleşim çizgisinin dolu olduğu her parçada bir tane."""
@@ -535,7 +544,6 @@ def konsol(kapak_yuvasi=True):
     m -= prizma(yuva, OTURMA, UST + 1)
     m -= prizma(cep, CEP_TABAN, OTURMA)       # üst kısmı zaten kart yuvası; duvarlar üst üste binmesin
     m -= prizma(tasan, CEP_TABAN, UST + 1)     # kenardan taşan soketler: kart dikey inerken takılmasın, üstü açık
-    m -= prizma(jumper_kanallari, CEP_TABAN, UST + 1)   # CN1–CN3 başlıklarına Dupont kablo kanalı, üstü açık
     m -= prizma(usb_kanal.intersection(govde.buffer(5)), 3.0, UST + 1)   # USB fişi: üstü açık kanal (fiş kartın 4.1 mm altına iner)
     m -= prizma(kablo_olugu, KABLO_OLUK['taban'], UST + 1)                 # fişin arkasında kablo oluğu
     m -= prizma(bag_yariklari, -1, UST + 1)                                 # kablo bağı yarıkları

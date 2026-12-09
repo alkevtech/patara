@@ -178,7 +178,7 @@ parca_izleri = unary_union([kutu(b[0], b[1], b[3], b[4]) for b in u.KART['alt_pa
 tamam(parca_izleri.distance(u.destekler) >= 0.4,
       f'arka yüzdeki hiçbir parça desteklere değmez (en yakın {parca_izleri.distance(u.destekler):.2f} mm)')
 tasma = parca_izleri.difference(u.yuva)
-tamam(tasma.difference(u.tasan).area < 0.01, f'kart kenarından taşan soketler ({tasma.area:.1f} mm2) için üstü açık yer var')
+tamam(tasma.difference(u.tasan).intersection(u.govde).area < 0.01, f'kart kenarından taşan soketler ({tasma.area:.1f} mm2) için üstü açık yer var')
 usb = (62.83, 122.2, -3.16, 71.77, 130.1, 1.5)   # USB-C (STEP): karta gömülü, arka yüz listesinde yok
 kes = tum0.slice(8.5).to_polygons()
 ust = Polygon()
@@ -187,7 +187,7 @@ for p in kes:
         ust = ust.symmetric_difference(Polygon(p).buffer(0))
 usb_yol = kutu(usb[0] - 1, usb[4], usb[3] + 1, 141)
 tamam(usb_yol.intersection(ust).area < 0.01, 'USB fişinin geçeceği kanal üstten açık (z=8.5 kesitinde malzeme yok)')
-tamam(len(u.KAMA_YERLERI) >= 2, f'iki yarıyı hizalayan {len(u.KAMA_YERLERI)} kama yuvası (alt kenardaki birleşimi CN2 kanalının altından geçen alt kapak tutar)')
+tamam(len(u.KAMA_YERLERI) >= 2, f'iki yarıyı hizalayan {len(u.KAMA_YERLERI)} kama yuvası (alt kenardaki birleşim CN2 oyuğuyla açıldı; orta kaburga ve alt kapak tutar)')
 # CN1–CN3: ağzın önünde 4 Dupont fişinin geçeceği hacim (10,2 x 2,6 mm kesit) konsolun dışına kadar boş mu?
 ak0 = u.aksan()
 for ad, (a_, b_, n_) in u.JUMPERLAR.items():
@@ -199,8 +199,11 @@ for ad, (a_, b_, n_) in u.JUMPERLAR.items():
     carpan = (tum0 ^ hacim).volume() + (ak0 ^ hacim).volume()
     disari = not Point(o_ + n_ * 40).within(u.govde)
     taban = u.OTURMA - 2.56 - u.CEP_TABAN
-    tamam(carpan < 1e-3 and disari, f'{ad}: ağzının önünden konsolun dışına kadar Dupont fişi için yol açık, üstü açık kanal '
-          f'({u.JUMPER_KANAL["en"]:.0f} mm), soketin altında {taban:.1f} mm boşluk')
+    tamam(carpan < 1e-3 and disari, f'{ad}: ağzının önünden konsolun dışına kadar Dupont fişi için yol açık')
+    agiz_onu = u.prizma(Polygon([tuple(o_ + t_ * 6 + n_ * 0.6), tuple(o_ - t_ * 6 + n_ * 0.6), tuple(o_ - t_ * 6 + n_ * 40), tuple(o_ + t_ * 6 + n_ * 40)]), -1, u.UST + 1)
+    tamam((tum0 ^ agiz_onu).volume() < 1e-3,
+          f'   {ad}: konsolun kenarı ağza kadar geri çekilmiş (ağızdan 0,6 mm ötesi boş, tabanı dahil); oyuk ağızda '
+          f'{u.JUMPER_OYUK["agiz"]:.0f} mm, dışa doğru {u.JUMPER_OYUK["en"]:.0f} mm\'ye açılır')
 for y in u.KAMA_YERLERI:
     oyuk = u.kama_oyugu(y).buffer(0.8, join_style=2)
     tamam(oyuk.within(u.govde.buffer(-1.0).difference(u.yuva).union(u.orta_kaburga)), f'kama yuvası y={y:.1f}: çevresinde en az 0.8 mm malzeme')
