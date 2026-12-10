@@ -89,6 +89,21 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 | `konsol/kontrol.py` | Baskı öncesi kontrol: A1 tablasına çapraz sığma, açık kenar, kopuk parça, gövde/aksan çakışması, 0,8 mm'den ince duvar, vida/somun/kablo ölçüleri |
 | `konsol/gorsel/` | Önizleme görüntüleri |
 
+## Patara Elçisi rozeti (3B baskı)
+
+`rozet/`: Patara elçisi öğrenciler için Ø56 mm, 3,2 mm kalınlığında, dört renkli rozet. Ortada kartın ön yüz görüntüsünden renklere ayrılan şapkalı Patara kaplumbağasının başı, altta yay üzerinde "PATARA ELÇİSİ", üstte "#24230 AG ROBOTİK", kenarda yeşil çerçeve. Arkada 25 mm yapıştırmalı rozet iğnesi için 27 × 6,4 × 1 mm yuva.
+
+| Dosya | İçerik |
+|---|---|
+| `rozet/stl/patara-elcisi-rozet.3mf` | Tek rozet: beyaz, yeşil, bej, siyah parçalar tek nesnede |
+| `rozet/stl/patara-elcisi-rozet-x12-a1.3mf` | Bambu A1 tablası için 12 rozet; üstte temizleme kulesine yer |
+| `rozet/stl/patara-elcisi-rozet-*.stl` | Her renk ayrı STL |
+| `rozet/uret.py` | Parametrik üretici (yazılar, çap, iğne yuvası `uret.py` başında) |
+| `rozet/kontrol.py` | Baskı öncesi kontrol: kapalı parçalar, renk çakışması, 0,4 mm'den ince ayrıntı, tabla |
+| `rozet/gorsel/` | Önizleme görüntüleri |
+
+Baskı: 0,2 mm katman, destek yok, ön yüz yukarıda. Renkler yalnızca üstteki 4 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
+
 ## Kaynaklar
 
 - Ürün deposu: <https://github.com/Robotistan/Patara-Board> (Apache‑2.0)

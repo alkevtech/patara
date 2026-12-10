@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Rozet önizleme</title>
+<style>html,body{margin:0;background:#f4efe4}canvas{display:block}</style></head><body>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const R = {beyaz:0xf3f1ea, yesil:0x3d8a3a, bej:0xe2be78, siyah:0x1e1e1e};
+function stl(buf){const dv=new DataView(buf),n=dv.getUint32(80,true),p=new Float32Array(n*9);let o=84;
+ for(let i=0;i<n;i++){o+=12;for(let j=0;j<9;j++){p[i*9+j]=dv.getFloat32(o,true);o+=4}o+=2}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();return g}
+const W=1400,H=1000, sahne=new THREE.Scene(), kam=new THREE.PerspectiveCamera(30,W/H,1,1000);
+const rd=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rd.setSize(W,H);rd.setPixelRatio(1);
+rd.shadowMap.enabled=true;document.body.appendChild(rd.domElement);
+sahne.add(new THREE.HemisphereLight(0xffffff,0xb8a888,1.6));
+const g1=new THREE.DirectionalLight(0xffffff,2.2);g1.position.set(-40,60,90);g1.castShadow=true;
+Object.assign(g1.shadow.camera,{left:-60,right:60,top:60,bottom:-60});g1.shadow.mapSize.set(2048,2048);sahne.add(g1);
+const zemin=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0xf4efe4}));zemin.receiveShadow=true;sahne.add(zemin);
+const grup=new THREE.Group();sahne.add(grup);
+for(const [ad,c] of Object.entries(R)){const b=await (await fetch(`stl/patara-elcisi-rozet-${ad}.stl`)).arrayBuffer();
+ const m=new THREE.Mesh(stl(b),new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0}));m.castShadow=m.receiveShadow=true;grup.add(m)}
+window.ciz=(cam,hedef,donX=0)=>{grup.rotation.x=donX;kam.position.set(...cam);kam.lookAt(...hedef);rd.render(sahne,kam)};
+window.hazir=true;
+</script></body></html>
