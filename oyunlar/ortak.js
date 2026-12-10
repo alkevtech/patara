@@ -253,6 +253,29 @@
     return ad;
   };
 
+  /* mürekkep çizimini bir kez ekran dışı tuvale çiz (her karede yeniden çizmemek için): { img, w, h } */
+  O.onbellek = (w, h, ciz, R = 2) => {
+    const el = document.createElement('canvas'); el.width = Math.ceil(w * R); el.height = Math.ceil(h * R);
+    const eski = [ctx, K], K2 = O.tuval(el); O.ctx.setTransform(R, 0, 0, R, 0, 0); K2.t = 0;
+    ciz(K2, O.ctx);
+    if (eski[0]) { ctx = O.ctx = eski[0]; K = O.K = eski[1]; }
+    return { img: el, w, h };
+  };
+  /* önbellekteki çizimi koy: (x, y) çapa noktası, ax/ay çapanın görüntüdeki yeri (0–1), sx/sy ölçek */
+  O.koy = (r, x, y, o = {}) => {
+    const sx = o.sx ?? o.s ?? 1, sy = o.sy ?? o.s ?? 1, w = r.w * sx, h = r.h * sy;
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    ctx.drawImage(r.img, x - w * (o.ax ?? 0.5), y - h * (o.ay ?? 0.5), w, h);
+    ctx.globalAlpha = 1;
+  };
+  /* en iyi skor: tarayıcıda saklanır (gizli pencerede ya da kapalıysa sessizce geçer) */
+  O.rekor = (ad, yeni) => {
+    let eski = 0;
+    try { eski = +(localStorage.getItem(`patara-oyun:${ad}`) || 0); } catch (e) { /* depolama yok */ }
+    if (yeni != null && yeni > eski) { try { localStorage.setItem(`patara-oyun:${ad}`, String(yeni)); } catch (e) { /* depolama yok */ } return { eski, yeni: true }; }
+    return { eski, yeni: false };
+  };
+
   /* ── oyun döngüsü: menu → oyna → bitti ── */
   O.baslat = (G) => {
     O.G = G;

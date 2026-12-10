@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Patara ile BIOBUZZ Oyunları</title>
-<meta name="description" content="Patara Kart ile oynanan FTC tarzı oyunlar: BIOBUZZ Arenası (otonom programlama ve robot maçı) ve Kovan Atıcısı (eğik atış fiziği). Ortaokul için.">
+<title>Patara Oyunları</title>
+<meta name="description" content="Patara Kart ile oynanan oyunlar: Kumsal Koşusu, Ped Avcısı ve Ritim Kaplumbağası ile Patara'yı öğren; BIOBUZZ Arenası ve Kovan Atıcısı ile FTC tarzı oyna. 7–14 yaş.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,10 @@
   .hazirlik ol { margin: 0; padding-left: 20px; }
   .hazirlik li { margin: 4px 0; }
   .oyunlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .oyunlar.uc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bolum { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 12px; }
+  .bolum h2 { font-family: var(--brush); font-weight: 400; font-size: 34px; margin: 0; line-height: 1; }
+  .bolum span { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
   .oyun-k { display: flex; flex-direction: column; text-decoration: none; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 5px 0 var(--ink-faint); transition: transform .12s, box-shadow .12s; }
   .oyun-k:hover, .oyun-k.sec { transform: translateY(-4px); box-shadow: 6px 9px 0 rgba(232, 163, 61, .55); }
   .oyun-k.sec { outline: 4px solid var(--amber); outline-offset: 3px; }
@@ -38,17 +42,17 @@
   .alt section { border-top: 2px solid var(--ink-faint); padding-top: 10px; }
   .alt h3 { font-family: var(--brush); font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .alt p { margin: 4px 0; }
-  @media (max-width: 960px) { .giris { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .oyunlar, .alt { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .giris { grid-template-columns: 1fr; } .oyunlar.uc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .oyunlar, .oyunlar.uc, .alt { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="sayfa">
-  <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
+  <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">Patara ile oyna · 7–14 yaş</span></header>
   <div class="giris">
     <div>
-      <h1>Patara ile BIOBUZZ oyunları</h1>
-      <p>Patara bilgisayara <b>klavye ve fare</b> olarak bağlanır. Kıskaçla bir muzu yukarı ok tuşuna, bir elmayı Space'e çevir; bu oyunları meyvelere dokunarak oyna. Ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için.</p>
+      <h1>Patara Oyunları</h1>
+      <p>Patara bilgisayara <b>klavye ve fare</b> olarak bağlanır. Kıskaçla bir muzu yukarı ok tuşuna, bir elmayı Space'e çevir; bu oyunları meyvelere dokunarak oyna. Önce <b>Patara'yı öğren</b> oyunlarıyla başla, sonra BIOBUZZ'a geç.</p>
       <p class="not">Hepsi ↑ ↓ ← → · SPACE · ENTER · sol tık · sağ tık ile oynanır: Patara'nın pedlerinin gönderdiği tuşlar.</p>
     </div>
     <div class="hazirlik">
@@ -62,7 +66,24 @@
     </div>
   </div>
 
-  <nav class="oyunlar" aria-label="Oyunlar">
+  <div class="bolum"><h2>Patara'yı öğren</h2><span>ilkokul ve ortaokul · 1 pedden 8 pede</span></div>
+  <nav class="oyunlar uc" aria-label="Patara'yı öğren oyunları">
+    <a class="oyun-k" href="kumsal.html"><img src="img/kumsal.jpg" alt="Kumsal Koşusu: yavru Patara ay ışığında kumsalda zıplıyor, önünde kumdan kaleler" loading="lazy"><div class="ic">
+      <span class="meta">sonsuz koşu · 1–3 ped · 7+ yaş</span><h2>Kumsal Koşusu</h2>
+      <p>Yavru Patara ay ışığını izleyip denize koşar. Kum kalelerinin, yengeçlerin ve martıların üstünden zıpla, plastik çöpleri topla. Her oyunun sonunda deniz kaplumbağaları hakkında bir bilgi.</p>
+      <span class="tus"><span class="ped">SPACE zıpla</span><span class="ped">↓ eğil</span></span></div></a>
+    <a class="oyun-k" href="ped-avcisi.html"><img src="img/ped-avcisi.jpg" alt="Ped Avcısı: büyük Patara, sol kolundaki UP pedi yanıyor" loading="lazy"><div class="ic">
+      <span class="meta">tepki oyunu · 8 ped · 5 seviye</span><h2>Ped Avcısı</h2>
+      <p>Patara'nın bir pedi yanar; süre bitmeden o pede dokun. Keşfet seviyesinde sekiz pedin hepsini bul, sonra sol kol, sağ kol, iki kol ve Şimşek. Yanlış pede dokununca hangi ped olduğunu gösterir.</p>
+      <span class="tus"><span class="ped">↑ ↓ ← →</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">SOL TIK</span><span class="ped">SAĞ TIK</span></span></div></a>
+    <a class="oyun-k" href="ritim.html"><img src="img/ritim.jpg" alt="Ritim Kaplumbağası: notalar dört şeritten düşüyor, solda dans eden Patara" loading="lazy"><div class="ic">
+      <span class="meta">ritim ve müzik · 4–5 ped · 4 şarkı</span><h2>Ritim Kaplumbağası</h2>
+      <p>Notalar şeritlerden düşer; çizgiye geldiği anda doğru pede dokun ve melodiyi sen çal. Ekrandaki Patara'nın piyanosunda çalınan nota yanar; oyun sonunda ezgiyi kartın piyanosunda da çalarsın.</p>
+      <span class="tus"><span class="ped">← ↓ ↑ →</span><span class="ped">SPACE davul</span></span></div></a>
+  </nav>
+
+  <div class="bolum"><h2>BIOBUZZ</h2><span>ortaokul · FTC'ye hazırlık</span></div>
+  <nav class="oyunlar" aria-label="BIOBUZZ oyunları">
     <a class="oyun-k" href="arena.html"><img src="img/arena.jpg" alt="BIOBUZZ Arenası: üç boyutlu saha, kovan çerçevesi, çiçek kuleleri ve dört robot" loading="lazy"><div class="ic">
       <span class="meta">FTC 2026–27 kurallarıyla · 2'ye 2 · 10–14 yaş</span><h2>BIOBUZZ Arenası</h2>
       <p>Resmî BIOBUZZ maçı: 30 sn otonom (programını pedlerle yazarsın), 8 sn geçiş, 2 dk sürücü fazı. Polen ve nektarı kovanının yukarı bakan hücresine fırlat, kovanı devir (+20); son 60 sn nektarla çiçekleri sahiplen, yükleme bölgene park et. Sen ve yapay zekâ ortağın mavi, iki robot kırmızı ittifakta. Maç sonunda resmî puan tablosu ve sıralama puanları.</p>

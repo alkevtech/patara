@@ -63,9 +63,24 @@ Klavyeyle de oynanır: kasabada `←` `→` (ya da `A` `D`) Patara'yı yürütü
 
 Adres parametreleri: `?tanitimsiz` tanıtımı atlar, `?sifirla` ilerlemeyi siler, `?istasyon=halka` doğrudan bir istasyonla açar.
 
-## Patara ile BIOBUZZ oyunları (ortaokul)
+## Patara oyunları
 
-`oyunlar/` altında Patara Kart ile oynanan, ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için iki oyun var: <https://hakanatas.github.io/patara/oyunlar/>
+`oyunlar/` altında Patara Kart ile oynanan oyunlar: <https://hakanatas.github.io/patara/oyunlar/>
+Hepsi yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır (↑ ↓ ← →, Space, Enter, sol tık, sağ tık); altta canlı bir ped şeridi dokunulan pedi gösterir. Oyun listesi de Patara ile gezilir (← → seç, Space aç).
+
+### Patara'yı öğren (7–14 yaş)
+
+| Oyun | İçerik |
+| --- | --- |
+| `kumsal.html` Kumsal Koşusu | Sonsuz koşu: yavru Patara Patara kumsalında ay ışığını izleyip denize koşar. SPACE (ya da ↑) zıpla, ↓ eğil. Kum kaleleri, yengeçler, alçak ve yüksek uçan martılar; plastik çöp toplanır. Üç can, hız artar, her 100 m'de kutlama; oyun sonunda deniz kaplumbağaları hakkında gerçek bir bilgi |
+| `ped-avcisi.html` Ped Avcısı | Ekrandaki Patara'nın bir pedi yanar, süre bitmeden o pede dokunulur. Seviyeler: Keşfet (8 pedin hepsini bul; her dokunuşta pedin adı ve bilgisayara giden tuş), Sol kol, Sağ kol, İki kol, Şimşek. Yanlış pede dokununca hangi ped olduğunu gösterir; tepki süresi ölçülür |
+| `ritim.html` Ritim Kaplumbağası | Notalar ← ↓ ↑ → şeritlerinden (pesten tize) ve SPACE davul şeridinden düşer; çizgiye gelince doğru pede dokunan melodiyi çalar. Şarkılar: Küçük Yıldız, Neşeye Övgü, Frère Jacques ve özgün Patara Dansı. Ekrandaki Patara'nın piyanosunda çalınan nota yanar; oyun sonunda ezgi kartın piyanosu için nota adlarıyla yazılır |
+
+Bu üç oyun düz Canvas 2D ile çizilir (`ortak.js` içindeki `OYUN.baslat` döngüsü, çizimler `O.onbellek` ile bir kez ekran dışına çizilir); rekorlar tarayıcıda saklanır.
+
+### BIOBUZZ (ortaokul)
+
+Ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için iki oyun.
 FIRST Tech Challenge 2026–27 sezon oyunu BIOBUZZ™'ın arı, polen, nektar, kovan ve biyolojik çeşitlilik temasından esinlenir (resmî FIRST içeriği değildir).
 Yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır: ↑ ↓ ← →, Space, Enter, sol tık, sağ tık. Altta canlı bir ped şeridi dokunulan pedi gösterir.
 
