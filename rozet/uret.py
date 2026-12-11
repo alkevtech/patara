@@ -44,7 +44,10 @@ BAS_MERKEZ = (0.0, 2.0)
 YAZI_ALT = dict(yazi='PATARA ELÇİSİ', boy=4.6, taban_r=23.8, aralik=0.55)
 YAZI_UST = dict(yazi='#24230 AG ROBOTİK', boy=3.2, taban_r=21.0, aralik=0.45)
 # kopçalı rozet iğnesi (fotoğraftan: boy ~31 mm, plaka ~27,5 mm, iki delik ~12 mm arayla); pimler deliklere geçer
-IGNE = dict(boy=31.0, plaka=27.5, en=5.0, ara=12.0, pim_cap=1.5, pim_boy=2.2, y=8.0)
+# deneme sonucu: Ø1,5 pimler 11,5 / 12 / 12,5 mm aralığın üçüne de boşlukla girdi → delikler en az ~2 mm.
+# Pimin dibi 0,6 mm boyunca konik (Ø2,2 → Ø1,8): plaka bastırılınca 1,8–2,2 mm arası her deliğe oynamadan oturur;
+# 2 mm delikte plaka yüzeyin ~0,3 mm üstünde sıkışır.
+IGNE = dict(boy=31.0, plaka=27.5, en=5.0, ara=12.0, pim_cap=1.8, pim_kok=2.2, kok_boy=0.6, pim_boy=2.4, y=8.0)
 EN_INCE = 0.5              # bundan ince renk ayrıntısı basılmaz, komşu renge katılır
 PLAKA = dict(sutun=4, satir=3, adim=60.0)        # A1 tablasına 12 rozet + temizleme kulesi
 
@@ -262,13 +265,17 @@ def yay_yazi(yazi, boy, taban_r, aralik, ust):
 
 
 # ---------------------------------------------------------------- rozet
-def pim(x, y, cap, boy, z0):
-    """Pim: silindir, ucu hafif konik (deliğe kolay girsin)."""
+def pim(x, y, cap, boy, z0, kok=None, kok_boy=0.0):
+    """Pim: istenirse dibi konik (kok çapından cap'e daralır: plaka bastırılınca deliğe oturur), gövdesi silindir,
+    ucu hafif konik (deliğe kolay girsin). Şekil dışbükey olduğu için katların dışbükey zarfı: tek, temiz bir gövde."""
+    a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    def halka(r, z): return np.column_stack([x + r * np.cos(a), y + r * np.sin(a), np.full(32, z)])
     r = cap / 2
-    daire_ = Point(0, 0).buffer(r, resolution=8)                       # 32 kenar, gövde ve uç aynı köşelerle
-    govde = cs(daire_).extrude(boy - 0.4).translate((x, y, z0))
-    uc = cs(daire_).extrude(0.4, scale_top=(0.7, 0.7)).translate((x, y, z0 + boy - 0.4))
-    return govde + uc
+    zg = z0 + kok_boy if kok else z0
+    govde = Manifold.hull_points(np.vstack([halka(r, zg), halka(r, z0 + boy - 0.4), halka(r * 0.7, z0 + boy)]))
+    if not kok:
+        return govde
+    return Manifold.hull_points(np.vstack([halka(kok / 2, z0), halka(r, zg)])) + govde   # konik dip ayrı zarf (birleşim dışbükey değil)
 
 
 def rozet():
@@ -294,7 +301,7 @@ def rozet():
         govde -= m
     i = IGNE
     for sx in (-1, 1):
-        govde += pim(sx * i['ara'] / 2, i['y'], i['pim_cap'], i['pim_boy'], KALIN)
+        govde += pim(sx * i['ara'] / 2, i['y'], i['pim_cap'], i['pim_boy'], KALIN, i['pim_kok'], i['kok_boy'])
     parcalar = {'beyaz': govde, **kakma}
     igne = box(-i['plaka'] / 2, i['y'] - i['en'] / 2, i['plaka'] / 2, i['y'] + i['en'] / 2)
     return parcalar, bas, yazi, igne
@@ -387,8 +394,8 @@ def onizleme(bas, yazi, igne, yol):
     i = IGNE
     arka.fill(*igne.exterior.xy, fc='none', ec='#888', lw=1, ls='--')
     for sx in (-1, 1):
-        arka.add_patch(plt.Circle((sx * i['ara'] / 2, i['y']), i['pim_cap'] / 2 + 0.4, fc='#ddd', ec='#555', lw=1))
-    arka.text(0, i['y'] - 6, f"iki pim: {i['ara']:.0f} mm arayla, Ø{i['pim_cap']} × {i['pim_boy']} mm\niğnenin plakası (kesikli) pimlere geçer",
+        arka.add_patch(plt.Circle((sx * i['ara'] / 2, i['y']), i['pim_kok'] / 2, fc='#ddd', ec='#555', lw=1))
+    arka.text(0, i['y'] - 6, f"iki pim: {i['ara']:.0f} mm arayla, dibi Ø{i['pim_kok']} → Ø{i['pim_cap']} × {i['pim_boy']} mm\niğnenin plakası (kesikli) pimlere bastırılır",
               ha='center', va='top', fontsize=9, color='#555')
     arka.set_title('arka', fontsize=11)
     plt.savefig(yol, dpi=170, bbox_inches='tight', facecolor='white')

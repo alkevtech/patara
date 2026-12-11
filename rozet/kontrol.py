@@ -75,7 +75,16 @@ i = u.IGNE
 gv = tek['beyaz']
 ust = gv.vertices[gv.vertices[:, 2] > u.KALIN + 0.05]
 tamam(len(ust) > 0 and abs(ust[:, 2].max() - (u.KALIN + i['pim_boy'])) < 1e-3, f"pimler arkadan {i['pim_boy']} mm çıkar (iğne plakası ~0,6 mm; geri kalanı perçin başı olur)")
-tamam(abs((ust[:, 0].max() - ust[:, 0].min()) - (i['ara'] + i['pim_cap'])) < 0.05, f"iki pim {i['ara']} mm arayla (iğnenin delik aralığı), Ø{i['pim_cap']} mm")
+# pimlerin kesitleri: dipte ve gövdede çap, iki pimin merkezleri arası
+def _kesitler(z):
+    return [Polygon(p) for p in parcalar['beyaz'].slice(z).to_polygons() if len(p) >= 3]
+dip = _kesitler(u.KALIN + 0.05)
+govde_k = _kesitler(u.KALIN + i['kok_boy'] + 0.4)
+cap = lambda p: (p.bounds[2] - p.bounds[0])
+tamam(len(govde_k) == 2 and abs(abs(govde_k[0].centroid.x - govde_k[1].centroid.x) - i['ara']) < 0.02,
+      f"iki pim {i['ara']} mm arayla (iğnenin delik aralığı)")
+tamam(len(govde_k) == 2 and all(abs(cap(p) - i['pim_cap']) < 0.05 for p in govde_k) and len(dip) == 2 and all(cap(p) > i['pim_kok'] - 0.1 for p in dip),
+      f"pim gövdesi Ø{i['pim_cap']} mm, dibi Ø{i['pim_kok']} mm'den daralır: {i['pim_cap']}–{i['pim_kok']} mm delik oynamadan oturur")
 tamam(len(u.rozet()[0]['beyaz'].decompose()) == 1, 'pimler diskle tek parça')
 tamam(igne.within(Point(0, 0).buffer(R - 3)), 'iğne plakası diskin içinde, kenara en az 3 mm')
 tamam(i['y'] > 0, f"iğne merkezin {i['y']:.0f} mm üstünde: takılınca rozet öne devrilmez")
