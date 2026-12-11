@@ -32,6 +32,8 @@ def oku_3mf(ad):
 
 
 print('1. Dosyalar')
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 tek = oku_3mf('patara-elcisi-rozet.3mf')
 for ad, t in tek.items():
     tamam(t.is_watertight and t.is_winding_consistent and t.volume > 0, f'{ad}: kapalı, hacim {t.volume / 1000:.2f} cm3')
@@ -51,17 +53,39 @@ for ad, g in on.items():
           + ('' if not buyuk else ' — ' + ', '.join(f'({p.centroid.x:.1f},{p.centroid.y:.1f}) {p.area:.2f} mm2' for p in buyuk[:6])))
     kucuk = [p for p in (g.geoms if hasattr(g, 'geoms') else [g]) if p.area < 0.3]
     tamam(not kucuk, f'{ad}: 0,3 mm2\'den küçük ada yok ({len(kucuk)})')
-tamam(u.KABARTMA >= 3 * 0.2, f'kabartma {u.KABARTMA} mm = {u.KABARTMA / 0.2:.0f} katman (0,2 mm katmanla)')
+tamam(u.KAKMA >= 3 * 0.2 - 1e-9, f'renk kakması {u.KAKMA} mm = {u.KAKMA / 0.2:.0f} katman (0,2 mm katmanla)')
+# ön yüz tablada: her renk z=0'dan başlar; desen aynalı (önden bakınca yazı doğru okunur)
+for ad in ('yesil', 'bej', 'siyah'):
+    t = tek[ad]
+    tamam(abs(t.bounds[0][2]) < 1e-6 and abs(t.bounds[1][2] - u.KAKMA) < 1e-6, f'{ad}: ön yüzde, z 0–{u.KAKMA} mm (tabla tarafı)')
+from shapely import affinity as _af
+yazi_ayna = _af.scale(yazi, -1, 1, origin=(0, 0))
+kes = parcalar['siyah'].slice(u.KAKMA / 2).to_polygons()
+from functools import reduce as _r
+kesit = _r(lambda a, b: a.symmetric_difference(b), [Polygon(p) for p in kes if len(p) >= 3], Polygon()).buffer(0)
+tamam(kesit.intersection(yazi_ayna).area > 0.9 * yazi.area > kesit.intersection(yazi).area * 0.9,
+      f'yazılar modelde aynalı: önden (tabladan) bakınca doğru okunur (aynalı örtüşme %{100 * kesit.intersection(yazi_ayna).area / yazi.area:.0f})')
 R = u.CAP / 2
 icerik = bas['yesil'].union(bas['bej']).union(bas['siyah']).union(bas['beyaz']).union(yazi)
 tamam(icerik.within(Point(0, 0).buffer(R - u.CERCEVE - 0.6)), 'baş ve yazılar çerçevenin içinde, araya en az 0,6 mm boşluk')
 tamam(yazi.distance(bas['yesil'].union(bas['bej'])) > 0.8, f'yazı ile baş arasında {yazi.distance(bas["yesil"].union(bas["bej"])):.1f} mm boşluk')
 
-print('\n3. Arka yüz')
-kalan = u.ZEMIN - u.IGNE['derin']
-tamam(kalan >= 1.2, f'iğne yuvasının üstünde {kalan:.1f} mm malzeme kalır')
-tamam(igne.within(Point(0, 0).buffer(R - 3)), 'iğne yuvası diskin içinde, kenara en az 3 mm')
-tamam(u.IGNE['y'] > 0, f'iğne merkezin {u.IGNE["y"]:.0f} mm üstünde: takılınca rozet öne devrilmez')
+print('\n3. Arka yüz: iğne pimleri')
+i = u.IGNE
+gv = tek['beyaz']
+ust = gv.vertices[gv.vertices[:, 2] > u.KALIN + 0.05]
+tamam(len(ust) > 0 and abs(ust[:, 2].max() - (u.KALIN + i['pim_boy'])) < 1e-3, f"pimler arkadan {i['pim_boy']} mm çıkar (iğne plakası ~0,6 mm; geri kalanı perçin başı olur)")
+tamam(abs((ust[:, 0].max() - ust[:, 0].min()) - (i['ara'] + i['pim_cap'])) < 0.05, f"iki pim {i['ara']} mm arayla (iğnenin delik aralığı), Ø{i['pim_cap']} mm")
+tamam(len(u.rozet()[0]['beyaz'].decompose()) == 1, 'pimler diskle tek parça')
+tamam(igne.within(Point(0, 0).buffer(R - 3)), 'iğne plakası diskin içinde, kenara en az 3 mm')
+tamam(i['y'] > 0, f"iğne merkezin {i['y']:.0f} mm üstünde: takılınca rozet öne devrilmez")
+# renk parçalarının birleşimi: aşağı bakan yüzeyler ya tablada ya da ön kenardaki 0,4 mm pah basamağında
+from functools import reduce as _r2
+birlesik = _r2(lambda a, b: a + b, parcalar.values()).to_mesh()
+bt = trimesh.Trimesh(birlesik.vert_properties[:, :3], birlesik.tri_verts, process=False)
+c = bt.triangles_center[bt.face_normals[:, 2] < -0.5]
+havada = c[(c[:, 2] > 1e-3) & (np.hypot(c[:, 0], c[:, 1]) < R - u.PAH - 0.05)]
+tamam(len(havada) == 0, f'aşağı bakan yüzeylerin hepsi tablada (ön kenardaki {u.PAH} mm pah basamağı hariç): destek gerekmez')
 
 print('\n4. A1 tablası')
 plaka = oku_3mf(f'patara-elcisi-rozet-x{u.PLAKA["sutun"] * u.PLAKA["satir"]}-a1.3mf')

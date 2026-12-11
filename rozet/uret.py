@@ -2,7 +2,9 @@
 """Patara Elçisi rozeti: çok renkli 3B baskı (Bambu A1 + AMS lite, 4 renk).
 
 Ön yüz: şapkalı Patara kaplumbağasının başı (kartın ön yüz görüntüsünden renklere ayrılarak), altta yay üzerinde
-"PATARA ELÇİSİ", üstte takım adı, kenarda çerçeve. Arka yüz: yapıştırmalı rozet iğnesi için yuva.
+"PATARA ELÇİSİ", üstte takım adı, kenarda çerçeve. Renkler yüzeyle aynı hizada kakma (0,6 mm).
+Baskı: ÖN YÜZ TABLADA (model aynalıdır, önden doğru okunur). Arka yüzde iki pim: kopçalı rozet iğnesinin (3 cm,
+iki delikli plaka) deliklerine geçer; pim ucu havya ile ezilince (ya da bir damla yapıştırıcıyla) iğne kilitlenir.
 
 Renk parçaları (3MF içinde tek nesnenin parçaları; dilimleyicide her birine bir filament ata):
   beyaz : disk (zemin) + göz akları   yesil : baş + çerçeve   bej : şapka   siyah : göz bebekleri, ağız, çizgiler, yazılar
@@ -34,13 +36,15 @@ FONT = os.path.join(KOK, 'assets', 'fonts', 'InstrumentSans-Variable.ttf')
 # ---------------------------------------------------------------- ölçüler (mm)
 CAP = 56.0                 # rozet çapı
 CERCEVE = 2.0              # kenardaki yeşil çerçevenin genişliği
-ZEMIN = 2.4                # disk kalınlığı
-KABARTMA = 0.8             # baş, yazılar ve çerçeve diskin bu kadar üstünde (4 katman)
+KALIN = 3.0                # rozet kalınlığı
+KAKMA = 0.6                # ön yüzdeki renkler bu derinlikte (0,2 mm katmanla 3 katman)
+PAH = 0.4                  # ön kenar pahı (tablaya bakan ilk katman taşmasın)
 BAS_EN = 34.0              # kaplumbağa başının (şapka dahil) genişliği
 BAS_MERKEZ = (0.0, 2.0)
 YAZI_ALT = dict(yazi='PATARA ELÇİSİ', boy=4.6, taban_r=23.8, aralik=0.55)
 YAZI_UST = dict(yazi='#24230 AG ROBOTİK', boy=3.2, taban_r=21.0, aralik=0.45)
-IGNE = dict(boy=27.0, en=6.4, derin=1.0, y=8.0)   # 25 mm yapıştırmalı rozet iğnesi (plaka ~25 x 5 mm) için yuva
+# kopçalı rozet iğnesi (fotoğraftan: boy ~31 mm, plaka ~27,5 mm, iki delik ~12 mm arayla); pimler deliklere geçer
+IGNE = dict(boy=31.0, plaka=27.5, en=5.0, ara=12.0, pim_cap=1.5, pim_boy=2.2, y=8.0)
 EN_INCE = 0.5              # bundan ince renk ayrıntısı basılmaz, komşu renge katılır
 PLAKA = dict(sutun=4, satir=3, adim=60.0)        # A1 tablasına 12 rozet + temizleme kulesi
 
@@ -258,25 +262,69 @@ def yay_yazi(yazi, boy, taban_r, aralik, ust):
 
 
 # ---------------------------------------------------------------- rozet
+def pim(x, y, cap, boy, z0):
+    """Pim: silindir, ucu hafif konik (deliğe kolay girsin)."""
+    r = cap / 2
+    daire_ = Point(0, 0).buffer(r, resolution=8)                       # 32 kenar, gövde ve uç aynı köşelerle
+    govde = cs(daire_).extrude(boy - 0.4).translate((x, y, z0))
+    uc = cs(daire_).extrude(0.4, scale_top=(0.7, 0.7)).translate((x, y, z0 + boy - 0.4))
+    return govde + uc
+
+
 def rozet():
+    """Ön yüz z=0'da (tablada). Önden bakınca doğru okunsun diye bütün ön desen x'te aynalanır."""
     R = CAP / 2
+    ayna = lambda g: affinity.scale(g, -1, 1, origin=(0, 0))
     disk = Point(0, 0).buffer(R, resolution=128)
     cerceve = disk.difference(Point(0, 0).buffer(R - CERCEVE, resolution=128))
     bas = bas_bolgeleri()
     yazi = unary_union([yay_yazi(**YAZI_ALT, ust=False), yay_yazi(**YAZI_UST, ust=True)])
-    i = IGNE
-    igne = box(-i['boy'] / 2, i['y'] - i['en'] / 2, i['boy'] / 2, i['y'] + i['en'] / 2).buffer(0.8).buffer(-0.8)
-    z0, z1 = ZEMIN, ZEMIN + KABARTMA
-    # alt kenar 0,4 mm pahlı (ilk katman taşmasın), iğne yuvası alttan
-    zemin = prizma(disk.buffer(-0.4), 0, 0.4) + prizma(disk, 0.4, z0)
-    zemin -= prizma(igne, -1, i['derin'])
-    parcalar = {
-        'beyaz': zemin + prizma(bas['beyaz'], z0, z1),
-        'yesil': prizma(cerceve, z0, z1) + prizma(bas['yesil'], z0, z1),
-        'bej': prizma(bas['bej'], z0, z1),
-        'siyah': prizma(unary_union([bas['siyah'], yazi.difference(unary_union(list(bas.values())))]), z0, z1),
+    renk = {
+        'yesil': unary_union([cerceve, bas['yesil']]),
+        'bej': bas['bej'],
+        'siyah': unary_union([bas['siyah'], yazi.difference(unary_union(list(bas.values())))]),
     }
+    renk = {k: ayna(v) for k, v in renk.items()}
+    ic = disk.buffer(-PAH, resolution=128)
+    def katman(g):   # ön yüzden KAKMA derinliğine; ilk PAH mm'de kenar içeri çekili
+        return prizma(g.intersection(ic), 0, PAH) + prizma(g, PAH, KAKMA)
+    kakma = {k: katman(v) for k, v in renk.items()}
+    govde = prizma(ic, 0, PAH) + prizma(disk, PAH, KALIN)
+    for m in kakma.values():
+        govde -= m
+    i = IGNE
+    for sx in (-1, 1):
+        govde += pim(sx * i['ara'] / 2, i['y'], i['pim_cap'], i['pim_boy'], KALIN)
+    parcalar = {'beyaz': govde, **kakma}
+    igne = box(-i['plaka'] / 2, i['y'] - i['en'] / 2, i['plaka'] / 2, i['y'] + i['en'] / 2)
     return parcalar, bas, yazi, igne
+
+
+def pim_deneme():
+    """İğnenin deliklerine hangi pimin uyduğunu bulmak için: üç satırda 11,5 / 12 / 12,5 mm aralıklı pim çiftleri
+    (Ø1,5), en altta tek pimler Ø1,3 / 1,5 / 1,7 / 1,9. Satır başında aralık ya da çap yazılı."""
+    T = 1.6
+    m = prizma(box(0, 0, 44, 40).buffer(2).buffer(-2), 0, T)
+    satirlar = [(11.5, 33), (12.0, 24), (12.5, 15)]
+    for ara, y in satirlar:
+        for sx in (0, 1):
+            m += pim(24 + sx * ara, y, 1.5, 2.2, T)
+        m -= prizma(yazi_duz(f'{ara:.1f}', 9, y, 3.0), T - 0.4, T + 1)
+    for k, cap in enumerate([1.3, 1.5, 1.7, 1.9]):
+        m += pim(19 + k * 7, 6, cap, 2.2, T)
+    m -= prizma(yazi_duz('Ø', 9, 6, 3.0), T - 0.4, T + 1)
+    return m
+
+
+def yazi_duz(yazi, x, y, boy):
+    """Düz yazı, ortası (x, y)."""
+    parca, s = [], 0.0
+    for ch in yazi:
+        p, w = harf(ch, boy)
+        parca.append(affinity.translate(p, s, 0)); s += w + 0.3
+    g = unary_union(parca)
+    minx, miny, maxx, maxy = g.bounds
+    return affinity.translate(g, x - (minx + maxx) / 2, y - (miny + maxy) / 2)
 
 
 def yaz_3mf(parcalar, ad):
@@ -336,9 +384,11 @@ def onizleme(bas, yazi, igne, yol):
     on.set_title('ön', fontsize=11)
     arka = axs[1]
     arka.add_patch(plt.Circle((0, 0), R, fc=renk['beyaz'], ec='#bbb', lw=0.5))
-    p = affinity.scale(igne, -1, 1, origin=(0, 0))
-    arka.fill(*p.exterior.xy, fc='#ddd', ec='#888', lw=0.8)
-    arka.text(0, IGNE['y'] - 7, f'rozet iğnesi yuvası\n{IGNE["boy"]:.0f} × {IGNE["en"]:.1f} × {IGNE["derin"]:.1f} mm',
+    i = IGNE
+    arka.fill(*igne.exterior.xy, fc='none', ec='#888', lw=1, ls='--')
+    for sx in (-1, 1):
+        arka.add_patch(plt.Circle((sx * i['ara'] / 2, i['y']), i['pim_cap'] / 2 + 0.4, fc='#ddd', ec='#555', lw=1))
+    arka.text(0, i['y'] - 6, f"iki pim: {i['ara']:.0f} mm arayla, Ø{i['pim_cap']} × {i['pim_boy']} mm\niğnenin plakası (kesikli) pimlere geçer",
               ha='center', va='top', fontsize=9, color='#555')
     arka.set_title('arka', fontsize=11)
     plt.savefig(yol, dpi=170, bbox_inches='tight', facecolor='white')
@@ -357,6 +407,7 @@ if __name__ == '__main__':
              for c in range(P['sutun']) for s in range(P['satir'])]
     plaka = [(ad, reduce(lambda a, b: a + b, [m.translate([x, y, 0]) for x, y in kopya])) for ad, m in parcalar.items()]
     yaz_3mf(plaka, f'patara-elcisi-rozet-x{len(kopya)}-a1.3mf')
+    yaz_stl(pim_deneme(), 'patara-elcisi-pim-deneme.stl')
     onizleme(bas, yazi, igne, os.path.join(KLASOR, 'gorsel', 'rozet-onizleme.png'))
     for ad, m in parcalar.items():
         print(f'  {ad}: {m.volume() / 1000:.2f} cm3, tek parça={len(m.decompose())}')

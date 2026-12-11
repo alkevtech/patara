@@ -106,18 +106,19 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 ## Patara Elçisi rozeti (3B baskı)
 
-`rozet/`: Patara elçisi öğrenciler için Ø56 mm, 3,2 mm kalınlığında, dört renkli rozet. Ortada kartın ön yüz görüntüsünden renklere ayrılan şapkalı Patara kaplumbağasının başı, altta yay üzerinde "PATARA ELÇİSİ", üstte "#24230 AG ROBOTİK", kenarda yeşil çerçeve. Arkada 25 mm yapıştırmalı rozet iğnesi için 27 × 6,4 × 1 mm yuva.
+`rozet/`: Patara elçisi öğrenciler için Ø56 mm, 3 mm kalınlığında, dört renkli rozet. Ortada kartın ön yüz görüntüsünden renklere ayrılan şapkalı Patara kaplumbağasının başı, altta yay üzerinde "PATARA ELÇİSİ", üstte "#24230 AG ROBOTİK", kenarda yeşil çerçeve. Renkler ön yüzde 0,6 mm kakma; rozet **ön yüzü tablada** basılır (model aynalıdır). Arkada iki pim (12 mm arayla, Ø1,5): 3 cm'lik kopçalı rozet iğnesinin iki deliğine geçer, pim uçları havyayla ezilince (ya da bir damla yapıştırıcıyla) iğne kilitlenir. Delik aralığı ve çapı için `pim-deneme` parçası (11,5 / 12 / 12,5 mm aralık, Ø1,3–1,9).
 
 | Dosya | İçerik |
 |---|---|
 | `rozet/stl/patara-elcisi-rozet.3mf` | Tek rozet: beyaz, yeşil, bej, siyah parçalar tek nesnede |
 | `rozet/stl/patara-elcisi-rozet-x12-a1.3mf` | Bambu A1 tablası için 12 rozet; üstte temizleme kulesine yer |
 | `rozet/stl/patara-elcisi-rozet-*.stl` | Her renk ayrı STL |
+| `rozet/stl/patara-elcisi-pim-deneme.stl` | İğnenin deliklerine uyan pim aralığını ve çapını bulmak için küçük deneme parçası |
 | `rozet/uret.py` | Parametrik üretici (yazılar, çap, iğne yuvası `uret.py` başında) |
 | `rozet/kontrol.py` | Baskı öncesi kontrol: kapalı parçalar, renk çakışması, 0,4 mm'den ince ayrıntı, tabla |
 | `rozet/gorsel/` | Önizleme görüntüleri |
 
-Baskı: 0,2 mm katman, destek yok, ön yüz yukarıda. Renkler yalnızca üstteki 4 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
+Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temiz sonuç). Renkler yalnızca ilk 3 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
 
 ## Kaynaklar
 

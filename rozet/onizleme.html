@@ -17,6 +17,6 @@ const zemin=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStanda
 const grup=new THREE.Group();sahne.add(grup);
 for(const [ad,c] of Object.entries(R)){const b=await (await fetch(`stl/patara-elcisi-rozet-${ad}.stl`)).arrayBuffer();
  const m=new THREE.Mesh(stl(b),new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0}));m.castShadow=m.receiveShadow=true;grup.add(m)}
-window.ciz=(cam,hedef,donX=0)=>{grup.rotation.x=donX;kam.position.set(...cam);kam.lookAt(...hedef);rd.render(sahne,kam)};
+window.ciz=(cam,hedef,donX=0,donY=0,yuk=0)=>{grup.rotation.set(donX,donY,0);grup.position.z=yuk;kam.position.set(...cam);kam.lookAt(...hedef);rd.render(sahne,kam)};
 window.hazir=true;
 </script></body></html>
