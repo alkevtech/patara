@@ -43,11 +43,13 @@ BAS_EN = 34.0              # kaplumbağa başının (şapka dahil) genişliği
 BAS_MERKEZ = (0.0, 2.0)
 YAZI_ALT = dict(yazi='PATARA ELÇİSİ', boy=4.6, taban_r=23.8, aralik=0.55)
 YAZI_UST = dict(yazi='#24230 AG ROBOTİK', boy=3.2, taban_r=21.0, aralik=0.45)
-# kopçalı rozet iğnesi (fotoğraftan: boy ~31 mm, plaka ~27,5 mm, iki delik ~12 mm arayla); pimler deliklere geçer
-# deneme sonucu: Ø1,5 pimler 11,5 / 12 / 12,5 mm aralığın üçüne de boşlukla girdi → delikler en az ~2 mm.
-# Pimin dibi 0,6 mm boyunca konik (Ø2,2 → Ø1,8): plaka bastırılınca 1,8–2,2 mm arası her deliğe oynamadan oturur;
-# 2 mm delikte plaka yüzeyin ~0,3 mm üstünde sıkışır.
-IGNE = dict(boy=31.0, plaka=27.5, en=5.0, ara=12.0, pim_cap=1.8, pim_kok=2.2, kok_boy=0.6, pim_boy=2.4, y=8.0)
+# kopçalı rozet iğnesi (fotoğraftan: boy ~31 mm, plaka ~27,5 mm, iki delik 12 mm arayla, delikler ≥ 2 mm).
+# Kızaklı kilit: plakanın düz orta kısmı, üst kenarından bir dudağın altına aşağıdan yukarı sürülür; deliklerine iki
+# küçük kubbe "klik" diye oturur. Yük dudakta; kubbeler yalnızca yeri tutar. Rozet asılıyken ağırlığı plakayı dudağın
+# içine iter. Kopça ve yay uçları kızağın dışında kalır.
+#   en: plaka genişliği (kizak-deneme ile seçilir) · kalin: plaka kalınlığı · kizak: kızağın boyu (kopça ile yay arası)
+IGNE = dict(boy=31.0, plaka=27.5, en=5.0, kalin=0.55, ara=12.0, y=8.0,
+            kizak=18.0, dudak=1.0, dudak_kalin=0.9, ray=2.2, bosluk=0.25, kubbe_cap=1.8, kubbe_boy=0.55)
 EN_INCE = 0.5              # bundan ince renk ayrıntısı basılmaz, komşu renge katılır
 PLAKA = dict(sutun=4, satir=3, adim=60.0)        # A1 tablasına 12 rozet + temizleme kulesi
 
@@ -265,17 +267,24 @@ def yay_yazi(yazi, boy, taban_r, aralik, ust):
 
 
 # ---------------------------------------------------------------- rozet
-def pim(x, y, cap, boy, z0, kok=None, kok_boy=0.0):
-    """Pim: istenirse dibi konik (kok çapından cap'e daralır: plaka bastırılınca deliğe oturur), gövdesi silindir,
-    ucu hafif konik (deliğe kolay girsin). Şekil dışbükey olduğu için katların dışbükey zarfı: tek, temiz bir gövde."""
+def kizak(y0, en, z0, I=None):
+    """Kızaklı kilit (arka yüzde, z0 üstünde): plakanın üst kenarını kavrayan dudaklı ray ve iki kubbe.
+    Rayın kesiti: alt kısım (plaka kalınlığı + 0,15 boşluk) duvardan başlar, üstünde dudak plaka kenarına
+    I['dudak'] mm uzanır. Plaka (y0 ± en/2) aşağıdan yukarı sürülür; kubbeler deliklere oturur."""
+    I = I or IGNE
+    yw = y0 + en / 2 + I['bosluk']                     # duvar: plakanın üst kenarı + boşluk
+    tavan = z0 + I['kalin'] + 0.15                     # dudağın altı
+    ust = tavan + I['dudak_kalin']
+    L = I['kizak'] / 2
+    ray = prizma(box(-L, yw, L, yw + I['ray']), z0, tavan) + prizma(box(-L, yw - I['dudak'], L, yw + I['ray']), tavan, ust)
+    # rayın uçları ve dudağın kenarı pahlı: plakayı yönlendirir, takılmaz
     a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
-    def halka(r, z): return np.column_stack([x + r * np.cos(a), y + r * np.sin(a), np.full(32, z)])
-    r = cap / 2
-    zg = z0 + kok_boy if kok else z0
-    govde = Manifold.hull_points(np.vstack([halka(r, zg), halka(r, z0 + boy - 0.4), halka(r * 0.7, z0 + boy)]))
-    if not kok:
-        return govde
-    return Manifold.hull_points(np.vstack([halka(kok / 2, z0), halka(r, zg)])) + govde   # konik dip ayrı zarf (birleşim dışbükey değil)
+    for sx in (-1, 1):
+        x = sx * I['ara'] / 2
+        alt = np.column_stack([x + I['kubbe_cap'] / 2 * np.cos(a), y0 + I['kubbe_cap'] / 2 * np.sin(a), np.full(32, z0)])
+        tep = np.column_stack([x + I['kubbe_cap'] / 4 * np.cos(a), y0 + I['kubbe_cap'] / 4 * np.sin(a), np.full(32, z0 + I['kubbe_boy'])])
+        ray += Manifold.hull_points(np.vstack([alt, tep]))
+    return ray
 
 
 def rozet():
@@ -300,26 +309,22 @@ def rozet():
     for m in kakma.values():
         govde -= m
     i = IGNE
-    for sx in (-1, 1):
-        govde += pim(sx * i['ara'] / 2, i['y'], i['pim_cap'], i['pim_boy'], KALIN, i['pim_kok'], i['kok_boy'])
+    govde += kizak(i['y'], i['en'], KALIN)
     parcalar = {'beyaz': govde, **kakma}
     igne = box(-i['plaka'] / 2, i['y'] - i['en'] / 2, i['plaka'] / 2, i['y'] + i['en'] / 2)
     return parcalar, bas, yazi, igne
 
 
-def pim_deneme():
-    """İğnenin deliklerine hangi pimin uyduğunu bulmak için: üç satırda 11,5 / 12 / 12,5 mm aralıklı pim çiftleri
-    (Ø1,5), en altta tek pimler Ø1,3 / 1,5 / 1,7 / 1,9. Satır başında aralık ya da çap yazılı."""
+def kizak_deneme():
+    """Plakanın genişliğini bulmak için: dört kızak, plaka genişliği 4,6 / 5,0 / 5,4 / 5,8 mm. İğneyi her birine
+    aşağıdan yukarı sür; kubbeler deliklere 'klik' diye oturup plaka oynamıyorsa o ölçü doğrudur."""
     T = 1.6
-    m = prizma(box(0, 0, 44, 40).buffer(2).buffer(-2), 0, T)
-    satirlar = [(11.5, 33), (12.0, 24), (12.5, 15)]
-    for ara, y in satirlar:
-        for sx in (0, 1):
-            m += pim(24 + sx * ara, y, 1.5, 2.2, T)
-        m -= prizma(yazi_duz(f'{ara:.1f}', 9, y, 3.0), T - 0.4, T + 1)
-    for k, cap in enumerate([1.3, 1.5, 1.7, 1.9]):
-        m += pim(19 + k * 7, 6, cap, 2.2, T)
-    m -= prizma(yazi_duz('Ø', 9, 6, 3.0), T - 0.4, T + 1)
+    enler = [4.6, 5.0, 5.4, 5.8]
+    m = prizma(box(-21, 0, 21, 12 * len(enler) + 2).buffer(2).buffer(-2), 0, T)
+    for k, en in enumerate(enler):
+        y0 = 5 + k * 12
+        m += kizak(y0, en, T)
+        m -= prizma(yazi_duz(f'{en:.1f}', -16.5, y0 - 1.5, 2.6), T - 0.4, T + 1)
     return m
 
 
@@ -393,9 +398,12 @@ def onizleme(bas, yazi, igne, yol):
     arka.add_patch(plt.Circle((0, 0), R, fc=renk['beyaz'], ec='#bbb', lw=0.5))
     i = IGNE
     arka.fill(*igne.exterior.xy, fc='none', ec='#888', lw=1, ls='--')
+    yw = i['y'] + i['en'] / 2 + i['bosluk']
+    arka.fill(*box(-i['kizak'] / 2, yw - i['dudak'], i['kizak'] / 2, yw + i['ray']).exterior.xy, fc='#ddd', ec='#555', lw=1)
     for sx in (-1, 1):
-        arka.add_patch(plt.Circle((sx * i['ara'] / 2, i['y']), i['pim_kok'] / 2, fc='#ddd', ec='#555', lw=1))
-    arka.text(0, i['y'] - 6, f"iki pim: {i['ara']:.0f} mm arayla, dibi Ø{i['pim_kok']} → Ø{i['pim_cap']} × {i['pim_boy']} mm\niğnenin plakası (kesikli) pimlere bastırılır",
+        arka.add_patch(plt.Circle((sx * i['ara'] / 2, i['y']), i['kubbe_cap'] / 2, fc='#ccc', ec='#555', lw=1))
+    arka.annotate('', xy=(0, i['y'] + 1), xytext=(0, i['y'] - 9), arrowprops=dict(arrowstyle='->', lw=1.6, color='#b8741a'))
+    arka.text(0, i['y'] - 10, "iğnenin plakası (kesikli) aşağıdan yukarı\nkızağın dudağının altına sürülür, kubbeler deliklere oturur",
               ha='center', va='top', fontsize=9, color='#555')
     arka.set_title('arka', fontsize=11)
     plt.savefig(yol, dpi=170, bbox_inches='tight', facecolor='white')
@@ -414,7 +422,7 @@ if __name__ == '__main__':
              for c in range(P['sutun']) for s in range(P['satir'])]
     plaka = [(ad, reduce(lambda a, b: a + b, [m.translate([x, y, 0]) for x, y in kopya])) for ad, m in parcalar.items()]
     yaz_3mf(plaka, f'patara-elcisi-rozet-x{len(kopya)}-a1.3mf')
-    yaz_stl(pim_deneme(), 'patara-elcisi-pim-deneme.stl')
+    yaz_stl(kizak_deneme(), 'patara-elcisi-kizak-deneme.stl')
     onizleme(bas, yazi, igne, os.path.join(KLASOR, 'gorsel', 'rozet-onizleme.png'))
     for ad, m in parcalar.items():
         print(f'  {ad}: {m.volume() / 1000:.2f} cm3, tek parça={len(m.decompose())}')
