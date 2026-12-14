@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Rozet baskı öncesi kontrol (önce uret.py çalıştırılmış olmalı)."""
+import math
 import os
 import re
 import zipfile
@@ -9,6 +10,7 @@ import trimesh
 from shapely.geometry import Point, box
 
 import uret as u
+from manifold3d import Manifold
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 NOZUL = 0.4
@@ -70,50 +72,51 @@ icerik = bas['yesil'].union(bas['bej']).union(bas['siyah']).union(bas['beyaz']).
 tamam(icerik.within(Point(0, 0).buffer(R - u.CERCEVE - 0.6)), 'baş ve yazılar çerçevenin içinde, araya en az 0,6 mm boşluk')
 tamam(yazi.distance(bas['yesil'].union(bas['bej'])) > 0.8, f'yazı ile baş arasında {yazi.distance(bas["yesil"].union(bas["bej"])):.1f} mm boşluk')
 
-print('\n3. Arka yüz: kızaklı kilit')
+print('\n3. Arka yüz: ısıl perçin yuvası')
 i = u.IGNE
-yw = i['y'] + i['en'] / 2 + i['bosluk']
-kavrama = i['dudak'] - i['bosluk']
-tamam(kavrama >= 0.6, f"dudak plakanın üst kenarını {kavrama:.2f} mm kavrar (plaka {i['en']} mm geniş, kenarda {i['bosluk']} mm boşluk)")
-# kesitlerden ölç: plakanın seviyesinde ray duvarda (yw), dudağın seviyesinde plakanın üstüne uzanır
-def _ray_alt_y(z):
-    ps = [Polygon(p) for p in parcalar['beyaz'].slice(z).to_polygons() if len(p) >= 3]
-    ps = [p for p in ps if p.area > 5 and p.bounds[1] > i['y']]
-    return min(p.bounds[1] for p in ps) if ps else None
 plaka_ust = u.KALIN + i['kalin']
-y_slot, y_dudak = _ray_alt_y(plaka_ust - 0.01), _ray_alt_y(plaka_ust + 0.2)
-zs = np.linspace(u.KALIN, u.KALIN + 2, 401)
-tavan = next(z for z in zs if (_ray_alt_y(z) or 99) < yw - 0.5)
-tamam(y_slot is not None and abs(y_slot - yw) < 0.02 and abs(y_dudak - (yw - i['dudak'])) < 0.02 and 0.1 <= tavan - plaka_ust <= 0.2,
-      f"dudağın altında {tavan - u.KALIN:.2f} mm yükseklik (plaka {i['kalin']} mm + {tavan - plaka_ust:.2f} boşluk): oynamaz, sıkışmaz")
-tamam(i['dudak_kalin'] >= 4 * 0.2, f"dudak {i['dudak_kalin']} mm kalın ({i['dudak_kalin'] / 0.2:.1f} katman), boydan boya {i['kizak']} mm: kubbeler değil dudak taşır")
-tamam(i['dudak'] <= 1.2, f"dudağın çıkıntısı {i['dudak']} mm: desteksiz basılır (kısa köprü)")
-tamam(yw - i['dudak'] > i['y'] + 1.1, f"dudak deliklerin üstüne gelmez (kenarı delik merkezinden {yw - i['dudak'] - i['y']:.2f} mm yukarıda)")
-tamam(i['kubbe_cap'] < 2.0 and i['kubbe_boy'] <= i['kalin'], f"kubbeler Ø{i['kubbe_cap']} × {i['kubbe_boy']} mm: ≥ 2 mm deliklere oturur, plakanın üstüne taşmaz")
-tamam(i['kizak'] <= 20, f"kızak {i['kizak']} mm: kopça ile yayın arasındaki düz kısma (~23 mm) sığar, uçlara takılmaz")
-kes = [Polygon(p) for p in parcalar['beyaz'].slice(u.KALIN + 0.3).to_polygons() if len(p) >= 3]
-kub = [p for p in kes if p.area < 5]
-tamam(len(kub) == 2 and abs(abs(kub[0].centroid.x - kub[1].centroid.x) - i['ara']) < 0.02, f"iki kubbe {i['ara']} mm arayla (iğnenin delik aralığı)")
-tamam(len(u.rozet()[0]['beyaz'].decompose()) == 1, 'kızak ve kubbeler diskle tek parça')
+def _kesit(m, z):
+    return [Polygon(p) for p in m.slice(z).to_polygons() if len(p) >= 3]
+pimler = [p for p in _kesit(parcalar['beyaz'], plaka_ust - 0.05) if p.area < 6]
+caplar = [2 * math.sqrt(p.area / math.pi) for p in pimler]
+tamam(len(pimler) == 2 and abs(abs(pimler[0].centroid.x - pimler[1].centroid.x) - i['ara']) < 0.02
+      and all(abs(p.centroid.y - i['y']) < 0.02 for p in pimler),
+      f"iki pim, {i['ara']} mm arayla (iğnenin delik aralığı), plakanın orta çizgisinde")
+tamam(all(abs(c - i['pim_cap']) < 0.03 for c in caplar), f"pimler Ø{np.mean(caplar):.2f} mm (≥ 2 mm deliklere oturur)")
+ust = max(_v[2] for _v in parcalar['beyaz'].to_mesh().vert_properties[:, :3])
+tas = ust - plaka_ust
+tamam(abs(tas - i['pim_tas']) < 0.01, f"pimler plakanın üstünden {tas:.2f} mm taşar")
+# perçin başı için malzeme: taşan kısmın hacmi ≥ Ø3 × 0,5 mm baş + delikteki boşluk (delik Ø2,0 varsayımıyla)
+_m = parcalar['beyaz'] ^ Manifold.cube([200, 200, 10]).translate([-100, -100, plaka_ust])
+tasan = _m.volume() / 2   # plakanın üstünde yalnızca iki pim kalır
+gerek = math.pi * 1.5 ** 2 * 0.5 + math.pi * (1.0 ** 2 - (i['pim_cap'] / 2) ** 2) * i['kalin']
+tamam(tasan >= gerek, f"pim başına {tasan:.1f} mm3 taşan malzeme: Ø3 × 0,5 mm perçin başı ve delik boşluğu için {gerek:.1f} mm3 gerekir")
+ic = i['en'] / 2 + i['bosluk']
+kenar = [p for p in _kesit(parcalar['beyaz'], u.KALIN + i['kenar_boy'] / 2) if 6 <= p.area < 60]
+tamam(len(kenar) == 2 and all(abs(p.bounds[2] - p.bounds[0] - i['kenar']) < 0.02 for p in kenar)
+      and abs(min(p.bounds[1] for p in kenar if p.bounds[1] > i['y']) - (i['y'] + ic)) < 0.02
+      and abs(max(p.bounds[3] for p in kenar if p.bounds[3] < i['y']) - (i['y'] - ic)) < 0.02,
+      f"plakanın iki yanında {i['kenar']} mm'lik kenar; arası {2 * ic:.1f} mm (plaka {i['en']} mm + {i['bosluk']} boşluk): yana kaymaz")
+tamam(i['kenar_boy'] < i['kalin'], f"kenarlar {i['kenar_boy']} mm: plakadan ({i['kalin']} mm) alçak, iğnenin altında kalır")
+tamam(i['kenar'] <= 20 and i['kenar'] / 2 > i['ara'] / 2 + 1.5, f"kenarlar {i['kenar']} mm: kopça ile yayın arasındaki düz kısma (~23 mm) sığar, pimlerin ötesine uzanır")
+tamam(len(parcalar['beyaz'].decompose()) == 1, 'pimler ve kenarlar diskle tek parça')
 tamam(i['y'] > 0, f"iğne merkezin {i['y']:.0f} mm üstünde: takılınca rozet öne devrilmez")
-tamam(y_dudak is not None and y_dudak > i['y'], 'dudak plakanın üst (+y) kenarında: plaka aşağıdan yukarı sürülür, rozetin ağırlığı plakayı dudağın içine iter')
-# parçaların birleşimi: aşağı bakan yüzeyler tablada, ön kenardaki pah basamağında ya da kızak dudağının altında
+# parçaların birleşimi: aşağı bakan yüzeyler tablada ya da ön kenardaki pah basamağında
 from functools import reduce as _r2
 birlesik = _r2(lambda a, b: a + b, parcalar.values()).to_mesh()
 bt = trimesh.Trimesh(birlesik.vert_properties[:, :3], birlesik.tri_verts, process=False)
 c = bt.triangles_center[bt.face_normals[:, 2] < -0.5]
-dudak_alti = (abs(c[:, 0]) <= i['kizak'] / 2 + 1e-6) & (c[:, 1] >= yw - i['dudak'] - 1e-6) & (c[:, 1] <= yw + 1e-6)
-havada = c[(c[:, 2] > 1e-3) & (np.hypot(c[:, 0], c[:, 1]) < R - u.PAH - 0.05) & ~dudak_alti]
-tamam(len(havada) == 0, f"aşağı bakan yüzeyler tablada; tek çıkıntı {i['dudak']} mm'lik dudak ve {u.PAH} mm pah basamağı: destek gerekmez")
-kd = trimesh.load(os.path.join(KLASOR, 'stl', 'patara-elcisi-kizak-deneme.stl'), process=False)
+havada = c[(c[:, 2] > 1e-3) & (np.hypot(c[:, 0], c[:, 1]) < R - u.PAH - 0.05)]
+tamam(len(havada) == 0, f"aşağı bakan yüzey yok (yalnızca {u.PAH} mm pah basamağı): destek gerekmez")
+kd = trimesh.load(os.path.join(KLASOR, 'stl', 'patara-elcisi-percin-deneme.stl'), process=False)
 from collections import Counter as _C
-for _ad in ('patara-elcisi-kizak-deneme.stl', 'patara-elcisi-rozet-beyaz.stl'):
+for _ad in ('patara-elcisi-percin-deneme.stl', 'patara-elcisi-rozet-beyaz.stl'):
     _h = trimesh.load(os.path.join(KLASOR, 'stl', _ad), process=False)
     _t, _r = np.unique(np.asarray(_h.vertices, dtype=np.float32), axis=0, return_inverse=True)
     _f = _r.reshape(-1)[_h.faces]
     _e = np.sort(np.concatenate([_f[:, [0, 1]], _f[:, [1, 2]], _f[:, [2, 0]]]), axis=1)
     tamam(set(_C(map(tuple, _e)).values()) == {2}, f'{_ad}: her kenar tam iki yüzeyde (temiz STL)')
-tamam(kd.volume > 0, f"kızak deneme parçası: dört kızak (4,6 / 5,0 / 5,4 / 5,8 mm), {np.ptp(kd.vertices[:, 0]):.0f} × {np.ptp(kd.vertices[:, 1]):.0f} mm")
+tamam(kd.volume > 0, f"perçin deneme parçası: üç yuva (pim Ø1,8 / 2,0 / 2,2 mm), {np.ptp(kd.vertices[:, 0]):.0f} × {np.ptp(kd.vertices[:, 1]):.0f} mm")
 
 print('\n4. A1 tablası')
 plaka = oku_3mf(f'patara-elcisi-rozet-x{u.PLAKA["sutun"] * u.PLAKA["satir"]}-a1.3mf')
