@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Patara Oyunları</title>
-<meta name="description" content="Patara Kart ile oynanan oyunlar: Kumsal Koşusu, Ped Avcısı ve Ritim Kaplumbağası ile Patara'yı öğren; BIOBUZZ Arenası ve Kovan Atıcısı ile FTC tarzı oyna. 7–14 yaş.">
+<meta name="description" content="Patara Kart ile oynanan oyunlar: Kumsal Koşusu, Ped Avcısı ve Ritim Kaplumbağası ile Patara'yı öğren; otizmli öğrenciler için sakin oyunlar (Herkes için Patara); BIOBUZZ Arenası ve Kovan Atıcısı ile FTC tarzı oyna.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +37,7 @@
   .oyun-k .meta { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--amber-deep); }
   .oyun-k .tus { display: flex; gap: 4px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
   .oyun-k .tus .ped { font-size: 11px; min-width: 0; padding: 1px 6px; }
+  .ozel-not { font-size: 16px; max-width: 80ch; margin: -4px 0 14px; }
   .gezin { text-align: center; margin: 16px 0 26px; font-family: var(--brush); font-size: 22px; }
   .alt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 15px; }
   .alt section { border-top: 2px solid var(--ink-faint); padding-top: 10px; }
@@ -81,6 +82,35 @@
       <span class="meta">ritim ve müzik · 4–5 ped · 4 şarkı</span><h2>Ritim Kaplumbağası</h2>
       <p>Notalar şeritlerden düşer; çizgiye geldiği anda doğru pede dokun ve melodiyi sen çal. Ekrandaki Patara'nın piyanosunda çalınan nota yanar; oyun sonunda ezgiyi kartın piyanosunda da çalarsın.</p>
       <span class="tus"><span class="ped">← ↓ ↑ →</span><span class="ped">SPACE davul</span></span></div></a>
+  </nav>
+
+  <div class="bolum" id="ozel"><h2>Herkes için Patara</h2><span>özel eğitim · otizm (OSB) · sakin ve hatasız</span></div>
+  <p class="ozel-not">Süre baskısı, puan ve ceza yok. Her oyun aynı sırayla ilerler: Önce–Sonra kartı, jeton panosu, ödül, "Bitti". Yanlış seçimde doğru kart yumuşakça parlar. Ses, sesli yönerge, tur sayısı, ipucu süresi ve basılı tutma süresi <a href="ogretmen.html">öğretmen ayarlarından</a> değişir; her oyunun sonucu (bağımsız / ipuçlu) kayda geçer.</p>
+  <nav class="oyunlar uc" aria-label="Herkes için Patara oyunları">
+    <a class="oyun-k" href="bas-gor.html"><img src="img/bas-gor.jpg" alt="Bas ve Gör: Patara'nın yanında büyük bir SPACE pedi ve uçan balonlar" loading="lazy"><div class="ic">
+      <span class="meta">neden–sonuç · beklemek · 1+ ped</span><h2>Bas ve Gör</h2>
+      <p>Bir pede dokun, ekranda sakin bir şey olsun: balon uçar, çiçek açar, Patara el sallar. Sonra yalnızca ışıklı pede dokun; en son "Bekle… şimdi!" ile beklemeyi çalış.</p>
+      <span class="tus"><span class="ped">herhangi bir ped</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">← →</span></span></div></a>
+    <a class="oyun-k" href="duygular.html"><img src="img/duygular.jpg" alt="Duygular: dört Patara yüzü, mutlu, üzgün, şaşkın ve kızgın" loading="lazy"><div class="ic">
+      <span class="meta">duygu tanıma · 5 basamak · 2–4 ped</span><h2>Duygular</h2>
+      <p>Patara mutlu, üzgün, şaşkın ya da kızgın. Tanış, aynısını bul, adı söyleneni bul, dört yüz, durumlar: olaya göre Patara ne hisseder?</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑ ↓</span></span></div></a>
+    <a class="oyun-k" href="sira-bende.html"><img src="img/sira-bende.jpg" alt="Sıra Bende: iki oyuncu sırayla bir kule yapıyor" loading="lazy"><div class="ic">
+      <span class="meta">sıra almak · 2 oyuncu · iki kol</span><h2>Sıra Bende</h2>
+      <p>İki kişi bir Patara ile: biri sol kol, biri sağ kol. Sırası gelen dokunur, kule yükselir, bahçe dolar, resim açılır. Sırası olmayanın basışı sayılmaz.</p>
+      <span class="tus"><span class="ped">sol kol: oklar</span><span class="ped">sağ kol: SPACE ENTER</span></span></div></a>
+    <a class="oyun-k" href="adim-adim.html"><img src="img/adim-adim.jpg" alt="Adım Adım: el yıkama adımlarının görsel çizelgesi" loading="lazy"><div class="ic">
+      <span class="meta">günlük rutin · görsel çizelge · 1–3 ped</span><h2>Adım Adım</h2>
+      <p>El yıkama, diş fırçalama, okula hazırlık: adımları sırasıyla yerleştir. Önce izle, sonra iki ya da üç karttan sıradakini seç.</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑</span><span class="ped">SPACE</span></span></div></a>
+    <a class="oyun-k" href="eslestir.html"><img src="img/eslestir.jpg" alt="Eşleştir: ortada bir elma, iki yanda renkli kutular" loading="lazy"><div class="ic">
+      <span class="meta">renk · şekil · resim · 2–3 ped</span><h2>Eşleştir</h2>
+      <p>Ortadaki nesneyi doğru kutuya koy: renge göre, şekle göre, aynı resme göre. Yanlışta kutu yalnızca yumuşakça gösterilir.</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑</span></span></div></a>
+    <a class="oyun-k" href="sakin-ol.html"><img src="img/sakin-ol.jpg" alt="Sakin Ol: deniz altında büyüyüp küçülen nefes balonu" loading="lazy"><div class="ic">
+      <span class="meta">nefes · mola · basılı tut</span><h2>Sakin Ol</h2>
+      <p>Pedi basılı tut, nefes al; bırak, nefes ver. Rehberli, serbest ve süresiz "sessiz köşe". Mola ve sakinleşme için.</p>
+      <span class="tus"><span class="ped">herhangi bir ped (basılı tut)</span></span></div></a>
   </nav>
 
   <div class="bolum"><h2>BIOBUZZ</h2><span>ortaokul · FTC'ye hazırlık</span></div>

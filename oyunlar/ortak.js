@@ -32,8 +32,9 @@
   const held = {}, gelen = [];
   let kare = [];
   const yak = (a, on) => { const el = document.querySelector(`.pedler [data-a="${a}"]`); if (el) el.classList.toggle('bas', on); };
+  const yaziAlani = (e) => e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || yaziAlani(e)) return;
     const a = HARITA[e.key];
     if (!a) { if (e.key === 'Escape') gelen.push({ a: 'esc', t: performance.now() }); return; }
     e.preventDefault();
