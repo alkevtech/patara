@@ -324,6 +324,7 @@
   }
 
   Z.oyun({
+    turYazi: () => `${Math.min(Z.ayar.tur, 4)} rutin`,
     ad: 'adim-adim', baslik: 'Adım Adım',
     aciklama: 'El yıkama, diş fırçalama, okula hazırlık ve uyku: her şeyi adım adım yaparız. Üstteki program sırayı gösterir; her biten rutin bir jeton.',
     seviyeler: SEVIYELER,

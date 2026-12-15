@@ -197,7 +197,7 @@
     const tur = Z.ayar.odul, p = [];
     const n = tur === 'yok' ? 0 : 9;
     const renk = [Z.R.mavi, Z.R.sari, Z.R.pembe, Z.R.yesil, Z.R.mor, Z.R.turuncu];
-    for (let i = 0; i < n; i++) p.push({ x: 110 + ((i * 331) % 9) * 90, y: H + 50 + (i * 97) % 160, v: 150 + (i * 37) % 60, r: 26 + (i * 13) % 14, c: renk[i % renk.length], f: i * 1.3 });
+    for (let i = 0; i < n; i++) p.push({ x: 110 + ((i * 331) % 9) * 90, y: H + 30 + (i * 151) % 300, v: 140 + (i * 53) % 70, r: 26 + (i * 13) % 14, c: renk[i % renk.length], f: i * 1.3 });
     if (tur === 'muzik' || tur === 'dans') Z.ses.melodi(); else Z.ses.bitti();
     return { tur, t: 0, p, sure: tur === 'yok' ? 1.6 : 4 };
   }
@@ -239,7 +239,7 @@
     const sonra = Z.ODUL_AD[Z.ayar.odul];
     const menu = () => {
       const sv = G.seviyeler[secili];
-      const tur = sv.serbest ? 'serbest' : `${Z.ayar.tur} tur`;
+      const tur = sv.serbest ? 'serbest' : G.turYazi ? G.turYazi(sv) : `${Z.ayar.tur} tur`;
       return `<small>${G.ust || 'Herkes için Patara'}</small><h2>${G.baslik}</h2>
         <div class="once-sonra"><div><span>Önce</span><b>${G.baslik}</b><em>${tur}</em></div><i>→</i><div><span>Sonra</span><b>${sonra}</b><em>${Z.ayar.odul === 'yok' ? '' : 'ödül'}</em></div></div>
         <p>${G.aciklama}</p>

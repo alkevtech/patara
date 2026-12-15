@@ -78,7 +78,22 @@ Hepsi yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır (↑ �
 
 **iPad:** Patara USB klavye ve fare olarak tanındığı için iPad'de de çalışması beklenir (USB-C iPad'de USB-C kablo, Lightning iPad'de Lightning–USB 3 Kamera Adaptörü). Oyunlar Safari için hazırlandı: ses ilk dokunuşta ya da tuşta açılır (Safari'nin ses kilidi), ekrana parmakla dokunmak oyunu başlatır ama Patara oyunlarında ped (sol tık) sayılmaz; Patara'nın L CLICK / R CLICK pedleri fare olarak sayılır. Dikey ekranda menü bütün alanı kullanır, uzun basma menüsü ve çift dokunuşta yakınlaşma kapalıdır. iPad ekranlarında (dikey, yatay, mini, Pro) öykünmeyle denendi; gerçek iPad ve kartla denenmedi.
 
-Bu üç oyun düz Canvas 2D ile çizilir (`ortak.js` içindeki `OYUN.baslat` döngüsü, çizimler `O.onbellek` ile bir kez ekran dışına çizilir); rekorlar tarayıcıda saklanır.
+Bu üç oyun ve Herkes için Patara oyunları düz Canvas 2D ile çizilir (`ortak.js` içindeki `OYUN.baslat` döngüsü, çizimler `O.onbellek` ile bir kez ekran dışına çizilir); rekorlar tarayıcıda saklanır.
+
+### Herkes için Patara (özel eğitim, otizm)
+
+Otizmli (OSB) öğrenciler için sakin oyunlar. Hepsi aynı akışla ilerler: menüde Önce–Sonra kartı ("Önce Duygular → Sonra balonlar"), üstte kaç tur kaldığını gösteren jeton panosu, jetonlar dolunca öğretmenin seçtiği kısa ödül, sonra hep aynı "Bitti" ekranı. Süre baskısı, puan, kaybetme ve hata sesi yok. Yanlış seçimde doğru kart yavaşça parlar ve yönerge yeniden söylenir (hatasız öğrenme). Yanıt gelmezse aynı ipucu belirli bir süre sonra kendiliğinden gelir. Renkler soluk, hareket yavaş, yanıp sönme yok, sesler kısık ve yumuşak; yönergeler tarayıcının Türkçe sesiyle okunur.
+
+| Oyun | İçerik |
+| --- | --- |
+| `bas-gor.html` Bas ve Gör | Neden–sonuç. Her ped: herhangi bir pede (ya da ekrana) dokununca sakin bir an (balon, çiçek, Patara dansı, kabarcık, kayan yıldız, deniz kaplumbağası). Işıklı ped: yalnızca gösterilen pede dokun. Bekle, şimdi: "Bekle" kartı dolarken bekle, "Şimdi!" deyince dokun |
+| `duygular.html` Duygular | Mutlu, üzgün, şaşkın, kızgın Patara yüzleri. Basamaklar: Tanış (gör ve duy), Aynısını bul (eşleme), Hangisi? (adı söylenen yüzü bul, okuma gerekmez), Dört yüz, Durumlar (dondurması düştü, hediye geldi, balon patladı, kulesi yıkıldı…) |
+| `sira-bende.html` Sıra Bende | İki oyuncu, bir Patara: sol kol ve sağ kol. Sırası gelenin kartı parlar ve adı söylenir; birlikte kule yapılır, bahçeye çiçek dikilir ya da gizli resim açılır. Sırası olmayanın basışı sayılmaz, yalnızca "bekle" eli görünür. İkinci oyuncu öğretmen olabilir |
+| `adim-adim.html` Adım Adım | Günlük rutinler görsel çizelgeyle: el yıkama, diş fırçalama, okula hazırlık, uyku. İzle (sıradaki adım gelir, dokununca yerine oturur), İki kart, Üç kart. Her biten rutin bir jeton |
+| `eslestir.html` Eşleştir | Ortadaki nesneyi doğru kutuya koy: renk, şekil, aynı resim, üç kutu |
+| `sakin-ol.html` Sakin Ol | Nefes molası: pedi basılı tut, nefes al (daire büyür, kaplumbağa yükselir); bırak, nefes ver. Rehberli (4 sn al, 5 sn ver), serbest ve süresiz "sessiz köşe" |
+
+`ogretmen.html` öğretmen ayarları (oyunlarda sağ üstte ⚙): öğrencinin adı, Sıra Bende oyuncu adları, tur sayısı (3–10), ödül (balonlar, yıldızlar, Patara dansı, müzik ya da yalnızca "Aferin"), ses düzeyi, sesli yönerge, ipucu süresi, pedin kaç saniye basılı kalınca sayılacağı (kazara dokunuşlar için), art arda basma süzgeci, yüksek kontrast ve hareket. Her oyunun sonucu (bağımsız ve ipuçlu tur, süre) kayda geçer; kayıt tablosu öğrenciye göre süzülür, yazdırılır ya da CSV olarak indirilir. Ayarlar ve kayıtlar yalnızca o tarayıcıda tutulur. Seviye, menüde ↑ ↓ ile seçilir. Ortak katman `oyunlar/ozel.js` ve `ozel.css`'tir.
 
 ### BIOBUZZ (ortaokul)
 
