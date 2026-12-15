@@ -63,18 +63,79 @@ Klavyeyle de oynanır: kasabada `←` `→` (ya da `A` `D`) Patara'yı yürütü
 
 Adres parametreleri: `?tanitimsiz` tanıtımı atlar, `?sifirla` ilerlemeyi siler, `?istasyon=halka` doğrudan bir istasyonla açar.
 
-## Patara ile BIOBUZZ oyunları (ortaokul)
+## Patara oyunları
 
-`oyunlar/` altında Patara Kart ile oynanan, ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için iki oyun var: <https://hakanatas.github.io/patara/oyunlar/>
+`oyunlar/` altında Patara Kart ile oynanan oyunlar: <https://hakanatas.github.io/patara/oyunlar/>
+Hepsi yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır (↑ ↓ ← →, Space, Enter, sol tık, sağ tık); altta canlı bir ped şeridi dokunulan pedi gösterir. Oyun listesi de Patara ile gezilir (← → seç, Space aç).
+
+### Patara'yı öğren (7–14 yaş)
+
+| Oyun | İçerik |
+| --- | --- |
+| `kumsal.html` Kumsal Koşusu | Sonsuz koşu: yavru Patara Patara kumsalında ay ışığını izleyip denize koşar. SPACE (ya da ↑) zıpla: kısa dokunuş yeter, basılı tutunca zıplamaya devam eder, inişten hemen önceki basış da sayılır; ↓ eğil. Kum kaleleri, kova-kürek, kütük, yengeç, alçak ve yüksek uçan martılar; plastik çöp toplanır. Her engel türü ilk geldiğinde oyun yavaşlar ve "ŞİMDİ!" der. Kolay (5 can, ipuçlu) ve Normal (3 can); yüksek martının önü ve ardı hep boş bırakılır. Karşı kıyıda dağlar ve antik fener, köpüren kıyı, kafesli kaplumbağa yuvaları; oyun sonunda deniz kaplumbağaları hakkında gerçek bir bilgi |
+| `ped-avcisi.html` Ped Avcısı | Ekrandaki Patara'nın pedlerine kıskaçlı kablolarla nesneler bağlıdır (sol kol muz, elma, oyun hamuru, kaşık; sağ kol folyo, madeni para, anahtar, kalem çizgisi). Bir nesne ve pedi yanar, süre bitmeden ona dokunulur; turdan önce 3-2-1 sayımı. Seviyeler: Keşfet (8 pedin hepsini bul; her dokunuşta pedin adı ve bilgisayara giden tuş), Sol kol, Sağ kol, İki kol, Şimşek. Yanlış pede dokununca hangi ped olduğunu gösterir; tepki süresi ölçülür |
+| `ritim.html` Ritim Kaplumbağası | Notalar ← ↓ ↑ → şeritlerinden (pesten tize) ve SPACE davul şeridinden düşer; çizgiye gelince doğru pede dokunan melodiyi çalar. Notaların üstünde hangi pede dokunulacağını gösteren ok vardır; Normal ve Yavaş tempo. Ay ışığında kumsal konseri: ampul zinciri ritimle yanar, yengeç seyirciler vuruşta zıplar. Şarkılar: Küçük Yıldız, Neşeye Övgü, Frère Jacques ve özgün Patara Dansı. Ekrandaki Patara'nın piyanosunda çalınan nota yanar; oyun sonunda ezgi kartın piyanosu için nota adlarıyla yazılır |
+
+**iPad:** Patara USB klavye ve fare olarak tanındığı için iPad'de de çalışması beklenir (USB-C iPad'de USB-C kablo, Lightning iPad'de Lightning–USB 3 Kamera Adaptörü). Oyunlar Safari için hazırlandı: ses ilk dokunuşta ya da tuşta açılır (Safari'nin ses kilidi), ekrana parmakla dokunmak oyunu başlatır ama Patara oyunlarında ped (sol tık) sayılmaz; Patara'nın L CLICK / R CLICK pedleri fare olarak sayılır. Dikey ekranda menü bütün alanı kullanır, uzun basma menüsü ve çift dokunuşta yakınlaşma kapalıdır. iPad ekranlarında (dikey, yatay, mini, Pro) öykünmeyle denendi; gerçek iPad ve kartla denenmedi.
+
+Bu üç oyun ve Herkes için Patara oyunları düz Canvas 2D ile çizilir (`ortak.js` içindeki `OYUN.baslat` döngüsü, çizimler `O.onbellek` ile bir kez ekran dışına çizilir); rekorlar tarayıcıda saklanır.
+
+### Herkes için Patara (özel eğitim, otizm)
+
+Otizmli (OSB) öğrenciler için sakin oyunlar. Hepsi aynı akışla ilerler: menüde Önce–Sonra kartı ("Önce Duygular → Sonra balonlar"), üstte kaç tur kaldığını gösteren jeton panosu, jetonlar dolunca öğretmenin seçtiği kısa ödül, sonra hep aynı "Bitti" ekranı. Süre baskısı, puan, kaybetme ve hata sesi yok. Yanlış seçimde doğru kart yavaşça parlar ve yönerge yeniden söylenir (hatasız öğrenme). Yanıt gelmezse aynı ipucu belirli bir süre sonra kendiliğinden gelir. Renkler soluk, hareket yavaş, yanıp sönme yok, sesler kısık ve yumuşak; yönergeler tarayıcının Türkçe sesiyle okunur.
+
+| Oyun | İçerik |
+| --- | --- |
+| `bas-gor.html` Bas ve Gör | Neden–sonuç. Her ped: herhangi bir pede (ya da ekrana) dokununca sakin bir an (balon, çiçek, Patara dansı, kabarcık, kayan yıldız, deniz kaplumbağası). Işıklı ped: yalnızca gösterilen pede dokun. Bekle, şimdi: "Bekle" kartı dolarken bekle, "Şimdi!" deyince dokun |
+| `duygular.html` Duygular | Mutlu, üzgün, şaşkın, kızgın Patara yüzleri. Basamaklar: Tanış (gör ve duy), Aynısını bul (eşleme), Hangisi? (adı söylenen yüzü bul, okuma gerekmez), Dört yüz, Durumlar (dondurması düştü, hediye geldi, balon patladı, kulesi yıkıldı…) |
+| `sira-bende.html` Sıra Bende | İki oyuncu, bir Patara: sol kol ve sağ kol. Sırası gelenin kartı parlar ve adı söylenir; birlikte kule yapılır, bahçeye çiçek dikilir ya da gizli resim açılır. Sırası olmayanın basışı sayılmaz, yalnızca "bekle" eli görünür. İkinci oyuncu öğretmen olabilir |
+| `adim-adim.html` Adım Adım | Günlük rutinler görsel çizelgeyle: el yıkama, diş fırçalama, okula hazırlık, uyku. İzle (sıradaki adım gelir, dokununca yerine oturur), İki kart, Üç kart. Her biten rutin bir jeton |
+| `eslestir.html` Eşleştir | Ortadaki nesneyi doğru kutuya koy: renk, şekil, aynı resim, üç kutu |
+| `sakin-ol.html` Sakin Ol | Nefes molası: pedi basılı tut, nefes al (daire büyür, kaplumbağa yükselir); bırak, nefes ver. Rehberli (4 sn al, 5 sn ver), serbest ve süresiz "sessiz köşe" |
+
+`ogretmen.html` öğretmen ayarları (oyunlarda sağ üstte ⚙): öğrencinin adı, Sıra Bende oyuncu adları, tur sayısı (3–10), ödül (balonlar, yıldızlar, Patara dansı, müzik ya da yalnızca "Aferin"), ses düzeyi, sesli yönerge, ipucu süresi, pedin kaç saniye basılı kalınca sayılacağı (kazara dokunuşlar için), art arda basma süzgeci, yüksek kontrast ve hareket. Her oyunun sonucu (bağımsız ve ipuçlu tur, süre) kayda geçer; kayıt tablosu öğrenciye göre süzülür, yazdırılır ya da CSV olarak indirilir. Ayarlar ve kayıtlar yalnızca o tarayıcıda tutulur. Seviye, menüde ↑ ↓ ile seçilir. Ortak katman `oyunlar/ozel.js` ve `ozel.css`'tir.
+
+### BIOBUZZ (ortaokul)
+
+Ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için iki oyun.
 FIRST Tech Challenge 2026–27 sezon oyunu BIOBUZZ™'ın arı, polen, nektar, kovan ve biyolojik çeşitlilik temasından esinlenir (resmî FIRST içeriği değildir).
 Yalnızca Patara'nın pedlerinin gönderdiği girişlerle oynanır: ↑ ↓ ← →, Space, Enter, sol tık, sağ tık. Altta canlı bir ped şeridi dokunulan pedi gösterir.
 
 | Oyun | İçerik |
 | --- | --- |
-| `arena.html` BIOBUZZ Arenası | Resmî Yarışma Kılavuzu'na (TU11) göre 2'ye 2 maç: 30 sn AUTO (pedlerle yazılan program), 8 sn geçiş, 2 dk TELEOP. Kovanın yukarı bakan hücresine fırlatıp devirme (TIP, +20, insan oyuncu nektar sokar), son 60 sn çiçeklere nektar (G410), çiçek sahipliği ve en alttaki nektar bonusu, bahçe, ayrılma, yükleme bölgesinde park; G407 (en çok 4 öğe), G408, AUTO yarı saha faulü; Tablo 10-2 puanları ve Sürü / Polenleyici sıralama puanları. Sadeleştirme: devrilme eşiği yük birimiyle (polen 1, nektar 2; ≥ 7), sabit fırlatma menzili |
+| `arena.html` BIOBUZZ Arenası | Gerçek BIOBUZZ sahasının yayın kamerası açısından 3B canlandırması; ölçüler kılavuzdan (inç). Phaser Matter fiziğiyle yerde yuvarlanan toplar ve robotlar, 3B balistik atış (sabit hızlı fırlatıcı, hücre ağzından düşerse girer), tahterevalli gibi devrilen kovanlar, halka-boru çiçek kuleleri, sürüş ekipleri, FTC yayın skorbordu. Kurallar Yarışma Kılavuzu TU11: 2'ye 2, 30 sn AUTO (pedlerle yazılan program ve atış önizlemesi), 8 sn geçiş, 2 dk TELEOP; devirme +20 ve insan oyuncu nektarı, son 60 sn çiçeklere nektar (G410), çiçek sahipliği, en alttaki nektar, bahçe, ayrılma, park, G407/G408, Tablo 10-2 ve Sürü/Polenleyici RP. Sadeleştirme: devrilme eşiği yük birimiyle (polen 1, nektar 2; ≥ 7) |
 | `atici.html` Kovan Atıcısı | 8 bölümlük eğik atış: açı, hız, rüzgâr, engeller, hareketli hedefler; hafif polen ve ağır nektar; her atıştan sonra menzil ve tepe yüksekliği (m) |
 
 Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır; görseller Devre Kasabası'nın mürekkep setiyle (`cocuk/js/patara-cizim.js`) çizilip Phaser dokusuna çevrilir. Ortak giriş, ses ve ped şeridi `oyunlar/ortak.js` içindedir.
+
+## Patara Konsol (3B baskı)
+
+`konsol/`: Patara'nın vidalarla takıldığı oyun konsolu. Sol tarafta ↑ ↓ ← →, sağda SPACE ve ENTER; her tuş aksan renginde bir adacığın üstünde bombe başlı bir M4 vida. Kanatların pahlı alt köşelerindeki eğik GND avuçlukları (üçer vida) avucun dayandığı yer: parmak tuşa basarken avuç GND'ye değer, istenirse GND bilekliğinin kıskacı sol kanadın altındaki GND kulağına takılır. Kanat köşeleri 45° pahlı: konsol Bambu A1 (256 mm) tablasına çapraz yatırılıp tek parça basılabilir. Pedler Patara'ya alt yüzdeki kanallardan geçen 24 AWG tek damarlı kabloyla bağlanır (üstten kablo görünmez; yollar `uret.py` içinde A* ile bulunur). Patara yüzü yukarı yuvaya oturur, on topuz (M2 × 8 yıldız vida; `PATARA_VIDA` ile M2,5 de seçilebilir) pedlerin tam deliklerinden geçip alttaki somunlara vidalanır; vida başı ped halkasına basar, kablonun ucu alttaki pul ile somun arasında sıkışır. Konsolun alt kenarı, kartın arkasındaki CN1–CN3 başlıklarının ağzına kadar oyularak geri çekilmiştir; Patara konsoldayken de bunlara Dupont kablo takılabilir.
+
+| Dosya | İçerik |
+| --- | --- |
+| `konsol/index.html` | 3B önizleme (adım adım kurulum), malzeme listesi, baskı ayarları |
+| `konsol/uret.py` | Bütün STL'leri üreten parametrik betik (`pip install manifold3d shapely trimesh numpy`) |
+| `konsol/veri/patara-kart.json` | Kartın STEP modelinden (EasyEDA Pro) çıkarılan dış hattı, delikleri ve arka yüz parçaları (mm) |
+| `konsol/stl/` | Tek parça (296 × 174 mm; `tek-parca.3mf` A1 tablasına 45° yatırılmış, 246 mm'lik kareye sığar) ya da sol ve sağ yarı (220 mm tablaya sığar): iki renkli 3MF (gövde + aksan tek nesnede) ve ayrı STL'ler; 2 hizalama kaması ve alt kapak (yalnızca iki yarı için), 10 topuz, deneme parçası |
+| `konsol/kontrol.py` | Baskı öncesi kontrol: A1 tablasına çapraz sığma, açık kenar, kopuk parça, gövde/aksan çakışması, 0,8 mm'den ince duvar, vida/somun/kablo ölçüleri |
+| `konsol/gorsel/` | Önizleme görüntüleri |
+
+## Patara Elçisi rozeti (3B baskı)
+
+`rozet/`: Patara elçisi öğrenciler için Ø56 mm, 3 mm kalınlığında, dört renkli rozet. Ortada kartın ön yüz görüntüsünden renklere ayrılan şapkalı Patara kaplumbağasının başı, altta yay üzerinde "PATARA ELÇİSİ", üstte "#24230 AG ROBOTİK", kenarda yeşil çerçeve. Renkler ön yüzde 0,6 mm kakma; rozet **ön yüzü tablada** basılır (model aynalıdır). Arkada ısıl perçin yuvası: 3 cm'lik kopçalı rozet iğnesinin plakası, deliklerinden iki pime (12 mm arayla) dik oturur; plakanın iki yanındaki alçak kenarlar yana kaymayı tutar. Pimler plakanın üstünden 1,8 mm taşar; iğnenin iğnesi açıkken her pimin ucuna temiz havya ucuyla (200–230 °C) 2–3 saniye bastırılır, uç mantar gibi yayılıp Ø~3 mm perçin başı olur. İğne bir daha çıkmaz (sökülmez). Pim çapı için `percin-deneme` parçası (Ø1,8 / 2,0 / 2,2 mm): plakanın zorlamadan oturduğu en kalın pim seçilir, perçin yapma denemesi de bu parçada yapılır.
+
+| Dosya | İçerik |
+|---|---|
+| `rozet/stl/patara-elcisi-rozet.3mf` | Tek rozet: beyaz, yeşil, bej, siyah parçalar tek nesnede |
+| `rozet/stl/patara-elcisi-rozet-x12-a1.3mf` | Bambu A1 tablası için 12 rozet; üstte temizleme kulesine yer |
+| `rozet/stl/patara-elcisi-rozet-*.stl` | Her renk ayrı STL |
+| `rozet/stl/patara-elcisi-percin-deneme.stl` | Pim çapını seçmek ve havyayla perçin yapmayı denemek için üç yuvalı deneme parçası (Ø1,8 / 2,0 / 2,2 mm) |
+| `rozet/uret.py` | Parametrik üretici (yazılar, çap, iğne yuvası `uret.py` başında) |
+| `rozet/kontrol.py` | Baskı öncesi kontrol: kapalı parçalar, renk çakışması, 0,4 mm'den ince ayrıntı, tabla |
+| `rozet/gorsel/` | Önizleme görüntüleri |
+
+Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temiz sonuç). Renkler yalnızca ilk 3 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
 
 ## Kaynaklar
 

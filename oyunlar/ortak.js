@@ -32,8 +32,9 @@
   const held = {}, gelen = [];
   let kare = [];
   const yak = (a, on) => { const el = document.querySelector(`.pedler [data-a="${a}"]`); if (el) el.classList.toggle('bas', on); };
+  const yaziAlani = (e) => e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || yaziAlani(e)) return;
     const a = HARITA[e.key];
     if (!a) { if (e.key === 'Escape') gelen.push({ a: 'esc', t: performance.now() }); return; }
     e.preventDefault();
@@ -42,12 +43,23 @@
   });
   addEventListener('keyup', (e) => { const a = HARITA[e.key]; if (a) { held[a] = false; yak(a, false); } });
   const fareA = (e) => (e.button === 0 ? 'click' : e.button === 2 ? 'rclick' : null);
-  addEventListener('mousedown', (e) => {
+  /* Fare (Patara'nın L CLICK / R CLICK pedleri) ile ekrana parmakla dokunmak ayrı tutulur: iPad'de Safari parmak
+     dokunuşunu fare tıkı olarak da bildirir. O.dokunTik = true ise (BIOBUZZ oyunları) dokunuş sol tık sayılır;
+     OYUN.baslat ile kurulan oyunlarda false: dokunuş yalnızca 'dokun' olur (başlat, devam), ped sayılmaz. */
+  O.dokunTik = true;
+  addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('a, button')) return; // bağlantılara tıklamak oyunu etkilemesin
-    const a = fareA(e); if (!a) return;
-    e.preventDefault(); gelen.push({ a, t: performance.now() }); held[a] = true; yak(a, true);
+    const parmak = e.pointerType === 'touch' || e.pointerType === 'pen';
+    const a = parmak ? (O.dokunTik ? 'click' : 'dokun') : fareA(e);
+    if (!a) return;
+    e.preventDefault(); gelen.push({ a, t: performance.now() });
+    held[a] = true; if (a !== 'dokun') yak(a, true);   // 'dokun' da basılı tutulur (Sakin Ol: parmakla basılı tut)
   });
-  addEventListener('mouseup', (e) => { const a = fareA(e); if (a) { held[a] = false; yak(a, false); } });
+  addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') { held.dokun = false; held.click = false; yak('click', false); return; }
+    const a = fareA(e); if (a) { held[a] = false; yak(a, false); }
+  });
+  addEventListener('pointercancel', () => { held.click = false; held.dokun = false; yak('click', false); });
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => Object.keys(held).forEach((a) => { held[a] = false; yak(a, false); }));
   /* bu karede basılan tuşlar (tuşun basıldığı an da gelir: ritim oyunu için) */
@@ -66,6 +78,17 @@
 
   /* ── ses: sentezlenmiş, dosya yok ── */
   let ac = null;
+  /* iPad / iPhone Safari sesi yalnızca bir dokunuşun ya da tuşun olay işleyicisinde açar: ilk dokunuşta ya da
+     tuşta ses bağlamını kur, sürdür ve sessiz bir an çal (Safari'nin kilidi böyle açılır). */
+  const sesKilidi = () => {
+    if (!O.sesAcik || (ac && ac.state === 'running')) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') ac.resume();
+      const kaynak = ac.createBufferSource(); kaynak.buffer = ac.createBuffer(1, 1, 22050); kaynak.connect(ac.destination); kaynak.start(0);
+    } catch (e) { /* ses yok */ }
+  };
+  ['pointerdown', 'touchend', 'keydown'].forEach((t) => addEventListener(t, sesKilidi, { capture: true, passive: true }));
   O.sesAcik = true;
   const actx = () => {
     if (!O.sesAcik) return null;
@@ -97,7 +120,12 @@
 
   /* ── panel: menü, seviye sonu, oyun sonu ── */
   const panel = $('#panel');
-  O.panel = (html) => { if (html == null) { panel.hidden = true; return; } panel.innerHTML = `<div class="kart">${html}</div>`; panel.hidden = false; };
+  const dokunmatik = window.matchMedia && matchMedia('(pointer: coarse)').matches;   // iPad, telefon
+  O.panel = (html) => {
+    if (html == null) { panel.hidden = true; return; }
+    if (dokunmatik && !O.dokunTik && html.includes('class="basla"')) html += '<p class="dokun-not">Ekrana dokunarak da başlayabilirsin.</p>';
+    panel.innerHTML = `<div class="kart">${html}</div>`; panel.hidden = false;
+  };
   O.tusHTML = (liste) => `<ul class="tuslar">${liste.map(([k, l]) => `<li>${k.map((x) => `<span class="ped">${x}</span>`).join(' ')}<span>${l}</span></li>`).join('')}</ul>`;
 
   /* ── yazı yardımcıları ── */
@@ -253,9 +281,33 @@
     return ad;
   };
 
+  /* mürekkep çizimini bir kez ekran dışı tuvale çiz (her karede yeniden çizmemek için): { img, w, h } */
+  O.onbellek = (w, h, ciz, R = 2) => {
+    const el = document.createElement('canvas'); el.width = Math.ceil(w * R); el.height = Math.ceil(h * R);
+    const eski = [ctx, K], K2 = O.tuval(el); O.ctx.setTransform(R, 0, 0, R, 0, 0); K2.t = 0;
+    ciz(K2, O.ctx);
+    if (eski[0]) { ctx = O.ctx = eski[0]; K = O.K = eski[1]; }
+    return { img: el, w, h };
+  };
+  /* önbellekteki çizimi koy: (x, y) çapa noktası, ax/ay çapanın görüntüdeki yeri (0–1), sx/sy ölçek */
+  O.koy = (r, x, y, o = {}) => {
+    const sx = o.sx ?? o.s ?? 1, sy = o.sy ?? o.s ?? 1, w = r.w * sx, h = r.h * sy;
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    ctx.drawImage(r.img, x - w * (o.ax ?? 0.5), y - h * (o.ay ?? 0.5), w, h);
+    ctx.globalAlpha = 1;
+  };
+  /* en iyi skor: tarayıcıda saklanır (gizli pencerede ya da kapalıysa sessizce geçer) */
+  O.rekor = (ad, yeni) => {
+    let eski = 0;
+    try { eski = +(localStorage.getItem(`patara-oyun:${ad}`) || 0); } catch (e) { /* depolama yok */ }
+    if (yeni != null && yeni > eski) { try { localStorage.setItem(`patara-oyun:${ad}`, String(yeni)); } catch (e) { /* depolama yok */ } return { eski, yeni: true }; }
+    return { eski, yeni: false };
+  };
+
   /* ── oyun döngüsü: menu → oyna → bitti ── */
   O.baslat = (G) => {
     O.G = G;
+    O.dokunTik = false;          // bu oyunlarda parmak dokunuşu ped (sol tık) değil, yalnızca başlat / devam
     O.pedSeridi(G.tuslar || []);
     let durum = 'menu', son = performance.now(), t0 = performance.now(), kilit = 0;
     O.durum = () => durum;
@@ -272,13 +324,13 @@
       if (now < kilit) kare = [];
       try {
         if (durum === 'menu') {
-          for (const x of kare) { if (G.menuTus && G.menuTus(x.a)) { O.menuYenile(); continue; } if (['space', 'enter', 'click', ...(G.baslaTus || [])].includes(x.a)) { O.ses.pop(); O.oyna(); break; } if (x.a === 'esc') location.href = './'; }
+          for (const x of kare) { if (G.menuTus && G.menuTus(x.a)) { O.menuYenile(); continue; } if (['space', 'enter', 'click', 'dokun', ...(G.baslaTus || [])].includes(x.a)) { O.ses.pop(); O.oyna(); break; } if (x.a === 'esc') location.href = './'; }
         } else if (durum === 'oyna') {
           if (O.bas('esc')) menuGoster(); else G.guncelle(dt, t);
         } else if (durum === 'ara') {
-          if (O.bas('space', 'enter', 'click', ...(G.baslaTus || []))) { durum = 'oyna'; O.panel(null); O.ses.pop(); const f = O._devam; O._devam = null; f && f(); }
+          if (O.bas('space', 'enter', 'click', 'dokun', ...(G.baslaTus || []))) { durum = 'oyna'; O.panel(null); O.ses.pop(); const f = O._devam; O._devam = null; f && f(); }
         } else if (durum === 'bitti') {
-          if (O.bas('space', 'click', ...(G.baslaTus || []))) { O.ses.pop(); O.oyna(); } else if (O.bas(...(G.listeTus || ['enter']), 'esc')) location.href = './';
+          if (O.bas('space', 'click', 'dokun', ...(G.baslaTus || []))) { O.ses.pop(); O.oyna(); } else if (O.bas(...(G.listeTus || ['enter']), 'esc')) location.href = './';
         }
         ctx.setTransform(O.olcek, 0, 0, O.olcek, 0, 0);
         K.t = t;

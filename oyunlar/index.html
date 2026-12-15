@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Patara ile BIOBUZZ Oyunları</title>
-<meta name="description" content="Patara Kart ile oynanan FTC tarzı oyunlar: BIOBUZZ Arenası (otonom programlama ve robot maçı) ve Kovan Atıcısı (eğik atış fiziği). Ortaokul için.">
+<title>Patara Oyunları</title>
+<meta name="description" content="Patara Kart ile oynanan oyunlar: Kumsal Koşusu, Ped Avcısı ve Ritim Kaplumbağası ile Patara'yı öğren; otizmli öğrenciler için sakin oyunlar (Herkes için Patara); BIOBUZZ Arenası ve Kovan Atıcısı ile FTC tarzı oyna.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,32 +23,37 @@
   .hazirlik ol { margin: 0; padding-left: 20px; }
   .hazirlik li { margin: 4px 0; }
   .oyunlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .oyunlar.uc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bolum { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 12px; }
+  .bolum h2 { font-family: var(--brush); font-weight: 400; font-size: 34px; margin: 0; line-height: 1; }
+  .bolum span { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
   .oyun-k { display: flex; flex-direction: column; text-decoration: none; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 5px 0 var(--ink-faint); transition: transform .12s, box-shadow .12s; }
   .oyun-k:hover, .oyun-k.sec { transform: translateY(-4px); box-shadow: 6px 9px 0 rgba(232, 163, 61, .55); }
   .oyun-k.sec { outline: 4px solid var(--amber); outline-offset: 3px; }
-  .oyun-k canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-bottom: 2.5px solid var(--ink); background: #fbf6e6; }
+  .oyun-k img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2.5px solid var(--ink); background: #fbf6e6; }
   .oyun-k .ic { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .oyun-k h2 { font-family: var(--brush); font-weight: 400; font-size: 30px; line-height: 1; margin: 0; }
   .oyun-k p { margin: 0; font-size: 15px; }
   .oyun-k .meta { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--amber-deep); }
   .oyun-k .tus { display: flex; gap: 4px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
   .oyun-k .tus .ped { font-size: 11px; min-width: 0; padding: 1px 6px; }
+  .ozel-not { font-size: 16px; max-width: 80ch; margin: -4px 0 14px; }
   .gezin { text-align: center; margin: 16px 0 26px; font-family: var(--brush); font-size: 22px; }
   .alt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 15px; }
   .alt section { border-top: 2px solid var(--ink-faint); padding-top: 10px; }
   .alt h3 { font-family: var(--brush); font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .alt p { margin: 4px 0; }
-  @media (max-width: 960px) { .giris { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .oyunlar, .alt { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .giris { grid-template-columns: 1fr; } .oyunlar.uc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .oyunlar, .oyunlar.uc, .alt { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="sayfa">
-  <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">BIOBUZZ teması · Patara ile oyna</span></header>
+  <header class="ust"><a href="../">← Patara Kart</a><span class="etiket">Patara ile oyna · 7–14 yaş</span></header>
   <div class="giris">
     <div>
-      <h1>Patara ile BIOBUZZ oyunları</h1>
-      <p>Patara bilgisayara <b>klavye ve fare</b> olarak bağlanır. Kıskaçla bir muzu yukarı ok tuşuna, bir elmayı Space'e çevir; bu oyunları meyvelere dokunarak oyna. Ortaokul öğrencileri ve FTC'ye hazırlanan takımlar için.</p>
+      <h1>Patara Oyunları</h1>
+      <p>Patara bilgisayara <b>klavye ve fare</b> olarak bağlanır. Kıskaçla bir muzu yukarı ok tuşuna, bir elmayı Space'e çevir; bu oyunları meyvelere dokunarak oyna. Önce <b>Patara'yı öğren</b> oyunlarıyla başla, sonra BIOBUZZ'a geç.</p>
       <p class="not">Hepsi ↑ ↓ ← → · SPACE · ENTER · sol tık · sağ tık ile oynanır: Patara'nın pedlerinin gönderdiği tuşlar.</p>
     </div>
     <div class="hazirlik">
@@ -59,15 +64,62 @@
         <li>Siyah GND kablosunu eline al.</li>
         <li>Oyunu aç ve bir meyveye dokun: alttaki ped şeridinde o ped yanmalı.</li>
       </ol>
+      <p style="font-size:14px;margin:8px 0 0"><b>iPad ile:</b> USB-C iPad'e USB-C kabloyla, Lightning iPad'e Apple'ın Lightning–USB 3 Kamera Adaptörü ile tak; oyunları Safari'de aç. Ses gelmezse ekrana bir kez dokun. Ekrana parmakla dokunmak oyunu başlatır ama ped sayılmaz.</p>
     </div>
   </div>
 
-  <nav class="oyunlar" aria-label="Oyunlar">
-    <a class="oyun-k" href="arena.html" data-ciz="arena"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+  <div class="bolum"><h2>Patara'yı öğren</h2><span>ilkokul ve ortaokul · 1 pedden 8 pede</span></div>
+  <nav class="oyunlar uc" aria-label="Patara'yı öğren oyunları">
+    <a class="oyun-k" href="kumsal.html"><img src="img/kumsal.jpg" alt="Kumsal Koşusu: yavru Patara ay ışığında kumsalda zıplıyor, önünde kumdan kaleler" loading="lazy"><div class="ic">
+      <span class="meta">sonsuz koşu · 1–3 ped · 7+ yaş</span><h2>Kumsal Koşusu</h2>
+      <p>Yavru Patara ay ışığını izleyip denize koşar. Kum kalelerinin, yengeçlerin ve martıların üstünden zıpla, plastik çöpleri topla. Her oyunun sonunda deniz kaplumbağaları hakkında bir bilgi.</p>
+      <span class="tus"><span class="ped">SPACE zıpla</span><span class="ped">↓ eğil</span></span></div></a>
+    <a class="oyun-k" href="ped-avcisi.html"><img src="img/ped-avcisi.jpg" alt="Ped Avcısı: büyük Patara, sol kolundaki UP pedi yanıyor" loading="lazy"><div class="ic">
+      <span class="meta">tepki oyunu · 8 ped · 5 seviye</span><h2>Ped Avcısı</h2>
+      <p>Patara'nın bir pedi yanar; süre bitmeden o pede dokun. Keşfet seviyesinde sekiz pedin hepsini bul, sonra sol kol, sağ kol, iki kol ve Şimşek. Yanlış pede dokununca hangi ped olduğunu gösterir.</p>
+      <span class="tus"><span class="ped">↑ ↓ ← →</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">SOL TIK</span><span class="ped">SAĞ TIK</span></span></div></a>
+    <a class="oyun-k" href="ritim.html"><img src="img/ritim.jpg" alt="Ritim Kaplumbağası: notalar dört şeritten düşüyor, solda dans eden Patara" loading="lazy"><div class="ic">
+      <span class="meta">ritim ve müzik · 4–5 ped · 4 şarkı</span><h2>Ritim Kaplumbağası</h2>
+      <p>Notalar şeritlerden düşer; çizgiye geldiği anda doğru pede dokun ve melodiyi sen çal. Ekrandaki Patara'nın piyanosunda çalınan nota yanar; oyun sonunda ezgiyi kartın piyanosunda da çalarsın.</p>
+      <span class="tus"><span class="ped">← ↓ ↑ →</span><span class="ped">SPACE davul</span></span></div></a>
+  </nav>
+
+  <div class="bolum" id="ozel"><h2>Herkes için Patara</h2><span>özel eğitim · otizm (OSB) · sakin ve hatasız</span></div>
+  <p class="ozel-not">Süre baskısı, puan ve ceza yok. Her oyun aynı sırayla ilerler: Önce–Sonra kartı, jeton panosu, ödül, "Bitti". Yanlış seçimde doğru kart yumuşakça parlar. Ses, sesli yönerge, tur sayısı, ipucu süresi ve basılı tutma süresi <a href="ogretmen.html">öğretmen ayarlarından</a> değişir; her oyunun sonucu (bağımsız / ipuçlu) kayda geçer.</p>
+  <nav class="oyunlar uc" aria-label="Herkes için Patara oyunları">
+    <a class="oyun-k" href="bas-gor.html"><img src="img/bas-gor.jpg" alt="Bas ve Gör: Patara'nın yanında büyük bir SPACE pedi ve uçan balonlar" loading="lazy"><div class="ic">
+      <span class="meta">neden–sonuç · beklemek · 1+ ped</span><h2>Bas ve Gör</h2>
+      <p>Bir pede dokun, ekranda sakin bir şey olsun: balon uçar, çiçek açar, Patara el sallar. Sonra yalnızca ışıklı pede dokun; en son "Bekle… şimdi!" ile beklemeyi çalış.</p>
+      <span class="tus"><span class="ped">herhangi bir ped</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">← →</span></span></div></a>
+    <a class="oyun-k" href="duygular.html"><img src="img/duygular.jpg" alt="Duygular: dört Patara yüzü, mutlu, üzgün, şaşkın ve kızgın" loading="lazy"><div class="ic">
+      <span class="meta">duygu tanıma · 5 basamak · 2–4 ped</span><h2>Duygular</h2>
+      <p>Patara mutlu, üzgün, şaşkın ya da kızgın. Tanış, aynısını bul, adı söyleneni bul, dört yüz, durumlar: olaya göre Patara ne hisseder?</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑ ↓</span></span></div></a>
+    <a class="oyun-k" href="sira-bende.html"><img src="img/sira-bende.jpg" alt="Sıra Bende: iki oyuncu sırayla bir kule yapıyor" loading="lazy"><div class="ic">
+      <span class="meta">sıra almak · 2 oyuncu · iki kol</span><h2>Sıra Bende</h2>
+      <p>İki kişi bir Patara ile: biri sol kol, biri sağ kol. Sırası gelen dokunur, kule yükselir, bahçe dolar, resim açılır. Sırası olmayanın basışı sayılmaz.</p>
+      <span class="tus"><span class="ped">sol kol: oklar</span><span class="ped">sağ kol: SPACE ENTER</span></span></div></a>
+    <a class="oyun-k" href="adim-adim.html"><img src="img/adim-adim.jpg" alt="Adım Adım: el yıkama adımlarının görsel çizelgesi" loading="lazy"><div class="ic">
+      <span class="meta">günlük rutin · görsel çizelge · 1–3 ped</span><h2>Adım Adım</h2>
+      <p>El yıkama, diş fırçalama, okula hazırlık: adımları sırasıyla yerleştir. Önce izle, sonra iki ya da üç karttan sıradakini seç.</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑</span><span class="ped">SPACE</span></span></div></a>
+    <a class="oyun-k" href="eslestir.html"><img src="img/eslestir.jpg" alt="Eşleştir: ortada bir elma, iki yanda renkli kutular" loading="lazy"><div class="ic">
+      <span class="meta">renk · şekil · resim · 2–3 ped</span><h2>Eşleştir</h2>
+      <p>Ortadaki nesneyi doğru kutuya koy: renge göre, şekle göre, aynı resme göre. Yanlışta kutu yalnızca yumuşakça gösterilir.</p>
+      <span class="tus"><span class="ped">← →</span><span class="ped">↑</span></span></div></a>
+    <a class="oyun-k" href="sakin-ol.html"><img src="img/sakin-ol.jpg" alt="Sakin Ol: deniz altında büyüyüp küçülen nefes balonu" loading="lazy"><div class="ic">
+      <span class="meta">nefes · mola · basılı tut</span><h2>Sakin Ol</h2>
+      <p>Pedi basılı tut, nefes al; bırak, nefes ver. Rehberli, serbest ve süresiz "sessiz köşe". Mola ve sakinleşme için.</p>
+      <span class="tus"><span class="ped">herhangi bir ped (basılı tut)</span></span></div></a>
+  </nav>
+
+  <div class="bolum"><h2>BIOBUZZ</h2><span>ortaokul · FTC'ye hazırlık</span></div>
+  <nav class="oyunlar" aria-label="BIOBUZZ oyunları">
+    <a class="oyun-k" href="arena.html"><img src="img/arena.jpg" alt="BIOBUZZ Arenası: üç boyutlu saha, kovan çerçevesi, çiçek kuleleri ve dört robot" loading="lazy"><div class="ic">
       <span class="meta">FTC 2026–27 kurallarıyla · 2'ye 2 · 10–14 yaş</span><h2>BIOBUZZ Arenası</h2>
       <p>Resmî BIOBUZZ maçı: 30 sn otonom (programını pedlerle yazarsın), 8 sn geçiş, 2 dk sürücü fazı. Polen ve nektarı kovanının yukarı bakan hücresine fırlat, kovanı devir (+20); son 60 sn nektarla çiçekleri sahiplen, yükleme bölgene park et. Sen ve yapay zekâ ortağın mavi, iki robot kırmızı ittifakta. Maç sonunda resmî puan tablosu ve sıralama puanları.</p>
       <span class="tus"><span class="ped">↑ ↓ ← →</span><span class="ped">SPACE</span><span class="ped">ENTER</span><span class="ped">SOL TIK</span><span class="ped">SAĞ TIK</span></span></div></a>
-    <a class="oyun-k" href="atici.html" data-ciz="atici"><canvas width="720" height="450" aria-hidden="true"></canvas><div class="ic">
+    <a class="oyun-k" href="atici.html"><img src="img/atici.jpg" alt="Kovan Atıcısı: fırlatıcılı robot, ağaç ve kovan" loading="lazy"><div class="ic">
       <span class="meta">eğik atış fiziği · 8 bölüm · 10–14 yaş</span><h2>Kovan Atıcısı</h2>
       <p>Fırlatıcının açısını ve hızını ayarla; rüzgârı, engelleri ve hareketli dalları hesaba kat. Hafif polen rüzgâra açık, ağır nektar daha isabetli. Her atıştan sonra menzil ve tepe yüksekliği metre olarak yazılır.</p>
       <span class="tus"><span class="ped">↑ ↓ açı</span><span class="ped">← → hız</span><span class="ped">SPACE</span><span class="ped">ENTER</span></span></div></a>
@@ -92,45 +144,6 @@
 (function () {
   const O = OYUN, C = PT.C;
   const kartlar = [...document.querySelectorAll('.oyun-k')];
-  /* küçük resimler: her kart kendi tuvaline 960 × 600 sahnenin yarısı ölçekte çizilir */
-  const SAHNE = {
-    arena(K, t) {
-      const ctx = O.ctx;
-      for (let r = 0; r < 7; r++) for (let c = 0; c < 11; c++) { ctx.fillStyle = (r + c) % 2 ? '#d9d6cf' : '#cfcbc3'; ctx.fillRect(c * 90, r * 90, 90, 90); }
-      ctx.fillStyle = '#b9d3e8'; ctx.fillRect(0, 420, 200, 180); ctx.fillStyle = '#efc2b6'; ctx.fillRect(760, 0, 200, 180);
-      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) { const x = 480 + c * 44 + (r % 2 ? 22 : 0), y = 300 + r * 38; if (Math.hypot(x - 480, y - 300) < 100) O.petek(x, y, 24, (r + c + 9) % 3 !== 0, { kalin: 2.4 }); }
-      [[180, 160], [300, 470], [700, 450], [820, 300], [260, 300]].forEach(([x, y], i) => K.circle(x, y, 15, { lit: i % 2 ? '#f08c3a' : '#f4c430', w: 2.4 }));
-      const u = (t * 0.5) % 1, bx = 200 + u * 160, by = 470 - u * 80;
-      ctx.save(); ctx.setLineDash([6, 10]); ctx.strokeStyle = '#3a9a3a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(bx + 50, by - 25); ctx.lineTo(480, 300); ctx.stroke(); ctx.restore();
-      K.rot(bx, by, -0.46, () => { K.shape(`M${bx - 48} ${by - 44} L ${bx + 48} ${by - 44} L ${bx + 48} ${by + 44} L ${bx - 48} ${by + 44} Z`, { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#3f7fd1'; ctx.fillRect(bx - 52, by - 48, 104, 12); ctx.fillRect(bx - 52, by + 36, 104, 12); K.circle(bx, by, 18, { lit: '#f4c430', w: 2.4, hatch: false }); });
-      K.rot(780, 140, 2.3, () => { K.shape('M732 96 L 828 96 L 828 184 L 732 184 Z', { lit: '#b9bfc9', w: 3 }); ctx.fillStyle = '#d14a3f'; ctx.fillRect(728, 92, 104, 12); ctx.fillRect(728, 176, 104, 12); });
-    },
-    atici(K, t) {
-      const ctx = O.ctx, g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, '#fdf3d6'); g.addColorStop(1, '#eef5df');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 600); ctx.fillStyle = '#7fb35a'; ctx.fillRect(0, 520, 960, 80);
-      ctx.strokeStyle = '#171411'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 520); ctx.lineTo(960, 520); ctx.stroke();
-      K.shape('M60 430 L 230 430 L 230 490 L 60 490 Z', { lit: '#3f7fd1', w: 3 }); K.circle(100, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false }); K.circle(195, 500, 20, { lit: '#3a3f47', w: 2.4, hatch: false });
-      K.rot(150, 425, -0.75, () => K.shape('M150 413 L 270 413 L 270 437 L 150 437 Z', { lit: '#b9bfc9', w: 2.6 }));
-      ctx.fillStyle = '#7a5434'; ctx.fillRect(600, 300, 26, 220); K.circle(613, 260, 90, { lit: '#6aa84f', w: 3 });
-      O.kovan(820, 520, 1.3);
-      const f = (t * 0.45) % 1, x = 240 + f * 580, y = 330 - Math.sin(f * Math.PI) * 300 + f * 120;
-      ctx.fillStyle = 'rgba(23,20,17,.45)'; for (let i = 0; i < 10; i++) { const ff = i / 10 * 0.45; ctx.beginPath(); ctx.arc(240 + ff * 580, 330 - Math.sin(ff * Math.PI) * 300 + ff * 120, 6, 0, 7); ctx.fill(); }
-      K.circle(x, y, 18, { lit: f > 0.5 ? '#f08c3a' : '#f4c430', w: 2.6 });
-    },
-  };
-  const tuvaller = kartlar.map((k) => ({ cv: k.querySelector('canvas'), ad: k.dataset.ciz }));
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function ciz(now) {
-    const t = now / 1000;
-    tuvaller.forEach(({ cv, ad }) => {
-      const K = O.tuval(cv); K.t = t;
-      O.ctx.setTransform(cv.width / 960, 0, 0, cv.height / 600, 0, 0);
-      try { SAHNE[ad](K, t); } catch (e) { console.error(e); }
-    });
-    if (!azHareket) requestAnimationFrame(ciz);
-  }
-  requestAnimationFrame(ciz);
-
   /* Patara ile gezinme: ← → (↑ ↓) seç, SPACE / ENTER aç */
   let sec = -1;
   const isaretle = (i) => { sec = (i + kartlar.length) % kartlar.length; kartlar.forEach((k, j) => k.classList.toggle('sec', j === sec)); kartlar[sec].focus({ preventScroll: true }); kartlar[sec].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); O.ses.tik(); };

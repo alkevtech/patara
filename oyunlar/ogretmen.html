@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Öğretmen ayarları · Herkes için Patara</title>
+<meta name="description" content="Herkes için Patara oyunlarının öğretmen ayarları: ses, sesli yönerge, tur sayısı, ipucu süresi, basılı tutma, görünüm, ödül ve öğrenci kayıtları.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ozel.css">
+<style>
+  body { overflow: auto; }
+  .sayfa { max-width: 1040px; margin: 0 auto; padding: 18px 18px 48px; }
+  .ust { padding: 0; margin-bottom: 16px; }
+  h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(38px, 5.5vw, 56px); line-height: 1; margin: 0 0 6px; }
+  .giris { font-size: 17px; max-width: 62ch; margin: 0 0 18px; }
+  .izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  fieldset { margin: 0; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 16px 14px; box-shadow: 4px 5px 0 var(--ink-faint); min-width: 0; }
+  legend { font-family: var(--brush); font-size: 26px; padding: 0 6px; }
+  .alan { margin: 8px 0 12px; }
+  .alan > b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .alan small { display: block; color: var(--ink-soft); font-size: 13.5px; margin-top: 3px; }
+  .secim { display: flex; flex-wrap: wrap; gap: 6px; }
+  .secim label { position: relative; }
+  .secim input { position: absolute; opacity: 0; inset: 0; }
+  .secim span { display: inline-block; border: 2px solid var(--ink); border-radius: 99px; padding: 4px 12px; font-size: 15px; background: #fffdf8; cursor: pointer; }
+  .secim input:checked + span { background: var(--honey); box-shadow: 2px 2px 0 var(--ink); }
+  .secim input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+  input[type=text] { font: inherit; font-size: 16px; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 10px; width: 100%; background: #fffdf8; }
+  button { font: inherit; font-size: 15px; border: 2px solid var(--ink); border-radius: 99px; padding: 5px 14px; background: #fffdf8; cursor: pointer; box-shadow: 2px 2px 0 var(--ink-faint); }
+  button:hover { background: #f7eccb; }
+  .satir { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .kaydedildi { font-family: var(--mono); font-size: 12px; color: var(--leaf); min-height: 1.2em; }
+  section.blok { margin-top: 26px; }
+  section.blok h2 { font-family: var(--brush); font-weight: 400; font-size: 34px; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; font-size: 14.5px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--ink-faint); }
+  th { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; background: #f7eccb; }
+  td.say { font-family: var(--mono); text-align: right; }
+  .bos { padding: 14px; background: var(--sheet); border: 2px dashed var(--ink-faint); border-radius: 12px; color: var(--ink-soft); }
+  .ozet { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+  .ozet div { background: var(--sheet); border: 2px solid var(--ink); border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+  .ozet b { font-family: var(--brush); font-size: 26px; font-weight: 400; display: block; line-height: 1; }
+  .oneri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; font-size: 15.5px; }
+  .oneri h3 { font-family: var(--brush); font-weight: 400; font-size: 24px; margin: 0 0 2px; }
+  .oneri p { margin: 0; }
+  @media (max-width: 760px) { .izgara, .oneri { grid-template-columns: 1fr; } }
+  @media print { .ust, .izgara, .oneri, .satir button, .giris { display: none !important; } body { background: #fff; } table { border-width: 1px; } }
+</style>
+</head>
+<body class="ozel">
+<div class="sayfa">
+  <header class="ust"><a href="./#ozel">← Oyunlar</a><span class="etiket">Herkes için Patara · öğretmen</span></header>
+  <h1>Öğretmen ayarları</h1>
+  <p class="giris">Ayarlar bu tarayıcıda saklanır ve bütün "Herkes için Patara" oyunlarına uygulanır. Öğrenciye göre değiştir. Kayıtlar da yalnızca bu cihazda tutulur, hiçbir yere gönderilmez.</p>
+
+  <form id="ayar" class="izgara" onsubmit="return false">
+    <fieldset>
+      <legend>Öğrenci</legend>
+      <div class="alan"><b>Öğrencinin adı</b><input type="text" name="ogrenci" maxlength="40" placeholder="isteğe bağlı: kayıtta görünür" autocomplete="off"><small>Bitti ekranında ve kayıt tablosunda görünür. Boş bırakabilirsin.</small></div>
+      <div class="alan"><b>Sıra Bende oyuncuları</b>
+        <div class="satir"><input type="text" name="oyuncu1" maxlength="20" placeholder="sol kol (mavi)" style="flex:1"><input type="text" name="oyuncu2" maxlength="20" placeholder="sağ kol (turuncu)" style="flex:1"></div>
+        <small>Sol kol: oklar · sağ kol: SPACE, ENTER, tıklar. Biri öğretmen olabilir.</small></div>
+      <div class="alan"><b>Jeton panosu: oyun kaç tur sürsün?</b>
+        <div class="secim" data-ad="tur"><label><input type="radio" name="tur" value="3"><span>3</span></label><label><input type="radio" name="tur" value="5"><span>5</span></label><label><input type="radio" name="tur" value="8"><span>8</span></label><label><input type="radio" name="tur" value="10"><span>10</span></label></div>
+        <small>Kısa başla. Kaç tur kaldığı ekranın üstünde jetonlarla görünür.</small></div>
+      <div class="alan"><b>Jetonlar dolunca ödül</b>
+        <div class="secim"><label><input type="radio" name="odul" value="balon"><span>Balonlar</span></label><label><input type="radio" name="odul" value="yildiz"><span>Yıldızlar</span></label><label><input type="radio" name="odul" value="dans"><span>Patara dansı</span></label><label><input type="radio" name="odul" value="muzik"><span>Müzik</span></label><label><input type="radio" name="odul" value="yok"><span>Yalnızca "Aferin"</span></label></div>
+        <small>Menüdeki Önce–Sonra kartında da görünür.</small></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ses ve konuşma</legend>
+      <div class="alan"><b>Ses düzeyi</b>
+        <div class="secim"><label><input type="radio" name="ses" value="0"><span>Sessiz</span></label><label><input type="radio" name="ses" value="0.25"><span>Kısık</span></label><label><input type="radio" name="ses" value="0.5"><span>Orta</span></label><label><input type="radio" name="ses" value="1"><span>Normal</span></label></div>
+        <small>Seslere hassas öğrencide Kısık ya da Sessiz seç. Sesler yumuşak ve kısadır; yanlışta ses çıkmaz.</small></div>
+      <div class="alan"><b>Sesli yönerge</b>
+        <div class="secim"><label><input type="radio" name="konusma" value="1"><span>Açık</span></label><label><input type="radio" name="konusma" value="0"><span>Kapalı</span></label></div>
+        <div class="satir" style="margin-top:6px"><button type="button" id="dene">Konuşmayı dene</button><button type="button" id="sesDene">Sesi dene</button></div>
+        <small id="sesNot">Tarayıcının Türkçe sesi kullanılır.</small></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Yardım ve giriş</legend>
+      <div class="alan"><b>Yanıt gelmezse ipucu</b>
+        <div class="secim"><label><input type="radio" name="ipucu" value="0"><span>İpucu yok</span></label><label><input type="radio" name="ipucu" value="5"><span>5 sn</span></label><label><input type="radio" name="ipucu" value="8"><span>8 sn</span></label><label><input type="radio" name="ipucu" value="12"><span>12 sn</span></label><label><input type="radio" name="ipucu" value="20"><span>20 sn</span></label></div>
+        <small>Doğru seçenek yavaşça parlar ve yönerge yeniden söylenir. İpucuyla bulunan tur kayıtta "ipuçlu" sayılır.</small></div>
+      <div class="alan"><b>Ped kaç saniye basılı kalınca sayılsın?</b>
+        <div class="secim"><label><input type="radio" name="kabul" value="0"><span>Hemen</span></label><label><input type="radio" name="kabul" value="300"><span>0,3 sn</span></label><label><input type="radio" name="kabul" value="600"><span>0,6 sn</span></label><label><input type="radio" name="kabul" value="1000"><span>1 sn</span></label></div>
+        <small>Kazara ve çok kısa dokunuşlar sayılmasın. Basılı tutarken ekranın sağ altında bir halka dolar.</small></div>
+      <div class="alan"><b>Art arda basmayı süz</b>
+        <div class="secim"><label><input type="radio" name="tekrar" value="250"><span>0,25 sn</span></label><label><input type="radio" name="tekrar" value="500"><span>0,5 sn</span></label><label><input type="radio" name="tekrar" value="1000"><span>1 sn</span></label><label><input type="radio" name="tekrar" value="2000"><span>2 sn</span></label></div>
+        <small>Bir basış sayıldıktan sonra bu süre içindeki basışlar sayılmaz. Pedlere sürekli vuran öğrenci için uzat.</small></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Görünüm</legend>
+      <div class="alan"><b>Renkler</b>
+        <div class="secim"><label><input type="radio" name="tema" value="sakin"><span>Sakin (soluk renkler)</span></label><label><input type="radio" name="tema" value="kontrast"><span>Yüksek kontrast</span></label></div>
+        <small>Yüksek kontrast: beyaz zemin, kalın siyah çizgiler, doygun renkler, büyük yazı.</small></div>
+      <div class="alan"><b>Hareket</b>
+        <div class="secim"><label><input type="radio" name="hareket" value="az"><span>Az ve yavaş</span></label><label><input type="radio" name="hareket" value="normal"><span>Normal</span></label></div>
+        <small>Cihazda "hareketi azalt" açıksa her zaman az.</small></div>
+      <p class="kaydedildi" id="kaydedildi" aria-live="polite"></p>
+      <div class="satir"><button type="button" id="varsayilan">Varsayılan ayarlara dön</button></div>
+    </fieldset>
+  </form>
+
+  <section class="blok">
+    <h2>Kayıtlar</h2>
+    <div class="ozet" id="ozet"></div>
+    <div class="satir" style="margin-bottom:10px">
+      <label class="satir">Öğrenci: <select id="suz" style="font:inherit;border:2px solid var(--ink);border-radius:10px;padding:4px 8px;background:#fffdf8"></select></label>
+      <button type="button" id="csv">CSV indir</button><button type="button" onclick="print()">Yazdır</button><button type="button" id="sil">Kayıtları sil</button>
+    </div>
+    <div id="tablo"></div>
+  </section>
+
+  <section class="blok">
+    <h2>Sınıfta öneriler</h2>
+    <div class="oneri">
+      <div><h3>Büyük, sade düğmeler</h3><p>Pedlere meyve yerine alüminyum folyo kaplı karton kare bağla (avuç büyüklüğünde, kıskaçla). Dokusu ya da kokusu rahatsız etmeyen bir yüzey seç. Başlarken yalnızca bir ya da iki pede düğme bağla. Oyunun kullandığı pedler alttaki şeritte parlak görünür.</p></div>
+      <div><h3>Hep aynı sıra</h3><p>Önce–Sonra kartını göster: "Önce Duygular, sonra balonlar." Jetonlar oyunun ne zaman biteceğini gösterir. Bitti ekranı da her seferinde aynıdır. Oturumu kısa tut (3–5 tur), aynı saatte, aynı yerde oyna.</p></div>
+      <div><h3>Basamaklar</h3><p>Bas ve Gör ile neden–sonucu öğret, Bekle-Şimdi ile beklemeyi çalış. Duygular'da sıra Tanış → Aynısını bul → Hangisi? → Dört yüz → Durumlar. Bir basamakta 3 oturum üst üste çoğunlukla bağımsızsa sonrakine geç.</p></div>
+      <div><h3>İpucu ve pekiştireç</h3><p>Önce ekrandaki ipucunu bekle, sonra işaret et, en son elle yardım et. Ped dokunuşuna kısa ve sakin bir "Aferin" ekle. Ödülü öğrencinin sevdiği şeye göre seç. Sese hassas öğrencide sesi kıs, konuşmayı kapat.</p></div>
+      <div><h3>Sıra almak</h3><p>Sıra Bende'yi önce öğrenciyle sen oyna: sen sağ kol, öğrenci sol kol. Sonra iki öğrenciyle oyna. Sırası olmayanın basışı sayılmaz, yalnızca "bekle" eli görünür.</p></div>
+      <div><h3>Sakinleşme</h3><p>Sakin Ol oyununu mola için kullan. Ped basılı tutulunca nefes alınır, bırakılınca verilir. Sessiz köşe seviyesi süresizdir; ESC ile çıkılır.</p></div>
+    </div>
+  </section>
+</div>
+<script src="../cocuk/js/patara-cizim.js"></script>
+<script src="ortak.js"></script>
+<script src="ozel.js"></script>
+<script>
+(function () {
+  const Z = OZEL, f = document.getElementById('ayar');
+  const OYUN_AD = { 'bas-gor': 'Bas ve Gör', duygular: 'Duygular', 'sira-bende': 'Sıra Bende', 'adim-adim': 'Adım Adım', 'sakin-ol': 'Sakin Ol', eslestir: 'Eşleştir' };
+  const SAYI = ['tur', 'ses', 'ipucu', 'kabul', 'tekrar'];
+  function doldur() {
+    const a = Z.ayar;
+    for (const el of f.elements) {
+      if (!el.name) continue;
+      if (el.type === 'radio') el.checked = el.value === String(el.name === 'konusma' ? (a.konusma ? 1 : 0) : a[el.name]);
+      else if (el.type === 'text') el.value = a[el.name] || '';
+    }
+  }
+  let zaman = 0;
+  f.addEventListener('input', (e) => {
+    const el = e.target; if (!el.name) return;
+    let v = el.value;
+    if (el.name === 'konusma') v = v === '1';
+    else if (SAYI.includes(el.name)) v = +v;
+    else if (el.type === 'text') v = v.trim();
+    Z.ayarYaz({ [el.name]: v });
+    if (el.name === 'tema') location.reload();
+    const k = document.getElementById('kaydedildi'); k.textContent = '✓ kaydedildi'; clearTimeout(zaman); zaman = setTimeout(() => (k.textContent = ''), 1500);
+  });
+  document.getElementById('varsayilan').onclick = () => { Z.ayarYaz({ ...Z.VARSAYILAN }); doldur(); location.reload(); };
+  document.getElementById('dene').onclick = () => Z.soyle('Merhaba! Ben Patara. Hadi birlikte oynayalım.');
+  document.getElementById('sesDene').onclick = () => Z.ses.iyi();
+  const sesKontrol = () => {
+    if (!('speechSynthesis' in window)) { document.getElementById('sesNot').textContent = 'Bu tarayıcı konuşamıyor; yönergeler yalnızca ekranda yazılı.'; return; }
+    const v = speechSynthesis.getVoices();
+    if (v.length && !v.some((x) => /^tr/i.test(x.lang))) document.getElementById('sesNot').textContent = 'Bu cihazda Türkçe ses bulunamadı; konuşma yabancı aksanlı olabilir. Cihaz ayarlarından Türkçe ses indirebilir ya da konuşmayı kapatabilirsin.';
+  };
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', sesKontrol) : null;
+  setTimeout(sesKontrol, 600);
+  doldur();
+
+  /* kayıtlar */
+  const suz = document.getElementById('suz');
+  const tarih = (s) => { const d = new Date(s); return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function goster() {
+    const hepsi = Z.kayitlar(), ogr = [...new Set(hepsi.map((k) => k.ogrenci || '—'))];
+    const sec = suz.value;
+    suz.innerHTML = '<option value="">hepsi</option>' + ogr.map((o) => `<option${o === sec ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    const liste = hepsi.filter((k) => !suz.value || (k.ogrenci || '—') === suz.value).reverse();
+    const top = liste.reduce((a, k) => ({ b: a.b + k.bagimsiz, i: a.i + k.ipuclu, s: a.s + k.sure }), { b: 0, i: 0, s: 0 });
+    document.getElementById('ozet').innerHTML = liste.length ? `<div><b>${liste.length}</b>oturum</div><div><b>${top.b}</b>bağımsız tur</div><div><b>${top.i}</b>ipuçlu tur</div><div><b>${top.b + top.i ? Math.round((100 * top.b) / (top.b + top.i)) : 0}%</b>bağımsızlık</div><div><b>${Math.round(top.s / 60)}</b>dakika</div>` : '';
+    document.getElementById('tablo').innerHTML = liste.length
+      ? `<table><thead><tr><th>Tarih</th><th>Öğrenci</th><th>Oyun</th><th>Seviye</th><th>Bağımsız</th><th>İpuçlu</th><th>Tur</th><th>Süre</th></tr></thead><tbody>${liste.map((k) => `<tr><td>${tarih(k.tarih)}</td><td>${esc(k.ogrenci || '—')}</td><td>${OYUN_AD[k.oyun] || esc(k.oyun)}</td><td>${esc(k.seviye)}</td><td class="say">${k.bagimsiz}</td><td class="say">${k.ipuclu}</td><td class="say">${k.toplam}</td><td class="say">${Math.floor(k.sure / 60)}:${String(k.sure % 60).padStart(2, '0')}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="bos">Henüz kayıt yok. Bir oyun bitince sonuç buraya yazılır.</p>';
+  }
+  suz.onchange = goster;
+  document.getElementById('sil').onclick = () => { if (confirm('Bu cihazdaki bütün kayıtlar silinsin mi?')) { Z.kayitSil(); goster(); } };
+  document.getElementById('csv').onclick = () => {
+    const satir = [['tarih', 'ogrenci', 'oyun', 'seviye', 'bagimsiz', 'ipuclu', 'tur', 'sure_sn']].concat(Z.kayitlar().map((k) => [k.tarih, k.ogrenci, OYUN_AD[k.oyun] || k.oyun, k.seviye, k.bagimsiz, k.ipuclu, k.toplam, k.sure]));
+    const csv = '﻿' + satir.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'patara-kayitlar.csv'; a.click();
+  };
+  goster();
+})();
+</script>
+</body>
+</html>
