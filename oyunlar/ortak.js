@@ -53,10 +53,13 @@
     const a = parmak ? (O.dokunTik ? 'click' : 'dokun') : fareA(e);
     if (!a) return;
     e.preventDefault(); gelen.push({ a, t: performance.now() });
-    if (a !== 'dokun') { held[a] = true; yak(a, true); }
+    held[a] = true; if (a !== 'dokun') yak(a, true);   // 'dokun' da basılı tutulur (Sakin Ol: parmakla basılı tut)
   });
-  addEventListener('pointerup', (e) => { const a = e.pointerType === 'mouse' ? fareA(e) : 'click'; if (a) { held[a] = false; yak(a, false); } });
-  addEventListener('pointercancel', () => { held.click = false; yak('click', false); });
+  addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') { held.dokun = false; held.click = false; yak('click', false); return; }
+    const a = fareA(e); if (a) { held[a] = false; yak(a, false); }
+  });
+  addEventListener('pointercancel', () => { held.click = false; held.dokun = false; yak('click', false); });
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => Object.keys(held).forEach((a) => { held[a] = false; yak(a, false); }));
   /* bu karede basılan tuşlar (tuşun basıldığı an da gelir: ritim oyunu için) */
