@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bas ve Gör · Herkes için Patara</title>
+<meta name="description" content="Neden–sonuç oyunu: Patara’nın pedine dokun, ekranda sakin ve sevimli bir şey olsun. Işıklı pedi bul, bekle ve şimdi dokun. Otizmli öğrenciler için sakin, hatasız öğrenme. Patara Kart ile oynanır.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ozel.css">
+</head>
+<body class="ozel">
+<div class="oyun">
+  <header class="ust"><a href="./#ozel">← Oyunlar</a><h1>Bas ve Gör</h1><span class="etiket">Herkes için Patara · 1 ped ve üstü</span><a class="ayar" href="ogretmen.html" title="Öğretmen ayarları" aria-label="Öğretmen ayarları">⚙</a></header>
+  <main class="sahne"><div class="kutu"><canvas id="oyun" role="img" aria-label="Bas ve Gör oyun alanı"></canvas><div class="panel" id="panel" aria-live="polite" hidden></div></div></main>
+  <footer class="pedler" aria-label="Patara pedleri: basılan ped yanar"></footer>
+</div>
+<script src="../cocuk/js/patara-cizim.js"></script>
+<script src="ortak.js"></script>
+<script src="ozel.js"></script>
+<script src="js/bas-gor.js"></script>
+</body>
+</html>

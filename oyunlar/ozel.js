@@ -197,14 +197,14 @@
     const tur = Z.ayar.odul, p = [];
     const n = tur === 'yok' ? 0 : 9;
     const renk = [Z.R.mavi, Z.R.sari, Z.R.pembe, Z.R.yesil, Z.R.mor, Z.R.turuncu];
-    for (let i = 0; i < n; i++) p.push({ x: 120 + (i * 731) % 720, y: H + 60 + (i * 97) % 200, v: 50 + (i * 37) % 40, r: 26 + (i * 13) % 14, c: renk[i % renk.length], f: i * 1.3 });
+    for (let i = 0; i < n; i++) p.push({ x: 110 + ((i * 331) % 9) * 90, y: H + 50 + (i * 97) % 160, v: 150 + (i * 37) % 60, r: 26 + (i * 13) % 14, c: renk[i % renk.length], f: i * 1.3 });
     if (tur === 'muzik' || tur === 'dans') Z.ses.melodi(); else Z.ses.bitti();
     return { tur, t: 0, p, sure: tur === 'yok' ? 1.6 : 4 };
   }
   function odulCiz(K, od, t) {
     const h = Z.hiz();
     for (const b of od.p) {
-      const y = b.y - od.t * b.v * 1.6 * h, x = b.x + Math.sin(od.t * 1.2 + b.f) * 14;
+      const y = b.y - od.t * b.v * (0.6 + 0.4 * h), x = b.x + Math.sin(od.t * 1.2 + b.f) * 14;
       if (od.tur === 'balon') {
         ctx.strokeStyle = Z.R.cizgi; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y + b.r * 1.2); ctx.quadraticCurveTo(x - 8, y + b.r * 2, x, y + b.r * 2.8); ctx.stroke();
         K.shape(PT.el(x, y, b.r, b.r * 1.2), { fill: b.c, w: Z.cw(), trace: false, hatch: false });
