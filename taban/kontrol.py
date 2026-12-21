@@ -5,8 +5,7 @@ from collections import Counter
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import nearest_points
+from shapely.geometry import Point, Polygon, box
 
 import uret as u
 
@@ -20,76 +19,57 @@ def tamam(kosul, mesaj):
 
 
 def kesit(m, z):
-    from shapely.ops import unary_union
-    ps = [Polygon(p) for p in m.slice(z).to_polygons() if len(p) >= 3]
     out = Polygon()
-    for p in ps:
-        out = out.symmetric_difference(p)
+    for p in m.slice(z).to_polygons():
+        if len(p) >= 3:
+            out = out.symmetric_difference(Polygon(p))
     return out.buffer(0)
 
 
 T = u.taban()
+yol = os.path.join(u.KLASOR, 'stl', 'patara-taban.stl')
+t = trimesh.load(yol, process=False)
 print('1. Dosya')
-t = trimesh.load(os.path.join(u.KLASOR, 'stl', 'patara-taban.stl'), process=False)
-tamam(trimesh.load(os.path.join(u.KLASOR, 'stl', 'patara-taban.stl')).is_watertight and t.is_winding_consistent and t.volume > 0, f'patara-taban.stl kapalı, {t.volume / 1000:.1f} cm3 (PLA ~{t.volume / 1000 * 1.24:.0f} g)')
+tamam(trimesh.load(yol).is_watertight and t.volume > 0, f'patara-taban.stl kapalı, {t.volume / 1000:.1f} cm3 (PLA ~{t.volume / 1000 * 1.24:.0f} g)')
 _v, _r = np.unique(np.asarray(t.vertices, dtype=np.float32), axis=0, return_inverse=True)
 _f = _r.reshape(-1)[t.faces]
 _e = np.sort(np.concatenate([_f[:, [0, 1]], _f[:, [1, 2]], _f[:, [2, 0]]]), axis=1)
 tamam(set(Counter(map(tuple, _e)).values()) == {2}, 'her kenar tam iki yüzeyde (temiz STL)')
-tamam(len(T.decompose()) == 1, 'tek parça (ayaklar ve destekler tabanla birleşik)')
-b = t.bounds
-tamam(abs(b[0][2]) < 1e-6 and b[1][2] <= u.Z_KART + 1e-6, f'tabanı z=0, en yüksek nokta {b[1][2]:.1f} mm (kartın arka yüzü)')
+tamam(len(T.decompose()) == 1, 'tek parça')
+tamam(abs(t.bounds[0][2]) < 1e-6 and abs(t.bounds[1][2] - u.TABAN) < 1e-6, f'tabanı z=0, kalınlık {u.TABAN} mm')
 tamam(np.ptp(t.vertices[:, 0]) < 250 and np.ptp(t.vertices[:, 1]) < 250, f'A1 tablasına sığar: {np.ptp(t.vertices[:, 0]):.0f} × {np.ptp(t.vertices[:, 1]):.0f} mm')
+tamam(u.plaka.within(u.kart), 'taban kartın hattının içinde: kenarda kanat yok, üstten bakınca görünmez')
 
-print('\n2. Kart oturuyor')
-ust = kesit(T, u.Z_KART - 0.05)
-ayaklar = [p for p in [ust.geoms] if False] or (list(ust.geoms) if hasattr(ust, 'geoms') else [ust])
-tamam(len(ayaklar) == len(u.MONTAJ) + len(u.DESTEKLER), f'kartın arka yüzüne {len(ayaklar)} ayak değer: {len(u.MONTAJ)} vidalı, {len(u.DESTEKLER)} destek')
+print('\n2. Ped vidaları (M2, pedden → tabandan → MDF\'den)')
+orta = kesit(T, u.TABAN / 2)
+for ad, p in u.PEDLER.items():
+    halka = Point(p).buffer(u.OTURMA_R).difference(Point(p).buffer(u.PED_VIDA['delik'] / 2 + 0.01))
+    delik = [Polygon(h) for g in (orta.geoms if hasattr(orta, 'geoms') else [orta]) for h in g.interiors if Polygon(h).contains(Point(p))]
+    cap = 2 * np.sqrt(delik[0].area / np.pi) if delik else 0
+    eksik = halka.intersection(u.kart.buffer(-u.KENAR)).difference(orta).area
+    tamam(eksik < 0.25 and abs(cap - u.PED_VIDA['delik']) < 0.05,
+          f'{ad}: Ø{cap:.2f} delik, çevresinde Ø{2 * u.OTURMA_R:.1f} dolu halka (pedin altında kart tabana basar)')
 for p in u.MONTAJ:
-    a = [g for g in ayaklar if Polygon(g.exterior).contains(Point(p))]
-    delik = kesit(T, u.Z_KART - 1.0)
-    ic = [g for g in (delik.geoms if hasattr(delik, 'geoms') else [delik]) if g.distance(Point(p)) < 3]
-    hole = [Polygon(h) for g in ic for h in g.interiors if Polygon(h).contains(Point(p))]
-    cap = 2 * np.sqrt(hole[0].area / np.pi) if hole else 0
-    tamam(bool(a) and abs(cap - u.PATARA_VIDA['delik']) < 0.05, f'montaj deliği ({p[0]}, {p[1]}): ayak var, Ø{cap:.2f} kılavuz delik (M2,5 diş açar)')
-dip = kesit(T, u.Z_KART - u.PATARA_VIDA['derin'] - 0.2)
-tamam(all(dip.contains(Point(p)) for p in u.MONTAJ), f"kılavuz delikler {u.PATARA_VIDA['derin']} mm derin, tabanı delmez (M2,5 × 6–8 mm vida)")
-tamam(u.Z_KART + u.KART_KAL + u.PATARA_VIDA['derin'] >= 6 + u.KART_KAL, 'M2,5 × 6 mm vida kartı geçip ayağa ≥ 4 mm girer')
+    tamam(orta.buffer(0.01).contains(Point(p).buffer(u.MONTAJ_DELIK / 2 + 0.8).difference(Point(p).buffer(u.MONTAJ_DELIK / 2 + 0.01))), f'montaj deliği ({p[0]}, {p[1]}): Ø{u.MONTAJ_DELIK}, çevresi dolu')
 
 print('\n3. Kartın arkasındaki parçalar')
 hacim = 0.0
 for bb in u.KART['alt_parcalar']:
-    kutu = u.prizma(box(bb[0], bb[1], bb[3], bb[4]).buffer(0.3), u.Z_KART + bb[2] - 0.3, u.Z_KART + 0.5)
+    kutu = u.prizma(box(bb[0], bb[1], bb[3], bb[4]).buffer(0.3), u.TABAN + bb[2] - 0.05, u.TABAN + 0.5)
     hacim += (T ^ kutu).volume()
-tamam(hacim < 1e-3, f'{len(u.KART["alt_parcalar"])} parçanın hiçbirine (0,3 mm payla) değmez')
-tamam(u.AYAK_H - u.en_derin >= 0.5, f'en yüksek parça (buzzer {u.en_derin:.2f} mm) ile taban arasında {u.AYAK_H - u.en_derin:.2f} mm')
+tamam(hacim < 1e-3, f'{len(u.KART["alt_parcalar"])} parçanın her biri bir açıklığa girer (0,3 mm payla değmez); kart düz oturur')
+tamam(u.TABAN > u.en_derin + 0.5, f'taban {u.TABAN} mm, en yüksek parça {u.en_derin:.2f} mm: parçalar MDF\'ye değmez')
+dar = u.plaka.difference(u.plaka.buffer(-0.8).buffer(0.8))
+tamam(max([g.area for g in u.parcalar_(dar)] or [0]) < 1.0, '0,8 mm\'den ince duvar kalmadı (açıklıklar arası)')
 
-print('\n4. Kıskaç, Dupont ve USB')
-for ad, p in u.PEDLER.items():
-    kenar = nearest_points(u.kart.exterior, Point(p))[0]
-    yol = LineString([kenar, p]).buffer(2.0).union(Point(p).buffer(2.0))       # çene: 4 mm geniş, kenardan deliğe
-    tamam(not yol.intersects(u.plaka.buffer(0.01)), f'{ad}: pedin altı kenardan deliğe kadar boş (kıskacın alt çenesi girer)')
+print('\n4. Dupont ve USB')
 for ad, v in u.JUMPERLAR.items():
-    agiz = u.jumper_agzi(*v, boy=6.0)
-    tamam(agiz.intersection(u.plaka).area < 0.01, f'{ad}: başlığın ağzının önü boş (Dupont fişi takılır)')
-fis_alt = u.Z_KART + u.KART_KAL - 4.1          # USB-C fişi kartın ön yüzünden 4,1 mm aşağı iner (konsol ölçüsü)
-tamam(u.plaka.within(u.kart) and fis_alt > u.TABAN, f'USB-C fişi kartın kenarından dışarı taşar; taban kartın içinde kalır, fişin altı tabandan {fis_alt - u.TABAN:.1f} mm yukarıda')
+    tamam(u.jumper_agzi(*v, boy=6.0).intersection(u.plaka).area < 0.01, f'{ad}: başlığın ağzının önü tabanda açık (Dupont fişi takılır)')
+fis_alt = u.TABAN + u.KART_KAL - 4.1
+tamam(fis_alt > 0, f'USB-C fişi kartın kenarından dışarı taşar; fişin altı MDF\'den {fis_alt:.1f} mm yukarıda')
 
-print('\n5. MDF vidaları')
-for p in u.MDF:
-    d = Point(p).buffer(u.MDF_VIDA['havsa'] / 2)
-    et = u.plaka.exterior.distance(Point(p)) - u.MDF_VIDA['havsa'] / 2
-    tamam(d.within(u.plaka) and et >= 1.0, f'({p[0]:.1f}, {p[1]:.1f}): havşa plakanın içinde, kenarda {et:.1f} mm et')
-tamam(len(u.MDF) == 4, '4 vida, kartın dört yanına yayılmış')
-hd = (u.MDF_VIDA['havsa'] - u.MDF_VIDA['delik']) / 2
-tamam(u.TABAN - hd >= 0.4, f"90° havşa {hd:.2f} mm derin, altında {u.TABAN - hd:.2f} mm düz delik: vida başı yüzeyle aynı hizada")
-ust_yuz = kesit(T, u.TABAN + 0.2)
-tamam(all(not ust_yuz.intersects(Point(p).buffer(u.MDF_VIDA['havsa'] / 2 + 1.5)) for p in u.MDF), 'vidaların üstü açık: tornavida dik girer (ayak ya da destek yok)')
-
-print('\n6. Basılabilirlik')
+print('\n5. Basılabilirlik')
 c = t.triangles_center[t.face_normals[:, 2] < -0.5]
-havada = c[(c[:, 2] > 1e-3) & (np.abs(c[:, 2] - u.PAH) > 1e-3)]
-tamam(len(havada) == 0, f'aşağı bakan yüzey yok (yalnızca {u.PAH} mm pah basamağı): destek gerekmez')
-tamam(u.PAH > 0, f'alt kenar {u.PAH} mm pahlı (ilk katman taşmaz)')
+tamam(len(c[(c[:, 2] > 1e-3) & (np.abs(c[:, 2] - u.PAH) > 1e-3)]) == 0, f'aşağı bakan yüzey yok (yalnızca {u.PAH} mm pah basamağı): destek gerekmez')
 
 print('\nSorun yok.' if not sorun else f'\n{len(sorun)} sorun:\n' + '\n'.join('  - ' + s for s in sorun))

@@ -139,24 +139,22 @@ Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temi
 
 ## Patara Taban (3B baskı)
 
-`taban/`: Patara'yı bir MDF plakaya sabitlemek için ince taban. Kenarda kanat ya da tuş yok: taban kartın kendi hattını izler, kartın 1,2 mm içinde kalır ve üstten bakınca görünmez. 2,4 mm plaka, kartın arka yüzüne kadar 6 mm.
+`taban/`: Patara'nın altına giren ince taban. Patara'yı bir MDF plakaya, pedlerinden geçen vidalarla tutturur; kablolar MDF'nin altında döşenir. Kenarda kanat yok: taban kartla aynı hatta, kartın 0,3 mm içinde. 4 mm kalınlığındadır, çünkü kartın arkasındaki en yüksek parça (buzzer) 3,0 mm. Kartın arkasındaki 104 parçanın her biri tabandaki bir açıklığa girer, kart düz oturur.
 
-1. Taban dört havşa delikten MDF'ye vidalanır: 3–3,5 mm havşa başlı ahşap vidası. Vidanın boyu MDF kalınlığı + 2 mm'yi geçmemeli. İnce MDF'de (3–4 mm) M3 havşa vida ve alttan somun da olur. Vida başları havşaya gömülür.
-2. Patara dört ayağın üstüne oturur ve kartın 4 montaj deliğinden **4 adet M2,5 × 6 mm** (en çok 8 mm) vidayla tutturulur. Ayaklardaki Ø2,2 delik M2,5 vidaya diş açar; istenirse M2,5 ısıl ek parçası da kullanılabilir. Kolların altında iki vidasız destek kartı taşır.
-3. Kartın arkasındaki en yüksek parça (buzzer, 3,0 mm) ile taban arasında 0,6 mm boşluk kalır.
+1. Tabanı MDF'nin üstüne koy, deliklerinden Ø2,5–3 mm matkapla MDF'yi del. Taban aynı zamanda delme şablonudur.
+2. Patara'yı tabanın üstüne koy. On pedin her birinden bir **M2 vida** geçir (konsoldaki vida): vida pedden, tabandan ve MDF'den geçer. Her pedin çevresinde kart Ø6,2 dolu halkaya basar.
+3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun.
 
-Kollardaki on pedin altı kenardan deliğe kadar boştur: timsah kıskacın alt çenesi kartın altına girer. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo). USB-C fişi kartın üst kenarından dışarı taşar.
+Vida boyu: 1,6 (kart) + 4 (taban) + MDF + yaklaşık 3,5 (pul, tel, somun). 3 mm MDF'de M2 × 12, 4 mm'de M2 × 14, 6 mm'de M2 × 16. Kartın 4 montaj deliğinden de isteğe bağlı M2 / M2,5 vida geçer (Ø2,8). CN1–CN3 başlıklarının ağzının önü tabanda açıktır (Dupont kablo); USB-C fişi kartın üst kenarından dışarı taşar.
 
 | Dosya | İçerik |
 |---|---|
-| `taban/stl/patara-taban.stl` | Taban (88 × 119 × 6 mm, PLA ~19 g); destek gerekmez, düz yüzü tablada |
-| `taban/stl/patara-taban.3mf`, `patara-taban-vida-deneme.3mf`, `patara-taban-ve-deneme.3mf` | Aynı parçalar 3MF olarak, A1 tablasının ortasına yerleşik; sonuncusunda ikisi yan yana |
-| `taban/stl/patara-taban-vida-deneme.stl` | Bir ayak ve bir havşa delik: M2,5 vidanın diş açmasını ve ahşap vidasının havşaya gömülmesini önce dene |
-| `taban/uret.py` | Parametrik üretici: plaka kalınlığı, ayak yüksekliği, vida delikleri, ped boşlukları; kart verisi `konsol/veri/patara-kart.json` |
-| `taban/kontrol.py` | Baskı öncesi kontrol: kartın arkasındaki 104 parçayla çakışma, ped ve Dupont boşlukları, vida ölçüleri, sarkma |
+| `taban/stl/patara-taban.stl`, `patara-taban.3mf` | Taban (105 × 120 × 4 mm, PLA ~29 g); 3MF A1 tablasının ortasına yerleşik; destek gerekmez |
+| `taban/uret.py` | Parametrik üretici: kalınlık, vida delikleri, parça açıklıkları; kart verisi `konsol/veri/patara-kart.json` |
+| `taban/kontrol.py` | Baskı öncesi kontrol: parçalarla çakışma, ped halkaları ve delikleri, ince duvar, Dupont ağızları, sarkma |
 | `taban/gorsel/` | Önizleme ve ölçülü şema |
 
-Baskı: 0,2 mm katman, en az 3 duvar (ayaklar dolu basılsın), %20 dolgu.
+Baskı: 0,2 mm katman, en az 3 duvar, %20 dolgu.
 
 ## Kaynaklar
 
