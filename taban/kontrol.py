@@ -57,14 +57,15 @@ hacim = 0.0
 for bb in u.KART['alt_parcalar']:
     kutu = u.prizma(box(bb[0], bb[1], bb[3], bb[4]).buffer(0.3), u.TABAN + bb[2] - 0.05, u.TABAN + 0.5)
     hacim += (T ^ kutu).volume()
-tamam(hacim < 1e-3, f'{len(u.KART["alt_parcalar"])} parçanın her biri bir açıklığa girer (0,3 mm payla değmez); kart düz oturur')
+tamam(hacim < 1e-3, f'{len(u.KART["alt_parcalar"])} parçanın hiçbirine değmez (ortadaki boşluk ya da üstten cep, 0,3 mm payla); kart düz oturur')
 tamam(u.TABAN > u.en_derin + 0.5, f'taban {u.TABAN} mm, en yüksek parça {u.en_derin:.2f} mm: parçalar MDF\'ye değmez')
 dar = u.plaka.difference(u.plaka.buffer(-0.8).buffer(0.8))
 tamam(max([g.area for g in u.parcalar_(dar)] or [0]) < 1.0, '0,8 mm\'den ince duvar kalmadı (açıklıklar arası)')
 
 print('\n4. Dupont ve USB')
 for ad, v in u.JUMPERLAR.items():
-    tamam(u.jumper_agzi(*v, boy=6.0).intersection(u.plaka).area < 0.01, f'{ad}: başlığın ağzının önü tabanda açık (Dupont fişi takılır)')
+    fis = u.prizma(u.jumper_agzi(*v, boy=6.0).buffer(-0.05), u.TABAN - 2.56 - 0.5, u.TABAN + 1)
+    tamam((T ^ fis).volume() < 1e-3, f'{ad}: başlığın ağzının önünde cep (Dupont fişi takılır, cebin altında {u.TABAN - 2.56 - 0.6:.1f} mm et)')
 fis_alt = u.TABAN + u.KART_KAL - 4.1
 tamam(fis_alt > 0, f'USB-C fişi kartın kenarından dışarı taşar; fişin altı MDF\'den {fis_alt:.1f} mm yukarıda')
 

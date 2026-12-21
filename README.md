@@ -139,7 +139,7 @@ Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temi
 
 ## Patara Taban (3B baskı)
 
-`taban/`: Patara'nın altına giren ince taban. Patara'yı bir MDF plakaya, pedlerinden geçen vidalarla tutturur; kablolar MDF'nin altında döşenir. Kenarda kanat yok: taban kartla aynı hatta, kartın 0,3 mm içinde. 4 mm kalınlığındadır, çünkü kartın arkasındaki en yüksek parça (buzzer) 3,0 mm. Kartın arkasındaki 104 parçanın her biri tabandaki bir açıklığa girer, kart düz oturur.
+`taban/`: Patara'nın altına giren ince taban. Patara'yı bir MDF plakaya, pedlerinden geçen vidalarla tutturur; kablolar MDF'nin altında döşenir. Kenarda kanat yok: taban kartla aynı hatta, kartın 0,3 mm içinde. Sade bir çerçevedir: ortası tek büyük boşluk, kenarda 5 mm şerit, kolların altı ve vida deliklerinin çevresi dolu. 4 mm kalınlığındadır, çünkü kartın arkasındaki en yüksek parça (buzzer) 3,0 mm; çerçeveye denk gelen birkaç parça üstten açılan ceplere girer, kart düz oturur.
 
 1. Tabanı MDF'nin üstüne koy, deliklerinden Ø2,5–3 mm matkapla MDF'yi del. Taban aynı zamanda delme şablonudur.
 2. Patara'yı tabanın üstüne koy. On pedin her birinden bir **M2 vida** geçir (konsoldaki vida): vida pedden, tabandan ve MDF'den geçer. Her pedin çevresinde kart Ø6,2 dolu halkaya basar.
@@ -149,9 +149,9 @@ Vida boyu: 1,6 (kart) + 4 (taban) + MDF + yaklaşık 3,5 (pul, tel, somun). 3 mm
 
 | Dosya | İçerik |
 |---|---|
-| `taban/stl/patara-taban.stl`, `patara-taban.3mf` | Taban (105 × 120 × 4 mm, PLA ~29 g); 3MF A1 tablasının ortasına yerleşik; destek gerekmez |
+| `taban/stl/patara-taban.stl`, `patara-taban.3mf` | Taban (105 × 123 × 4 mm, PLA ~12 g); 3MF A1 tablasının ortasına yerleşik; destek gerekmez |
 | `taban/uret.py` | Parametrik üretici: kalınlık, vida delikleri, parça açıklıkları; kart verisi `konsol/veri/patara-kart.json` |
-| `taban/kontrol.py` | Baskı öncesi kontrol: parçalarla çakışma, ped halkaları ve delikleri, ince duvar, Dupont ağızları, sarkma |
+| `taban/kontrol.py` | Baskı öncesi kontrol: parçalarla çakışma, ped halkaları ve delikleri, Dupont cepleri, sarkma |
 | `taban/gorsel/` | Önizleme ve ölçülü şema |
 
 Baskı: 0,2 mm katman, en az 3 duvar, %20 dolgu.

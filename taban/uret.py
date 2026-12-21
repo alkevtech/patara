@@ -6,8 +6,8 @@ Taban kartla aynı hattadır (kenarda kanat yok). Kullanım:
      taban aynı zamanda delme şablonudur.
   2. Patara'yı tabanın üstüne koy. Her pedin deliğinden bir M2 vida geçir: vida pedden, tabandan ve MDF'den geçer.
   3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun. Kablolar MDF'nin altında döşenir.
-Kartın arkasındaki parçalar tabandaki açıklıklara girer (taban parçalardan kalın: en yüksek parça buzzer 3,0 mm);
-kart düz oturur ve pedlerin çevresinde tabana basar. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo),
+Taban sade bir çerçevedir: ortası tek büyük boşluk, kenarda şerit, kolların altı dolu. Çerçeveye denk gelen parçalar
+üstten açılan ceplere girer (taban 4 mm, en yüksek parça buzzer 3,0 mm); kart düz oturur, pedlerin çevresinde tabana basar. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo),
 USB-C fişi kartın üst kenarından dışarı taşar. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
 
 Kart verisi: ../konsol/veri/patara-kart.json (STEP'ten: dış hat, delikler, arka yüz parçalarının kutuları).
@@ -35,6 +35,7 @@ PAH = 0.4            # alt kenar pahı (ilk katman taşmasın)
 PARCA_PAY = 0.6      # kartın arkasındaki parçaların çevresinde açıklık payı
 PED_VIDA = dict(ad='M2', delik=2.4, pul=5.0)     # konsoldaki gibi: pedin Ø3 deliğinden geçen M2 vida
 MONTAJ_DELIK = 2.8   # kartın 4 montaj deliği (Ø3): isteğe bağlı M2 / M2,5 vida
+CERCEVE = 5.0        # kenardaki çerçevenin genişliği
 OTURMA_R = 3.1       # her ped deliğinin çevresinde kartın bastığı en küçük dolu halka (pul Ø5 + pay)
 
 MONTAJ = [(56.2, 14.3), (80.0, 14.3), (56.4, 115.0), (79.7, 115.0)]     # Patara'nın 4 montaj deliği (Ø3)
@@ -93,18 +94,26 @@ def jumper_agzi(a, b, n, boy=14.0):
 
 # ---------------------------------------------------------------- yerleşim
 jumper_bosluk = unary_union([jumper_agzi(*v) for v in JUMPERLAR.values()])
-acikliklar = parcalar.buffer(PARCA_PAY, join_style=2).union(jumper_bosluk)
-# açıklıkları sadeleştir: aralarında 2 mm'den dar kalan şeritleri de aç (basılamayacak ince duvar kalmasın)
-acikliklar = acikliklar.buffer(1.0, join_style=2).buffer(-1.0, join_style=2)
 dis = kart.buffer(-KENAR, join_style=1)
-plaka = dis.difference(acikliklar)
-plaka = max(parcalar_(plaka.buffer(-0.6).buffer(0.6)), key=lambda p: p.area)
-# her pedin altında dolu halka (kartın kenarına kadar; parçalardan 0,35 mm uzak)
-plaka = plaka.union(unary_union([daire(p, OTURMA_R) for p in PEDLER.values()]).intersection(dis).difference(parcalar.buffer(0.35)))
+# sade çerçeve: kenarda ÇERCEVE mm şerit, kolların altı ve vida deliklerinin çevresi dolu; ortası tek büyük boşluk.
+dolu = unary_union([daire(p, OTURMA_R + 2.4) for p in PEDLER.values()] + [daire(p, MONTAJ_DELIK / 2 + 2.0) for p in MONTAJ])
+acik = kart.buffer(-CERCEVE, join_style=1).difference(dolu).buffer(-2.0, join_style=1).buffer(2.0, join_style=1)
+plaka = max(parcalar_(dis.difference(acik).buffer(-0.8).buffer(0.8)), key=lambda p: p.area)
+# çerçevenin üstüne denk gelen parçalar ve CN başlıklarının ağzı: üstten açılan cep (tabanı delmez, çerçeve kopmaz)
+CEP_TABAN = 0.6      # cebin altında kalan en az et
+cepler = []
+for bb in KART['alt_parcalar']:
+    g = box(bb[0], bb[1], bb[3], bb[4]).buffer(PARCA_PAY, join_style=2)
+    if g.intersects(plaka):
+        cepler.append((g, min(TABAN - CEP_TABAN, -bb[2] + 0.5)))
+for v in JUMPERLAR.values():
+    cepler.append((jumper_agzi(*v), min(TABAN - CEP_TABAN, 2.56 + 0.6)))   # Dupont fişi: soketle aynı derinlik
 
 
 def taban():
     m = prizma(plaka.buffer(-PAH, join_style=1), 0, PAH) + prizma(plaka, PAH, TABAN)
+    for g, derin in cepler:
+        m -= prizma(g.intersection(plaka.buffer(1)), TABAN - derin, TABAN + 1)
     for p in PEDLER.values():
         m -= prizma(daire(p, PED_VIDA['delik'] / 2), -1, TABAN + 1)
     for p in MONTAJ:
@@ -191,7 +200,7 @@ def sema(yol):
     ax.text(68, 135, 'USB-C', ha='center', fontsize=10, color='#555')
     ax.legend(handles=[
         Line2D([], [], marker='s', ls='', ms=12, mfc='#f2e6c9', mec='#7a5520', label=f'taban ({TABAN:.0f} mm)'),
-        Line2D([], [], marker='s', ls='', ms=12, mfc='#ffffff', mec='#7a5520', label='açıklık: kartın arkasındaki parçalar'),
+        Line2D([], [], marker='s', ls='', ms=12, mfc='#ffffff', mec='#7a5520', label='boşluk (parçalar buraya girer)'),
         Line2D([], [], marker='o', ls='', ms=8, mfc='#c4432b', mec='none', label=f'ped vidası {PED_VIDA["ad"]} (Ø{PED_VIDA["delik"]})'),
         Line2D([], [], marker='o', ls='', ms=8, mfc='white', mec='#555', label=f'montaj deliği (isteğe bağlı, Ø{MONTAJ_DELIK})'),
     ], loc='lower center', bbox_to_anchor=(0.5, -0.07), ncol=2, frameon=False, fontsize=9.5)
