@@ -150,6 +150,7 @@ Kollardaki on pedin altı kenardan deliğe kadar boştur: timsah kıskacın alt 
 | Dosya | İçerik |
 |---|---|
 | `taban/stl/patara-taban.stl` | Taban (88 × 119 × 6 mm, PLA ~19 g); destek gerekmez, düz yüzü tablada |
+| `taban/stl/patara-taban.3mf`, `patara-taban-vida-deneme.3mf`, `patara-taban-ve-deneme.3mf` | Aynı parçalar 3MF olarak, A1 tablasının ortasına yerleşik; sonuncusunda ikisi yan yana |
 | `taban/stl/patara-taban-vida-deneme.stl` | Bir ayak ve bir havşa delik: M2,5 vidanın diş açmasını ve ahşap vidasının havşaya gömülmesini önce dene |
 | `taban/uret.py` | Parametrik üretici: plaka kalınlığı, ayak yüksekliği, vida delikleri, ped boşlukları; kart verisi `konsol/veri/patara-kart.json` |
 | `taban/kontrol.py` | Baskı öncesi kontrol: kartın arkasındaki 104 parçayla çakışma, ped ve Dupont boşlukları, vida ölçüleri, sarkma |

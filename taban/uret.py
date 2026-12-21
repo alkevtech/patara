@@ -189,6 +189,37 @@ def yaz(m, ad, klasor='stl'):
     return t
 
 
+def yaz_3mf(nesneler, ad):
+    """3MF: her nesne ayrı (Bambu Studio'da ayrı parça), A1 tablasının (256 × 256) ortasına yerleşik.
+    nesneler: [(ad, Manifold, (x, y) kaydırma)]"""
+    import zipfile
+    ob, it = [], []
+    for i, (nad, m, (dx, dy)) in enumerate(nesneler, start=1):
+        mesh = m.to_mesh()
+        v, f = mesh.vert_properties[:, :3], mesh.tri_verts
+        vs = ''.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in v)
+        ts = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in f)
+        ob.append(f'<object id="{i}" name="{nad}" type="model"><mesh><vertices>{vs}</vertices><triangles>{ts}</triangles></mesh></object>')
+        it.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {dx:.3f} {dy:.3f} 0"/>')
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="tr" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<resources>{"".join(ob)}</resources><build>{"".join(it)}</build></model>')
+    tur = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+           '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(os.path.join(KLASOR, 'stl', ad), 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', tur); z.writestr('_rels/.rels', rels); z.writestr('3D/3dmodel.model', model)
+    print(f'{ad}: {len(nesneler)} nesne')
+
+
+def ortala(m, x, y):
+    """Nesnenin taban kutusunun ortasını (x, y)'ye getiren kaydırma."""
+    b = m.bounding_box()
+    return (x - (b[0] + b[3]) / 2, y - (b[1] + b[4]) / 2)
+
+
 def sema(yol):
     """Üstten ölçülü şema: kartın hattı, taban, ayaklar, destekler, MDF vidaları, ped boşlukları."""
     import matplotlib
@@ -232,7 +263,11 @@ if __name__ == '__main__':
         os.makedirs(os.path.join(KLASOR, k), exist_ok=True)
     print(f'kartın arkasındaki en derin parça {en_derin:.2f} mm; boşluk {AYAK_H - en_derin:.2f} mm')
     print('destekler', [tuple(map(float, p)) for p in DESTEKLER], 'MDF vidaları', [tuple(map(float, p)) for p in MDF])
-    yaz(taban(), 'patara-taban.stl')
-    yaz(deneme(), 'patara-taban-vida-deneme.stl')
+    T, D = taban(), deneme()
+    yaz(T, 'patara-taban.stl')
+    yaz(D, 'patara-taban-vida-deneme.stl')
+    yaz_3mf([('patara-taban', T, ortala(T, 128, 128))], 'patara-taban.3mf')
+    yaz_3mf([('vida-deneme', D, ortala(D, 128, 128))], 'patara-taban-vida-deneme.3mf')
+    yaz_3mf([('patara-taban', T, ortala(T, 113, 128)), ('vida-deneme', D, ortala(D, 200, 128))], 'patara-taban-ve-deneme.3mf')
     yaz(kart_modeli(), 'kart-onizleme.stl', 'gorsel')
     sema(os.path.join(KLASOR, 'gorsel', 'taban-sema.png'))
