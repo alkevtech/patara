@@ -137,6 +137,26 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temiz sonuç). Renkler yalnızca ilk 3 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
 
+## Patara Taban (3B baskı)
+
+`taban/`: Patara'yı bir MDF plakaya sabitlemek için ince taban. Kenarda kanat ya da tuş yok: taban kartın kendi hattını izler, kartın 1,2 mm içinde kalır ve üstten bakınca görünmez. 2,4 mm plaka, kartın arka yüzüne kadar 6 mm.
+
+1. Taban dört havşa delikten MDF'ye vidalanır: 3–3,5 mm havşa başlı ahşap vidası. Vidanın boyu MDF kalınlığı + 2 mm'yi geçmemeli. İnce MDF'de (3–4 mm) M3 havşa vida ve alttan somun da olur. Vida başları havşaya gömülür.
+2. Patara dört ayağın üstüne oturur ve kartın 4 montaj deliğinden **4 adet M2,5 × 6 mm** (en çok 8 mm) vidayla tutturulur. Ayaklardaki Ø2,2 delik M2,5 vidaya diş açar; istenirse M2,5 ısıl ek parçası da kullanılabilir. Kolların altında iki vidasız destek kartı taşır.
+3. Kartın arkasındaki en yüksek parça (buzzer, 3,0 mm) ile taban arasında 0,6 mm boşluk kalır.
+
+Kollardaki on pedin altı kenardan deliğe kadar boştur: timsah kıskacın alt çenesi kartın altına girer. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo). USB-C fişi kartın üst kenarından dışarı taşar.
+
+| Dosya | İçerik |
+|---|---|
+| `taban/stl/patara-taban.stl` | Taban (88 × 119 × 6 mm, PLA ~19 g); destek gerekmez, düz yüzü tablada |
+| `taban/stl/patara-taban-vida-deneme.stl` | Bir ayak ve bir havşa delik: M2,5 vidanın diş açmasını ve ahşap vidasının havşaya gömülmesini önce dene |
+| `taban/uret.py` | Parametrik üretici: plaka kalınlığı, ayak yüksekliği, vida delikleri, ped boşlukları; kart verisi `konsol/veri/patara-kart.json` |
+| `taban/kontrol.py` | Baskı öncesi kontrol: kartın arkasındaki 104 parçayla çakışma, ped ve Dupont boşlukları, vida ölçüleri, sarkma |
+| `taban/gorsel/` | Önizleme ve ölçülü şema |
+
+Baskı: 0,2 mm katman, en az 3 duvar (ayaklar dolu basılsın), %20 dolgu.
+
 ## Kaynaklar
 
 - Ürün deposu: <https://github.com/Robotistan/Patara-Board> (Apache‑2.0)

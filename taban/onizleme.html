@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Patara taban önizleme</title>
+<style>html,body{margin:0;background:#f4efe4}canvas{display:block}</style></head><body>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+function stl(buf){const dv=new DataView(buf),n=dv.getUint32(80,true),p=new Float32Array(n*9);let o=84;
+ for(let i=0;i<n;i++){o+=12;for(let j=0;j<9;j++){p[i*9+j]=dv.getFloat32(o,true);o+=4}o+=2}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();return g}
+const W=1400,H=1000, sahne=new THREE.Scene(); sahne.background=new THREE.Color(0xf4efe4); const kam=new THREE.PerspectiveCamera(30,W/H,1,2000);
+const rd=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rd.setSize(W,H);rd.setPixelRatio(1);
+rd.shadowMap.enabled=true;document.body.appendChild(rd.domElement);
+sahne.add(new THREE.HemisphereLight(0xffffff,0xb8a888,1.5));
+const g1=new THREE.DirectionalLight(0xffffff,2.3);g1.position.set(-60,40,140);g1.castShadow=true;
+Object.assign(g1.shadow.camera,{left:-120,right:120,top:120,bottom:-120});g1.shadow.mapSize.set(2048,2048);sahne.add(g1);
+const mdf=new THREE.Mesh(new THREE.BoxGeometry(220,190,6),new THREE.MeshStandardMaterial({color:0xc8a27a,roughness:.9}));mdf.position.set(68,70,-3);mdf.receiveShadow=true;sahne.add(mdf);
+const yukle=async(yol,renk,o={})=>{const b=await (await fetch(yol)).arrayBuffer();const m=new THREE.Mesh(stl(b),new THREE.MeshStandardMaterial({color:renk,roughness:.7,metalness:0,transparent:!!o.saydam,opacity:o.saydam||1}));m.castShadow=m.receiveShadow=true;sahne.add(m);return m};
+const taban=await yukle('stl/patara-taban.stl',0xe9b44c);
+const kart=await yukle('gorsel/kart-onizleme.stl',0x2f7d3a);
+window.ciz=(cam,hedef,kartVar=true,kartYuk=0)=>{kart.visible=kartVar;kart.position.z=kartYuk;kam.position.set(...cam);kam.up.set(0,0,1);kam.lookAt(...hedef);rd.render(sahne,kam)};
+window.hazir=true;
+</script></body></html>
