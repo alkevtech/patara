@@ -6,7 +6,7 @@ Taban kartla aynı hattadır (kenarda kanat yok). Kullanım:
      taban aynı zamanda delme şablonudur.
   2. Patara'yı tabanın üstüne koy. Her pedin deliğinden bir M2 vida geçir: vida pedden, tabandan ve MDF'den geçer.
   3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun. Kablolar MDF'nin altında döşenir.
-Taban sade bir çerçevedir: ortası tek büyük boşluk, kenarda şerit, kolların altı dolu. Çerçeveye denk gelen parçalar
+Taban, altı kapalı 1 mm zeminin üstünde sade bir çerçevedir: ortası 3,6 mm derin tek büyük boşluk, kenarda şerit, kolların altı dolu. Çerçeveye denk gelen parçalar
 üstten açılan ceplere girer (taban 4 mm, en yüksek parça buzzer 3,0 mm); kart düz oturur, pedlerin çevresinde tabana basar. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo),
 USB-C fişinin altı (kartın üst kenarı, x 57–78) tabanda boydan boya açıktır. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
 
@@ -28,7 +28,8 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 KART = json.load(open(os.path.join(KLASOR, '..', 'konsol', 'veri', 'patara-kart.json')))
 
 # ---------------------------------------------------------------- ölçüler (mm)
-TABAN = 4.0          # taban kalınlığı = kartın altındaki boşluk: en yüksek parça (buzzer 3,02) + pay
+TABAN = 4.6          # toplam kalınlık: zemin + kartın altındaki boşluk
+ZEMIN = 1.0          # alttaki kapalı zemin (ortadaki boşluğun altı kapalı); üstünde 3,6 mm boşluk: buzzer 3,02 + pay
 KART_KAL = 1.6
 KENAR = 0.3          # taban kartın hattından bu kadar içeride (üstten bakınca kartın kenarından taşmaz)
 PAH = 0.4            # alt kenar pahı (ilk katman taşmasın)
@@ -103,6 +104,8 @@ acik = kart.buffer(-CERCEVE, join_style=1).difference(dolu).buffer(-2.0, join_st
 USB_KANAL = box(57.0, 118.5, 78.0, 140.0)
 USB_ACIK = USB_KANAL.union(box(50.0, 121.5, 86.0, 140.0))   # kanalın iki yanında ince parmak kalmasın
 plaka = max(parcalar_(dis.difference(acik).difference(USB_ACIK).buffer(-0.8).buffer(0.8)), key=lambda p: p.area)
+# zemin: kartın bütün hattı (USB kanalı hariç), çerçevenin altında kapalı plaka
+zemin = max(parcalar_(dis.difference(USB_ACIK).buffer(-0.8).buffer(0.8)), key=lambda p: p.area)
 # çerçevenin üstüne denk gelen parçalar ve CN başlıklarının ağzı: üstten açılan cep (tabanı delmez, çerçeve kopmaz)
 CEP_TABAN = 0.6      # cebin altında kalan en az et
 cepler = []
@@ -115,9 +118,9 @@ for v in JUMPERLAR.values():
 
 
 def taban():
-    m = prizma(plaka.buffer(-PAH, join_style=1), 0, PAH) + prizma(plaka, PAH, TABAN)
+    m = prizma(zemin.buffer(-PAH, join_style=1), 0, PAH) + prizma(zemin, PAH, ZEMIN) + prizma(plaka, ZEMIN - 0.01, TABAN)
     for g, derin in cepler:
-        m -= prizma(g.intersection(plaka.buffer(1)), TABAN - derin, TABAN + 1)
+        m -= prizma(g.intersection(plaka.buffer(1)), TABAN - min(derin, TABAN - ZEMIN), TABAN + 1)
     for p in PEDLER.values():
         m -= prizma(daire(p, PED_VIDA['delik'] / 2), -1, TABAN + 1)
     for p in MONTAJ:

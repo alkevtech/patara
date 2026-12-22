@@ -6,6 +6,7 @@ from collections import Counter
 import numpy as np
 import trimesh
 from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 
 import uret as u
 
@@ -58,7 +59,9 @@ for bb in u.KART['alt_parcalar']:
     kutu = u.prizma(box(bb[0], bb[1], bb[3], bb[4]).buffer(0.3), u.TABAN + bb[2] - 0.05, u.TABAN + 0.5)
     hacim += (T ^ kutu).volume()
 tamam(hacim < 1e-3, f'{len(u.KART["alt_parcalar"])} parçanın hiçbirine değmez (ortadaki boşluk ya da üstten cep, 0,3 mm payla); kart düz oturur')
-tamam(u.TABAN > u.en_derin + 0.5, f'taban {u.TABAN} mm, en yüksek parça {u.en_derin:.2f} mm: parçalar MDF\'ye değmez')
+tamam(u.TABAN - u.ZEMIN >= u.en_derin + 0.5, f'zeminin üstünde {u.TABAN - u.ZEMIN:.1f} mm boşluk, en yüksek parça {u.en_derin:.2f} mm: parçalar zemine değmez')
+alt = kesit(T, u.ZEMIN / 2)
+tamam(alt.buffer(0.01).contains(u.zemin.buffer(-0.5).difference(unary_union([Point(p).buffer(1.5) for p in list(u.PEDLER.values()) + u.MONTAJ]))), f'{u.ZEMIN} mm kapalı zemin: ortadaki boşluğun altı kapalı (yalnızca vida delikleri ve USB kanalı açık)')
 dar = u.plaka.difference(u.plaka.buffer(-0.8).buffer(0.8))
 tamam(max([g.area for g in u.parcalar_(dar)] or [0]) < 1.0, '0,8 mm\'den ince duvar kalmadı (açıklıklar arası)')
 
