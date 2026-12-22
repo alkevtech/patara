@@ -8,7 +8,8 @@ Taban kartla aynı hattadır (kenarda kanat yok). Kullanım:
   3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun. Kablolar MDF'nin altında döşenir.
 Taban, altı kapalı 1 mm zeminin üstünde sade bir çerçevedir: ortası 3,6 mm derin tek büyük boşluk, kenarda şerit, kolların altı dolu. Çerçeveye denk gelen parçalar
 üstten açılan ceplere girer (taban 4 mm, en yüksek parça buzzer 3,0 mm); kart düz oturur, pedlerin çevresinde tabana basar. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo),
-USB-C fişinin altı (kartın üst kenarı, x 57–78) tabanda boydan boya açıktır. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
+USB-C fişinin altı (kartın üst kenarı, x 57–78) tabanda boydan boya açıktır. Başın iki yanındaki
+BOOT ve RESET tuşlarının altında zemine kadar cep vardır: tuşlar tabana basmaz, yandan kalem ucuyla basılır. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
 
 Kart verisi: ../konsol/veri/patara-kart.json (STEP'ten: dış hat, delikler, arka yüz parçalarının kutuları).
 Kullanım:  python3 uret.py     (stl/ ve gorsel/ klasörlerine yazar)
@@ -113,6 +114,22 @@ for bb in KART['alt_parcalar']:
     g = box(bb[0], bb[1], bb[3], bb[4]).buffer(PARCA_PAY, join_style=2)
     if g.intersects(plaka):
         cepler.append((g, min(TABAN - CEP_TABAN, -bb[2] + 0.5)))
+# BOOT ve RESET: kartın arkasında, başın iki yan kenarında yandan basılan tuşlar (STEP modelinde yok; yerleri kartın
+# arka yüz fotoğrafından, çip ve deliklere göre ±1 mm). Gövdeleri tabana oturmasın, yandan kalemle basılabilsin diye
+# kenarda zemine kadar inen cep: kenar boyunca TUS_CEP[0], içeri TUS_CEP[1] mm.
+TUSLAR = {'BOOT': ((46.0, 97.6), (-1.0, 0.0)), 'RESET': ((90.0, 97.8), (1.0, 0.0))}
+TUS_CEP = (8.0, 5.5)
+
+
+def tus_cebi(p, n):
+    p, n = np.array(p), np.array(n)
+    t = np.array([-n[1], n[0]])
+    L, D = TUS_CEP[0] / 2, TUS_CEP[1]
+    return Polygon([tuple(p + n * 3 + t * L), tuple(p - n * D + t * L), tuple(p - n * D - t * L), tuple(p + n * 3 - t * L)])
+
+
+for p, n in TUSLAR.values():
+    cepler.append((tus_cebi(p, n), TABAN - ZEMIN))
 for v in JUMPERLAR.values():
     cepler.append((jumper_agzi(*v), min(TABAN - CEP_TABAN, 2.56 + 0.6)))   # Dupont fişi: soketle aynı derinlik
 
@@ -205,8 +222,11 @@ def sema(yol):
         u_ = np.array([p[0] - mx, p[1] - 74.0]); u_ /= np.linalg.norm(u_)
         ax.text(p[0] + u_[0] * 8.5, p[1] + u_[1] * 8.5, ad.replace('_S', '').replace('_D', ''), ha='center', va='center', fontsize=7.5, color='#7a2a1a')
     ax.text(68, 135, 'USB-C', ha='center', fontsize=10, color='#555')
+    for ad, (p, n) in TUSLAR.items():
+        ax.fill(*tus_cebi(p, n).intersection(kart).exterior.xy, fc='#cfe3f5', ec='#1d5fa8', lw=1.2)
+        ax.text(p[0] + n[0] * 5, p[1], ad, ha='right' if n[0] < 0 else 'left', va='center', fontsize=9, color='#1d5fa8', fontweight='bold')
     ax.legend(handles=[
-        Line2D([], [], marker='s', ls='', ms=12, mfc='#f2e6c9', mec='#7a5520', label=f'taban ({TABAN:.0f} mm)'),
+        Line2D([], [], marker='s', ls='', ms=12, mfc='#f2e6c9', mec='#7a5520', label=f'taban ({TABAN:.1f} mm)'.replace('.', ',')),
         Line2D([], [], marker='s', ls='', ms=12, mfc='#ffffff', mec='#7a5520', label='boşluk (parçalar buraya girer)'),
         Line2D([], [], marker='o', ls='', ms=8, mfc='#c4432b', mec='none', label=f'ped vidası {PED_VIDA["ad"]} (Ø{PED_VIDA["delik"]})'),
         Line2D([], [], marker='o', ls='', ms=8, mfc='white', mec='#555', label=f'montaj deliği (isteğe bağlı, Ø{MONTAJ_DELIK})'),

@@ -65,11 +65,15 @@ tamam(alt.buffer(0.01).contains(u.zemin.buffer(-0.5).difference(unary_union([Poi
 dar = u.plaka.difference(u.plaka.buffer(-0.8).buffer(0.8))
 tamam(max([g.area for g in u.parcalar_(dar)] or [0]) < 1.0, '0,8 mm\'den ince duvar kalmadı (açıklıklar arası)')
 
-print('\n4. Dupont ve USB')
+print('\n4. Dupont, USB, BOOT ve RESET')
 for ad, v in u.JUMPERLAR.items():
     fis = u.prizma(u.jumper_agzi(*v, boy=6.0).buffer(-0.05), u.TABAN - 2.56 - 0.5, u.TABAN + 1)
     tamam((T ^ fis).volume() < 1e-3, f'{ad}: başlığın ağzının önünde cep (Dupont fişi takılır, cebin altında {u.TABAN - 2.56 - 0.6:.1f} mm et)')
 tamam(u.plaka.intersection(u.USB_KANAL).area < 0.01, 'USB-C fişinin altı (kartın üst kenarı, x 57–78, y ≥ 118,5) tabanda boydan boya açık: fiş kartın altına iner')
+
+for ad, (p, n) in u.TUSLAR.items():
+    govde = u.prizma(u.tus_cebi(p, n).buffer(-0.6), u.ZEMIN + 0.05, u.TABAN + 1)
+    tamam((T ^ govde).volume() < 1e-3, f'{ad}: tuşun altında zemine kadar cep ({u.TUS_CEP[0]:.0f} × {u.TUS_CEP[1]:.1f} mm, kenara açık): tuş tabana basmaz, yandan basılır')
 
 print('\n5. Basılabilirlik')
 c = t.triangles_center[t.face_normals[:, 2] < -0.5]
