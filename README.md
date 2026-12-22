@@ -145,11 +145,11 @@ Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temi
 2. Patara'yı tabanın üstüne koy. On pedin her birinden bir **M2 vida** geçir (konsoldaki vida): vida pedden, tabandan ve MDF'den geçer. Her pedin çevresinde kart Ø6,2 dolu halkaya basar.
 3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun.
 
-Vida boyu: 1,6 (kart) + 4 (taban) + MDF + yaklaşık 3,5 (pul, tel, somun). 3 mm MDF'de M2 × 12, 4 mm'de M2 × 14, 6 mm'de M2 × 16. Kartın 4 montaj deliğinden de isteğe bağlı M2 / M2,5 vida geçer (Ø2,8). CN1–CN3 başlıklarının ağzının önü tabanda açıktır (Dupont kablo); USB-C fişi kartın üst kenarından dışarı taşar.
+Vida boyu: 1,6 (kart) + 4 (taban) + MDF + yaklaşık 3,5 (pul, tel, somun). 3 mm MDF'de M2 × 12, 4 mm'de M2 × 14, 6 mm'de M2 × 16. Kartın 4 montaj deliğinden de isteğe bağlı M2 / M2,5 vida geçer (Ø2,8). CN1–CN3 başlıklarının ağzının önünde cep vardır (Dupont kablo). USB-C fişi kartın üst kenarından takılır ve kartın altına iner: taban orada (x 57–78, konsoldaki kanalla aynı yer) boydan boya açıktır.
 
 | Dosya | İçerik |
 |---|---|
-| `taban/stl/patara-taban.stl`, `patara-taban.3mf` | Taban (105 × 123 × 4 mm, PLA ~12 g); 3MF A1 tablasının ortasına yerleşik; destek gerekmez |
+| `taban/stl/patara-taban.stl`, `patara-taban.3mf` | Taban (105 × 113 × 4 mm, PLA ~11 g); 3MF A1 tablasının ortasına yerleşik; destek gerekmez |
 | `taban/uret.py` | Parametrik üretici: kalınlık, vida delikleri, parça açıklıkları; kart verisi `konsol/veri/patara-kart.json` |
 | `taban/kontrol.py` | Baskı öncesi kontrol: parçalarla çakışma, ped halkaları ve delikleri, Dupont cepleri, sarkma |
 | `taban/gorsel/` | Önizleme ve ölçülü şema |

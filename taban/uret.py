@@ -8,7 +8,7 @@ Taban kartla aynı hattadır (kenarda kanat yok). Kullanım:
   3. MDF'nin altında: pul, kablonun soyulmuş ucu (vidaya "J" kıvrılır), pul, somun. Kablolar MDF'nin altında döşenir.
 Taban sade bir çerçevedir: ortası tek büyük boşluk, kenarda şerit, kolların altı dolu. Çerçeveye denk gelen parçalar
 üstten açılan ceplere girer (taban 4 mm, en yüksek parça buzzer 3,0 mm); kart düz oturur, pedlerin çevresinde tabana basar. CN1–CN3 başlıklarının ağzının önü açıktır (Dupont kablo),
-USB-C fişi kartın üst kenarından dışarı taşar. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
+USB-C fişinin altı (kartın üst kenarı, x 57–78) tabanda boydan boya açıktır. İsteğe bağlı: kartın 4 montaj deliğinden de vida geçer.
 
 Kart verisi: ../konsol/veri/patara-kart.json (STEP'ten: dış hat, delikler, arka yüz parçalarının kutuları).
 Kullanım:  python3 uret.py     (stl/ ve gorsel/ klasörlerine yazar)
@@ -98,7 +98,11 @@ dis = kart.buffer(-KENAR, join_style=1)
 # sade çerçeve: kenarda ÇERCEVE mm şerit, kolların altı ve vida deliklerinin çevresi dolu; ortası tek büyük boşluk.
 dolu = unary_union([daire(p, OTURMA_R + 2.4) for p in PEDLER.values()] + [daire(p, MONTAJ_DELIK / 2 + 2.0) for p in MONTAJ])
 acik = kart.buffer(-CERCEVE, join_style=1).difference(dolu).buffer(-2.0, join_style=1).buffer(2.0, join_style=1)
-plaka = max(parcalar_(dis.difference(acik).buffer(-0.8).buffer(0.8)), key=lambda p: p.area)
+# USB-C fişi kartın üst kenarından takılır ve kartın altına iner (konsoldaki kanalla aynı: x 57–78): taban burada boydan boya açık.
+# Kanal y = 118,5'ten başlar: üstteki iki montaj deliğinin çevresi dolu kalsın.
+USB_KANAL = box(57.0, 118.5, 78.0, 140.0)
+USB_ACIK = USB_KANAL.union(box(50.0, 121.5, 86.0, 140.0))   # kanalın iki yanında ince parmak kalmasın
+plaka = max(parcalar_(dis.difference(acik).difference(USB_ACIK).buffer(-0.8).buffer(0.8)), key=lambda p: p.area)
 # çerçevenin üstüne denk gelen parçalar ve CN başlıklarının ağzı: üstten açılan cep (tabanı delmez, çerçeve kopmaz)
 CEP_TABAN = 0.6      # cebin altında kalan en az et
 cepler = []

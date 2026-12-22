@@ -66,8 +66,7 @@ print('\n4. Dupont ve USB')
 for ad, v in u.JUMPERLAR.items():
     fis = u.prizma(u.jumper_agzi(*v, boy=6.0).buffer(-0.05), u.TABAN - 2.56 - 0.5, u.TABAN + 1)
     tamam((T ^ fis).volume() < 1e-3, f'{ad}: başlığın ağzının önünde cep (Dupont fişi takılır, cebin altında {u.TABAN - 2.56 - 0.6:.1f} mm et)')
-fis_alt = u.TABAN + u.KART_KAL - 4.1
-tamam(fis_alt > 0, f'USB-C fişi kartın kenarından dışarı taşar; fişin altı MDF\'den {fis_alt:.1f} mm yukarıda')
+tamam(u.plaka.intersection(u.USB_KANAL).area < 0.01, 'USB-C fişinin altı (kartın üst kenarı, x 57–78, y ≥ 118,5) tabanda boydan boya açık: fiş kartın altına iner')
 
 print('\n5. Basılabilirlik')
 c = t.triangles_center[t.face_normals[:, 2] < -0.5]
