@@ -43,6 +43,9 @@ BAS_EN = 34.0              # kaplumbağa başının (şapka dahil) genişliği
 BAS_MERKEZ = (0.0, 2.0)
 YAZI_ALT = dict(yazi='PATARA ELÇİSİ', boy=4.6, taban_r=23.8, aralik=0.55)
 YAZI_UST = dict(yazi='#24230 AG ROBOTİK', boy=3.2, taban_r=21.0, aralik=0.45)
+# isimli rozet: ad başın altında düz bir satır (büyük harf yüksekliği boy → en_kucuk mm arası, sığana kadar küçülür)
+ISIM = dict(boy=4.0, en_kucuk=2.8, pay=0.8, bas_olcek=0.8)
+ISIMLER = 'isimler.txt'   # her satıra bir öğrenci adı
 # kopçalı rozet iğnesi (fotoğraftan: boy ~31 mm, plaka ~27,5 mm, iki delik 12 mm arayla, delikler ≥ 2 mm).
 # Isıl perçin: plakanın iki deliğinden geçen iki pim, plakanın üstünden pim_tas mm taşar. İğne takılınca pim uçlarına
 # sıcak havya ucuyla bastırılır; uç mantar gibi yayılıp perçin başı olur, plaka bir daha kalkmaz. Plakanın düz orta
@@ -193,13 +196,15 @@ def bas_bolgeleri(hata_ayikla=False):
 _FONT = None
 
 
-def harf(ch, boy):
-    """Bir harfin çokgeni: taban çizgisi y=0, sol kenar x=0. Döner: (çokgen, ilerleme)."""
-    global _FONT
-    if _FONT is None:
+_FONTLAR = {}
+
+
+def harf(ch, boy, dar=False):
+    """Bir harfin çokgeni: taban çizgisi y=0, sol kenar x=0. Döner: (çokgen, ilerleme). dar: yazı tipinin dar sürümü (wdth 75)."""
+    if dar not in _FONTLAR:
         f = TTFont(FONT)
-        _FONT = instantiateVariableFont(f, {'wght': 700, 'wdth': 100}, inplace=False) if 'fvar' in f else f
-    f = _FONT
+        _FONTLAR[dar] = instantiateVariableFont(f, {'wght': 700, 'wdth': 75 if dar else 100}, inplace=False) if 'fvar' in f else f
+    f = _FONTLAR[dar]
     gs, cmap = f.getGlyphSet(), f.getBestCmap()
     olcek = boy / (f['OS/2'].sCapHeight or f['head'].unitsPerEm * 0.7)
     g = cmap[ord(ch)]
@@ -288,14 +293,66 @@ def percin_yuvasi(y0, z0, I=None, pim_cap=None):
     return m
 
 
-def rozet():
-    """Ön yüz z=0'da (tablada). Önden bakınca doğru okunsun diye bütün ön desen x'te aynalanır."""
+_BAS = None
+
+
+def isim_yazisi(isim, bas):
+    """Öğrencinin adı: başın altında, alt yayın içinde. Sırayla dener: tek satır normal, tek satır dar yazı,
+    iki satır dar yazı (ad / soyad); her birinde boy ISIM['boy'] → ISIM['en_kucuk'] küçülür. Döner: (çokgen, açıklama)."""
+    alt = yay_yazi(**YAZI_ALT, ust=False)
+    sinir = Point(0, 0).buffer(alt.distance(Point(0, 0)) - ISIM['pay'], resolution=128)
+    ust = unary_union(list(bas.values())).bounds[1] - ISIM['pay']       # satırların üstü buraya kadar
+    kelime = isim.split()
+    satirlar = [[isim]]
+    if len(kelime) > 1:
+        bol = min(range(1, len(kelime)), key=lambda i: abs(len(' '.join(kelime[:i])) - len(' '.join(kelime[i:]))))
+        satirlar.append([' '.join(kelime[:bol]), ' '.join(kelime[bol:])])
+    def sigdir(satir, dar):
+        boy = ISIM['boy']
+        while boy >= ISIM['en_kucuk'] - 1e-9:
+            parca, y = [], ust
+            for t in satir:
+                g = yazi_duz(t, 0, 0, boy, aralik=0.12 * boy, dar=dar)
+                g = affinity.translate(g, 0, y - g.bounds[3])
+                parca.append(g)
+                y = g.bounds[1] - boy * 0.35
+            g = unary_union(parca)
+            if g.within(sinir):
+                return g, boy
+            boy -= 0.1
+        return None, 0
+    # en büyük yazıyı veren seçenek; eşitlikte tek satır ve normal yazı önce (iki satır 0,3 mm daha büyükse seçilir)
+    secenek = [(satirlar[0], False, 0.0), (satirlar[0], True, 0.05)] + ([(satirlar[1], True, 0.3)] if len(satirlar) > 1 else [])
+    en_iyi = None
+    for satir, dar, ceza in secenek:
+        g, boy = sigdir(satir, dar)
+        if g is not None and (en_iyi is None or boy - ceza > en_iyi[0]):
+            en_iyi = (boy - ceza, g, f"{len(satir)} satır, {'dar' if dar else 'normal'} yazı, {boy:.1f} mm")
+        if g is not None and not dar and boy >= 3.4:
+            break
+    if en_iyi is None:
+        raise ValueError(f'"{isim}" sığmıyor; daha kısa yaz (ör. yalnızca ilk ad)')
+    return en_iyi[1], en_iyi[2]
+
+
+def rozet(isim=None):
+    """Ön yüz z=0'da (tablada). Önden bakınca doğru okunsun diye bütün ön desen x'te aynalanır.
+    isim verilirse baş ISIM['bas_olcek'] oranında küçülüp (tepesi yerinde) yukarıda kalır, altına ad yazılır."""
+    global _BAS
     R = CAP / 2
     ayna = lambda g: affinity.scale(g, -1, 1, origin=(0, 0))
     disk = Point(0, 0).buffer(R, resolution=128)
     cerceve = disk.difference(Point(0, 0).buffer(R - CERCEVE, resolution=128))
-    bas = bas_bolgeleri()
+    if _BAS is None:
+        _BAS = bas_bolgeleri()
+    bas = _BAS
     yazi = unary_union([yay_yazi(**YAZI_ALT, ust=False), yay_yazi(**YAZI_UST, ust=True)])
+    if isim:
+        ust = unary_union(list(bas.values())).bounds[3]
+        k = ISIM['bas_olcek']
+        bas = {a: affinity.scale(g, k, k, origin=(0, ust)) for a, g in bas.items()}
+        ad, _ = isim_yazisi(isim, bas)
+        yazi = unary_union([yazi, ad])
     renk = {
         'yesil': unary_union([cerceve, bas['yesil']]),
         'bej': bas['bej'],
@@ -329,12 +386,14 @@ def percin_deneme():
     return m
 
 
-def yazi_duz(yazi, x, y, boy):
+def yazi_duz(yazi, x, y, boy, aralik=0.3, dar=False):
     """Düz yazı, ortası (x, y)."""
     parca, s = [], 0.0
     for ch in yazi:
-        p, w = harf(ch, boy)
-        parca.append(affinity.translate(p, s, 0)); s += w + 0.3
+        if ch == ' ':
+            s += boy * 0.32; continue
+        p, w = harf(ch, boy, dar)
+        parca.append(affinity.translate(p, s, 0)); s += w + aralik
     g = unary_union(parca)
     minx, miny, maxx, maxy = g.bounds
     return affinity.translate(g, x - (minx + maxx) / 2, y - (miny + maxy) / 2)
@@ -353,7 +412,7 @@ def yaz_3mf(parcalar, ad):
     kok = len(parcalar) + 1
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
              '<model unit="millimeter" xml:lang="tr" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-             f'<resources>{"".join(nesneler)}<object id="{kok}" name="{ad[:-4]}" type="model"><components>{"".join(bilesen)}</components></object></resources>'
+             f'<resources>{"".join(nesneler)}<object id="{kok}" name="{os.path.basename(ad)[:-4]}" type="model"><components>{"".join(bilesen)}</components></object></resources>'
              f'<build><item objectid="{kok}"/></build></model>')
     tur = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -370,6 +429,75 @@ def yaz_3mf(parcalar, ad):
 def yaz_stl(m, ad):
     mesh = m.to_mesh()
     trimesh.Trimesh(mesh.vert_properties[:, :3], mesh.tri_verts, process=False).export(os.path.join(KLASOR, 'stl', ad))
+
+
+def dosya_adi(isim):
+    tr = str.maketrans('çğıöşüÇĞİÖŞÜ', 'cgiosuCGIOSU')
+    return '-'.join(isim.translate(tr).lower().split())
+
+
+def isim_oku(yol=None):
+    """isimler.txt: her satırda bir ad; boş satırlar ve # ile başlayanlar atlanır."""
+    yol = yol or os.path.join(KLASOR, ISIMLER)
+    if not os.path.exists(yol):
+        return []
+    return [t.strip() for t in open(yol, encoding='utf-8') if t.strip() and not t.strip().startswith('#')]
+
+
+def isimli_uret(isimler, klasor=None, onizleme_yolu=None):
+    """Her öğrenciye bir 3MF (stl/isimli/), A1 tablasına 12'şer rozetlik plakalar ve isimlerin önizlemesi."""
+    klasor = klasor or os.path.join(KLASOR, 'stl', 'isimli')
+    os.makedirs(klasor, exist_ok=True)
+    for f in os.listdir(klasor):
+        if f.endswith('.3mf'):
+            os.remove(os.path.join(klasor, f))
+    rozetler, ozet = [], []
+    for isim in isimler:
+        parcalar, bas, yazi, _ = rozet(isim)
+        ad_g, aciklama = isim_yazisi(isim, {a: affinity.scale(g, ISIM['bas_olcek'], ISIM['bas_olcek'], origin=(0, unary_union(list(_BAS.values())).bounds[3])) for a, g in _BAS.items()})
+        # 0,4 mm memeyle basılamayacak kadar ince yer kaldı mı
+        dar = ad_g.difference(ad_g.buffer(-0.2).buffer(0.21))
+        ince = sum(q.area for q in parcalar_(dar) if q.area > 0.15)
+        yaz_3mf(list(parcalar.items()), os.path.join('isimli', f'rozet-{dosya_adi(isim)}.3mf'))
+        rozetler.append((isim, parcalar, bas, yazi))
+        ozet.append(f'{isim}: {aciklama}' + (f' (dikkat: {ince:.2f} mm2 ince çizgi)' if ince else ''))
+    P = PLAKA
+    yer = [((c - (P['sutun'] - 1) / 2) * P['adim'] + 128, (s_ - (P['satir'] - 1) / 2) * P['adim'] + 108)
+           for s_ in range(P['satir']) for c in range(P['sutun'])]
+    n = len(yer)
+    for k in range(0, len(rozetler), n):
+        grup = rozetler[k:k + n]
+        plaka = [(ad, reduce(lambda a, b: a + b, [r[1][ad].translate([x, y, 0]) for r, (x, y) in zip(grup, yer)])) for ad in grup[0][1]]
+        yaz_3mf(plaka, os.path.join('isimli', f'plaka-{k // n + 1}-a1.3mf'))
+    if onizleme_yolu:
+        isim_onizleme(rozetler, onizleme_yolu)
+    return ozet
+
+
+def isim_onizleme(rozetler, yol):
+    """İsimli rozetlerin önden görünüşü, ızgara halinde (dilimleyicideki renklerin yaklaşığı)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    R = CAP / 2
+    renk = {k: tuple(c / 255 for c in v) for k, v in RENKLER.items()}
+    sut = min(4, len(rozetler)); sat = (len(rozetler) + sut - 1) // sut
+    fig, axs = plt.subplots(sat, sut, figsize=(3 * sut, 3 * sat), squeeze=False)
+    for ax in axs.flat:
+        ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(-R - 1, R + 1); ax.set_ylim(-R - 1, R + 1)
+    for ax, (isim, _, bas, yazi) in zip(axs.flat, rozetler):
+        ax.add_patch(plt.Circle((0, 0), R, fc=renk['beyaz'], ec='#bbb', lw=0.5))
+        ax.add_patch(plt.Circle((0, 0), R - CERCEVE / 2, fc='none', ec=renk['yesil'], lw=CERCEVE * 2.4))
+        for ad in ['yesil', 'bej', 'beyaz', 'siyah']:
+            for p in parcalar_(bas[ad]):
+                ax.fill(*p.exterior.xy, fc=renk[ad], ec='none')
+                for h in p.interiors:
+                    ax.fill(*h.xy, fc=renk['beyaz'], ec='none')
+        for p in parcalar_(yazi):
+            ax.fill(*p.exterior.xy, fc=renk['siyah'], ec='none')
+            for h in p.interiors:
+                ax.fill(*h.xy, fc=renk['beyaz'], ec='none')
+    plt.savefig(yol, dpi=150, bbox_inches='tight', facecolor='white')
 
 
 def onizleme(bas, yazi, igne, yol):
@@ -428,3 +556,8 @@ if __name__ == '__main__':
     onizleme(bas, yazi, igne, os.path.join(KLASOR, 'gorsel', 'rozet-onizleme.png'))
     for ad, m in parcalar.items():
         print(f'  {ad}: {m.volume() / 1000:.2f} cm3, tek parça={len(m.decompose())}')
+    isimler = isim_oku()
+    if isimler:
+        print(f'\nİsimli rozetler ({len(isimler)} öğrenci, {ISIMLER}):')
+        for t in isimli_uret(isimler, onizleme_yolu=os.path.join(KLASOR, 'gorsel', 'isimli-onizleme.png')):
+            print('  ' + t)

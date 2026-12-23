@@ -125,13 +125,17 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 
 `rozet/`: Patara elçisi öğrenciler için Ø56 mm, 3 mm kalınlığında, dört renkli rozet. Ortada kartın ön yüz görüntüsünden renklere ayrılan şapkalı Patara kaplumbağasının başı, altta yay üzerinde "PATARA ELÇİSİ", üstte "#24230 AG ROBOTİK", kenarda yeşil çerçeve. Renkler ön yüzde 0,6 mm kakma; rozet **ön yüzü tablada** basılır (model aynalıdır). Arkada ısıl perçin yuvası: 3 cm'lik kopçalı rozet iğnesinin plakası, deliklerinden iki pime (12 mm arayla) dik oturur; plakanın iki yanındaki alçak kenarlar yana kaymayı tutar. Pimler plakanın üstünden 1,8 mm taşar; iğnenin iğnesi açıkken her pimin ucuna temiz havya ucuyla (200–230 °C) 2–3 saniye bastırılır, uç mantar gibi yayılıp Ø~3 mm perçin başı olur. İğne bir daha çıkmaz (sökülmez). Pim çapı için `percin-deneme` parçası (Ø1,8 / 2,0 / 2,2 mm): plakanın zorlamadan oturduğu en kalın pim seçilir, perçin yapma denemesi de bu parçada yapılır.
 
+**İsimli rozet:** `rozet/isimler.txt` dosyasına her satıra bir öğrencinin adını yazıp `python3 uret.py` çalıştır. Kaplumbağanın başı %80'e küçülür, ad başın altında, "PATARA ELÇİSİ" yayının içinde siyah kakma olarak yazılır. Ad önce normal yazıyla tek satıra sığdırılır (büyük harf 4 mm'ye kadar). Sığmazsa dar yazıya, o da olmazsa iki satıra (ad / soyad) geçer; en büyük okunur boyu veren seçilir, en küçük 2,8 mm. Yine sığmayan ad için yalnızca ilk adı yaz.
+
 | Dosya | İçerik |
 |---|---|
 | `rozet/stl/patara-elcisi-rozet.3mf` | Tek rozet: beyaz, yeşil, bej, siyah parçalar tek nesnede |
 | `rozet/stl/patara-elcisi-rozet-x12-a1.3mf` | Bambu A1 tablası için 12 rozet; üstte temizleme kulesine yer |
 | `rozet/stl/patara-elcisi-rozet-*.stl` | Her renk ayrı STL |
 | `rozet/stl/patara-elcisi-percin-deneme.stl` | Pim çapını seçmek ve havyayla perçin yapmayı denemek için üç yuvalı deneme parçası (Ø1,8 / 2,0 / 2,2 mm) |
-| `rozet/uret.py` | Parametrik üretici (yazılar, çap, iğne yuvası `uret.py` başında) |
+| `rozet/isimler.txt` | İsimli rozetler için öğrenci listesi: her satıra bir ad |
+| `rozet/stl/isimli/` | `isimler.txt` doluysa: her öğrenciye bir 3MF (`rozet-<ad>.3mf`) ve A1 tablasına 12'şer rozetlik plakalar (`plaka-1-a1.3mf` …); önizleme `gorsel/isimli-onizleme.png` |
+| `rozet/uret.py` | Parametrik üretici (yazılar, çap, iğne yuvası, isim satırı `uret.py` başında) |
 | `rozet/kontrol.py` | Baskı öncesi kontrol: kapalı parçalar, renk çakışması, 0,4 mm'den ince ayrıntı, tabla |
 | `rozet/gorsel/` | Önizleme görüntüleri |
 

@@ -1,0 +1,3 @@
+# Patara Elçisi isimli rozetler: her satıra bir öğrencinin adı (Türkçe harfler olur).
+# Boş satırlar ve # ile başlayan satırlar atlanır. Sonra: python3 uret.py
+# Uzun adlar önce dar yazıya, sonra iki satıra (ad / soyad) geçer; yine sığmazsa yalnızca ilk adı yaz.
