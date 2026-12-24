@@ -161,10 +161,55 @@ en_yakin = min(math.dist(a, b) for a, b in itertools.combinations(pedler, 2))
 tamam(en_yakin - 7.6 > 0.5, f'topuzlar Ø7.6: en yakın iki ped {en_yakin:.2f} mm, aralarında {en_yakin - 7.6:.2f} mm')
 tamam(en_yakin - pv['pul'][0] > 1.5, f'Patara tarafı pullar Ø{pv["pul"][0]}: komşu pula {en_yakin - pv["pul"][0]:.2f} mm')
 m4 = u.M4_VIDALAR
-tamam(min(math.dist(a, b) for a, b in itertools.combinations(m4, 2)) >= 12.0 - 1e-6, 'bombe başlar (Ø7.6) birbirine değmez, en az 12 mm aralık')
+BAS = 7.6                      # ISO 7380 M4 baş çapı
+en_az = min(math.dist(a, b) for a, b in itertools.combinations(m4, 2))
+tamam(en_az >= u.CIFT - 1e-6 and en_az - BAS - (u.M4_DELIK - 4.0) >= 1.5,
+      f'bombe başlar birbirine değmez: arada {en_az - BAS:.1f} mm, vidalar deliklerinde birbirine doğru kaysa bile {en_az - BAS - (u.M4_DELIK - 4.0):.1f} mm')
+
+print('\n4b. Tek parmakla basma (her tuşta sinyal + toprak yan yana)')
+sinyal = {k: t['s'] for k, t in u.TUSLAR.items()}
+def degen(p, r=6.0):
+    """Ø12 parmak ucu p'ye bastığında değdiği vidalar (bombe başın üst kısmı: Ø5.6)"""
+    return [v for v in m4 if math.dist(p, v) <= r + 2.8 - 0.8]
+for k, t in u.TUSLAR.items():
+    tamam(len(t['g']) >= 1 and all(abs(math.dist(t['s'], g) - u.CIFT) < 1e-6 for g in t['g']), f'{k}: sinyal vidasının {len(t["g"])} yanında toprak vidası, {u.CIFT} mm arayla')
+    for boy_ad, r in (('yetişkin Ø12', 6.0), ('çocuk Ø9', 4.5)):
+        # parmağın tuşun ortasından ne kadar kayabileceği (çift doğrultusunda)
+        g = t['g'][0]; orta = ((t['s'][0] + g[0]) / 2, (t['s'][1] + g[1]) / 2)
+        e = ((t['s'][0] - g[0]) / u.CIFT, (t['s'][1] - g[1]) / u.CIFT)
+        kay = 0
+        while kay < 15 and {t['s'], g} <= set(degen((orta[0] + e[0] * kay, orta[1] + e[1] * kay), r)):
+            kay += 0.1
+        tamam(kay >= 1.5, f'   {boy_ad} mm parmak ucu ikisine birden değer; ortadan ±{kay:.1f} mm kaysa da çalışır')
+yanlis = [(k, j) for k, t in u.TUSLAR.items() for j, q in sinyal.items() if j != k
+          and any(q in degen((t['s'][0] + dx, t['s'][1] + dy), 8.0) for dx in (-4, 0, 4) for dy in (-4, 0, 4))]
+tamam(not yanlis, 'bir tuşa basan başparmak (Ø16, 4 mm kayık) başka tuşun sinyal vidasına değmez' + (f': {yanlis}' if yanlis else ''))
+
+print('\n4c. Sinyal ile toprak alttan da ayrı')
+yuvalar = {v: u.m4_yuva([v]) for v in m4}
+for (a, b) in itertools.combinations(m4, 2):
+    if math.dist(a, b) < 15:
+        dv = yuvalar[a].distance(yuvalar[b])
+        ikisi_toprak = a in u.TOPRAK_VIDALARI and b in u.TOPRAK_VIDALARI
+        if dv < 1.2 and not ikisi_toprak:
+            tamam(False, f'somun yuvaları {a} {b}: arada {dv:.2f} mm duvar')
+tamam(True, f'yan yana somun yuvaları arasında en az {min(yuvalar[a].distance(yuvalar[b]) for a, b in itertools.combinations(m4, 2)):.2f} mm plastik duvar')
+sy = unary_union([yuvalar[v] for v in sinyal.values()] + [u.daire(u.CIKIS[(k, 1)], u.CIKIS_R) for k in sinyal])
+tamam(u.toprak_oluk.distance(sy) >= 1.2, f'çıplak toprak telinin oluğu sinyal somunlarından {u.toprak_oluk.distance(sy):.2f} mm uzakta')
+for ad, yol in u.TOPRAK.items():
+    g = [v for v in u.TOPRAK_VIDALARI if LineString(yol).distance(Point(v)) < 0.1]
+    tamam(len(g) == {'GND_S': 4, 'GND_D': 2}[ad], f'{ad}: tek tel {len(g)} toprak vidasını dolaşır')
+tamam(set(u.TOPRAK_VIDALARI) == {v for p in u.TOPRAK.values() for v in p if v in m4} | {u.TUSLAR['ENTER']['g'][0]}, 'her toprak vidası GND hattına bağlı')
+tamam(len(getattr(u.alt_isaret, 'geoms', [u.alt_isaret])) == len(u.TOPRAK_VIDALARI), f'alt yüzde {len(u.TOPRAK_VIDALARI)} toprak vidasının hepsinin yanında "T" işareti')
+tamam(len(m4) == 13, f'toplam {len(m4)} M4 vida ({len(sinyal)} sinyal + {len(u.TOPRAK_VIDALARI)} toprak)')
 cikis = list(u.CIKIS.values())
 tamam(min(math.dist(a, b) for a, b in itertools.combinations(cikis, 2)) > 2 * u.CIKIS_R + 1.5, 'kablo çıkış delikleri birbirinden ayrı')
-tamam(not u.KESISIM, 'kablolar kesişmez')
+tamam(not u.KESISIM, 'kablo kanalları kesişmez')
+for ad in u.ALT_YOL:
+    n = LineString(u.ALT_YOL[ad]).intersection(unary_union([LineString(p) for p in u.TOPRAK.values()]))
+    n = 0 if n.is_empty else len(getattr(n, 'geoms', [n]))
+    if n:
+        print(f'    bilgi: {ad} kablosu toprak telinin oluğunu {n} yerde, altından geçer (tel {u.M4_TAVAN - 0.5:.1f} mm, kablo {u.KABLO_DERIN - 0.7:.1f} mm yükseklikte)')
 for ad, a, b in u.BAGLANTILAR:
     C = LineString(u.ALT_YOL[ad]).buffer(u.KABLO_EN / 2)
     uclar = [u.uc_nokta(a), u.uc_nokta(b)]
@@ -246,22 +291,9 @@ tamam(u.alt_kapak_yuva.distance(unary_union(u.tum_somun)) > 2 and u.alt_kapak_yu
       'alt kapak somun yuvalarını ve kablo yarıklarını kapatmaz')
 tamam(u.CEP_TABAN - u.ALT_KAPAK['derin'] >= 1.6, f'kapak yuvasının üstünde kart altı boşluğa {u.CEP_TABAN - u.ALT_KAPAK["derin"]:.1f} mm taban')
 
-print('\n8. GND bilekliği kulağı')
-kul = u.kulak_sekli()
-tamam(kul.intersection(u.govde).area > 60, f'kulak kanada {kul.intersection(u.govde).area:.0f} mm2 alanla bağlı, gövdeyle tek parça')
-k8 = u.KULAK
-kalin = k8['z1'] - k8['z0']
-somun_alt = k8['z0'] - 0.5 - 0.8 - 3.2          # tel + pul + normal M4 somun
-tamam(somun_alt >= 0.3, f'kulağın altında tel + pul + normal M4 somun: somun z={somun_alt:.1f}–{somun_alt + 3.2:.1f}, alttan taşmaz')
-for boy in (8, 10):
-    uc = k8['z1'] - boy
-    dis = (somun_alt + 3.2) - max(uc, somun_alt)
-    tamam(dis >= 2.0, f'M4 x {boy}: uç z={uc:.1f}, somuna {dis:.1f} mm diş' + (f' (alttan {-uc:.1f} mm taşar)' if uc < 0 else ''))
-kes8 = Polygon()
-for p in tum0.slice(7.0).to_polygons():
-    if len(p) > 2:
-        kes8 = kes8.symmetric_difference(Polygon(p).buffer(0))
-tamam(not kes8.contains(Point(k8['vida'])) and kes8.buffer(0.01).contains(Point(k8['vida'][0] + 4, k8['vida'][1])), 'kulakta M4 deliği açık, çevresi dolu')
-tamam(kul.difference(u.govde).bounds[1] >= 0, 'kulak konsolun alt kenarından dışarı uzanır (kıskaç ısırabilir)')
+print('\n8. Çift vida deneme parçası')
+cd = yukle('patara-konsol-cift-vida-deneme.stl')
+tamam(cd.volume > 0 and np.ptp(cd.vertices[:, 0]) < 100, f'{np.ptp(cd.vertices[:, 0]):.0f} x {np.ptp(cd.vertices[:, 1]):.0f} mm: 9.0 / 9.6 / 10.4 mm aralıklı üç tuş')
+tamam(10 - (4.0 + u.ADA_YUKSEK) - 3.2 >= 1.5, f'M4 x 10 altta {10 - 4.0 - u.ADA_YUKSEK:.1f} mm çıkar: normal somun ve timsah kıskaç için yer var')
 
 print('\n' + ('Sorun yok.' if not sorun else f'{len(sorun)} sorun:\n  - ' + '\n  - '.join(sorun)))

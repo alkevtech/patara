@@ -6,23 +6,24 @@ Kart verisi `veri/patara-kart.json` dosyasında; Patara'nın STEP modelinden
 parçaların sınır kutuları. Bütün ölçüler mm, koordinatlar STEP'teki kart
 koordinatları (x sağa, y yukarı, kartın ön yüzü yukarı bakar).
 
-Tuşlar: her tuş, aksan renginde bir adacığın üstünde bombe başlı bir M4 vidadır
-(ISO 7380); SPACE'te birbirine bağlı iki vida vardır. GND: iki kanadın alt
-kenarında, avucun dayandığı yerde üçer bombe başlı vidalık "GND avuçluğu".
-Parmak tuşa basarken avuç GND'ye değer; istenirse GND bilekliğinin kıskacı da
-bir GND vidasına takılır.
+Tuşlar: her tuşta yan yana iki M4 bombe başlı vida (ISO 7380) vardır: biri tuşun kendisi (sinyal), öbürü toprak
+(GND). Merkezleri CIFT mm aralıklı, başların arası ~2 mm: tek parmak ikisine birden değer, devre parmak ucunda
+kapanır. Avucun ya da öteki elin toprağa değmesi gerekmez. Yön haçında toprak vidaları içte, sinyal vidaları dıştadır:
+yan tuşun sinyali uzakta kaldığı için başparmak yanlış tuşa basmaz. SPACE üç vidadır (toprak, SPACE, toprak):
+parmak ortanın hangi yanına gelse çalışır.
 
 Kablolar alt yüzdeki kanallardan geçer, üstten görünmez:
-  * Patara tarafı: soyulmuş uç vidanın çevresine "J" kıvrılır, kartın altındaki
-    çukura yatar, üstüne pul gelir; topuz sıkılınca ped halkası pulu tele bastırır.
-  * Tuş tarafı: kablo alttaki somun yuvasına çıkar, ucu M4 vidanın gövdesine
-    "J" kıvrılır; pul ve somun teli plastiğe bastırır.
-  * GND avuçluğundaki vidalar (ve SPACE'in iki vidası) kısa kablolarla birbirine zincirlenir.
+  * Patara tarafı: soyulmuş uç vidanın çevresine "J" kıvrılır, pul ve somun sıkar.
+  * Tuş tarafı: kablo alttaki somun yuvasına çıkar, ucu M4 vidanın gövdesine "J" kıvrılır; somun teli doğrudan
+    plastiğe bastırır (pul yok: iki vida arasında Ø9 pula yer yoktur; somun yuvada dönmediği için tel ezilmez).
+  * Toprak: her yanda Patara'nın GND pedinden gelen tek tel, derin oluklardan geçerek o yandaki bütün toprak
+    vidalarını sırayla dolaşır.
 
 Kullanım:  python3 uret.py            (stl/ klasörüne yazar)
 Gerekenler: pip install manifold3d shapely numpy trimesh fonttools
 """
 import heapq
+import itertools
 import json
 import math
 import os
@@ -73,9 +74,10 @@ PUL_CUKUR_R = OTURMA_R                           # (eski ad; kontrol betiği iç
 M4_DELIK = 4.4
 M4_SOMUN_AA = 7.2    # M4 somun (anahtar ağzı 7) + 0.2 pay. 7.5'te fiberli somun döndü: köşeleri yuvarlak, köşeden köşeye ~7.5.
                      # Yazıcıya göre ayarla: somun-deneme parçası 7.0–7.4 arası beş yuva sunar
-M4_TAVAN = 7.0       # somun yuvasının tavanı: tel 0.5 + pul 0.8, altında 5.7 mm somun yeri (fiberli somun 5.0)
-M4_PUL_R = 4.9       # M4 pul (Ø9) + tel halkası için yuvarlak kısım
-M4_PUL_KAT = 1.3     # tavanın altında yuvarlak kısmın yüksekliği
+CIFT = 9.6           # bir tuşun iki vidasının merkezleri arası: başlar Ø7.6, araları 2.0 mm; somun yuvaları arası 2.4 mm duvar
+M4_TAVAN = 6.4       # somun yuvasının tavanı: üstte tel 0.5-0.7, altında 5.7 mm somun yeri (fiberli somun 5.0)
+M4_PUL_R = 4.15      # somunun üstünde tel halkası için yuvarlak kısım (pul yok)
+M4_PUL_KAT = 0.7     # yuvarlak kısmın yüksekliği
 ADA_YUKSEK = 1.2     # hap adacığı yüzeyden bu kadar yükselir
 ADA_GOMME = 0.4
 ADA_R = 7.5          # hap adacığının yarı genişliği
@@ -100,22 +102,31 @@ PEDLER = {
     'RCLICK': (113.3, 79.3),
 }
 
-ART = (-29.0, 76.0)  # yön haçının merkezi
-ADIM = 20.0
+ART = (-36.0, 74.0)  # yön haçının merkezi: kanadın kenarından 44 mm, başparmağın rahat eriştiği yer
+IC_R = 11.5          # haçta toprak vidalarının merkezden uzaklığı; sinyal vidası IC_R + CIFT'te
+SAG = (2 * ORTA_X - ART[0], ART[1])     # sağ kanatta haçın simetriği
+
+
+def _yon(dx, dy):
+    r = lambda k: (ART[0] + dx * k, ART[1] + dy * k)
+    return dict(s=r(IC_R + CIFT), g=[r(IC_R)], ok=(dx, dy))
+
+
+# s: sinyal vidası, g: toprak vidaları
 TUSLAR = {
-    'UP':    dict(vidalar=[(ART[0], ART[1] + ADIM)], ok=(0, 1)),
-    'LEFT':  dict(vidalar=[(ART[0] - ADIM, ART[1])], ok=(-1, 0)),
-    'RIGHT': dict(vidalar=[(ART[0] + ADIM, ART[1])], ok=(1, 0)),
-    'DOWN':  dict(vidalar=[(ART[0], ART[1] - ADIM)], ok=(0, -1)),
-    'SPACE': dict(vidalar=[(163.0, 98.0), (179.0, 98.0)], ok=None),
-    'ENTER': dict(vidalar=[(171.0, 62.0)], ok=None),
+    'UP': _yon(0, 1), 'LEFT': _yon(-1, 0), 'RIGHT': _yon(1, 0), 'DOWN': _yon(0, -1),
+    'SPACE': dict(s=(SAG[0], SAG[1] + 16), g=[(SAG[0] - CIFT, SAG[1] + 16), (SAG[0] + CIFT, SAG[1] + 16)], ok=None),
+    'ENTER': dict(s=(SAG[0] - CIFT / 2, SAG[1] - 16), g=[(SAG[0] + CIFT / 2, SAG[1] - 16)], ok=None),
 }
-# GND avuçlukları: kanatların alt kenarı, avucun dayandığı yer
-GND_AVUC = {
-    'GND_S': [(-56.5, 48.5), (-48.0, 40.0), (-39.5, 31.5)],     # pahlı köşeye paralel, 45° eğik
-    'GND_D': [(175.7, 31.5), (184.2, 40.0), (192.7, 48.5)],
+for _t in TUSLAR.values():
+    _t['vidalar'] = sorted([_t['s']] + _t['g'], key=lambda q: math.dist(q, _t['g'][0]))
+_sol, _sag, _bos = TUSLAR['SPACE']['g'][0], TUSLAR['SPACE']['g'][1], TUSLAR['SPACE']['s']
+# Toprak telinin derin olukları (tel boyunca): solda haçın dört toprak vidası, sağda SPACE'in iki toprak vidası
+TOPRAK = {
+    'GND_S': [TUSLAR[k]['g'][0] for k in ('LEFT', 'DOWN', 'RIGHT', 'UP')],
+    'GND_D': [_sag, (_bos[0] + 5.5, _bos[1] - 8.2), (_bos[0] - 5.5, _bos[1] - 8.2), _sol],
 }
-YAZILAR = {'SPACE': (136.0, 98.0), 'ENTER': (146.0, 62.0), '#24230 AG ROBOTİK': (-6.0, 124.0)}
+YAZILAR = {'SPACE': (SAG[0], SAG[1] + 29.5), 'ENTER': (SAG[0], SAG[1] - 2.5), '#24230 AG ROBOTİK': (-6.0, 124.0)}
 AYAKLAR = [(-66, 58), (-66, 95), (202.2, 58), (202.2, 95), (48, 4.5), (88.2, 4.5), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
 KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)
@@ -128,14 +139,13 @@ KABLO_OLUK = dict(en=5.0, taban=4.6)   # Ø3–4.5 USB kablosu; taban fişin eks
 BAG_YARIK = dict(y=166.0, boy=5.4, en=2.2, ic=3.6)   # kablo bağı (en çok 4.8 mm) için iki yarık; oluğun iki yanında
 ALT_KAPAK = dict(derin=1.3, kalin=1.2, pay=0.2)      # birleşim çizgisinin altına yapışan plaka
 
-# GND bilekliği kulağı: sol kanadın alt kenarında ince bir dil; üstünde M4 vida, altında pul + somun.
-# Bilekliğin timsah kıskacı bu dili ısırır. GND kablosu avuçluğun somun oluğundan kısa bir kanalla gelir.
-KULAK = dict(x0=-30.0, x1=-14.0, y0=3.0, y1=24.0, z0=5.3, z1=UST, vida=(-22.0, 10.0))   # üstü yüzeyle aynı hizada; altında pul + normal M4 somun
+M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']]
+TOPRAK_VIDALARI = [v for t in TUSLAR.values() for v in t['g']]
+# somun yuvalarının açısı: çiftin iki yuvası düz yüzleriyle karşı karşıya (aradaki duvar en kalın)
+M4_ACI = {v: 90 + math.degrees(math.atan2(t['vidalar'][-1][1] - t['vidalar'][0][1], t['vidalar'][-1][0] - t['vidalar'][0][0]))
+          for t in TUSLAR.values() for v in t['vidalar']}
 
-M4_VIDALAR = [v for t in TUSLAR.values() for v in t['vidalar']] + [v for g in GND_AVUC.values() for v in g]
 
-
-# ---------------------------------------------------------------- yardımcılar
 def yuvarlak_dikd(x0, y0, x1, y1, r):
     return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r, resolution=24)
 
@@ -333,17 +343,17 @@ def kama_oyugu(yc, pay=0.0):
 
 def ada(vidalar, ok=None):
     """Aksan adacığı: vidaların çevresinde yuvarlak ya da hap; yön tuşlarında okun baktığı yönde sivri uç."""
-    g = (Point(vidalar[0]) if len(vidalar) == 1 else LineString(vidalar)).buffer(ADA_R, resolution=24)
+    g = LineString([vidalar[0], vidalar[-1]]).buffer(ADA_R, resolution=24)
     if ok:
-        (x, y), (dx, dy) = vidalar[0], ok
+        (x, y), (dx, dy) = vidalar[-1], ok           # en dıştaki (sinyal) vidadan dışarı
         kenar = (x + dx * (ADA_R - 0.8), y + dy * (ADA_R - 0.8))
         nx, ny = -dy, dx
         uc = Point(x + dx * (ADA_R + 6.0), y + dy * (ADA_R + 6.0))
-        g = unary_union([g, uc.buffer(1.0, resolution=12)]).convex_hull     # damla biçimli işaretçi
+        g = g.union(unary_union([Point(x, y).buffer(ADA_R, resolution=24), uc.buffer(1.0, resolution=12)]).convex_hull)     # ucu sivri işaretçi
     return g
 
 
-adalar = unary_union([ada(t['vidalar'], t['ok']) for t in TUSLAR.values()] + [ada(g) for g in GND_AVUC.values()])
+adalar = unary_union([ada(t['vidalar'], t['ok']) for t in TUSLAR.values()])
 yuva_cizgisi = yuva.buffer(3.4, resolution=24).difference(yuva.buffer(2.6, resolution=24)).difference(usb_kanal.buffer(1.0)).difference(jumper_kanallari.buffer(1.0)).difference(tasan.buffer(0.8))
 yuva_cizgisi = unary_union([p for p in parcalar_(yuva_cizgisi) if p.area > 1.0])   # kesilmeden kalan minik parçalar basılmaz
 yazilar = unary_union([metin(t, p) for t, p in YAZILAR.items()])
@@ -352,39 +362,26 @@ gomme_aksan = unary_union([yuva_cizgisi, yazilar])
 kart_ici = kart.buffer(-0.8)
 
 
-# Aynı gruptaki vidalar (SPACE'in iki vidası, GND avuçlukları) alttan tek bir somun oluğunu paylaşır:
-# oluk somun genişliğinde, somunlar dönemez; tek kablo oluk boyunca bütün pulların altından geçer.
-GRUPLAR = [t['vidalar'] for t in TUSLAR.values()] + list(GND_AVUC.values())
+# Her vidanın somun yuvası ayrıdır (yan yana iki vida farklı uçlara bağlı, birbirine değmemeli).
+GRUPLAR = [[v] for v in M4_VIDALAR]
 
 
 def m4_oluk(vidalar):
-    if len(vidalar) == 1:
-        return altigen(vidalar[0], M4_SOMUN_AA)
-    (x0, y0), (x1, y1) = vidalar[0], vidalar[-1]
-    aci = math.degrees(math.atan2(y1 - y0, x1 - x0))
-    return unary_union([altigen(p, M4_SOMUN_AA, aci) for p in vidalar] +
-                       [LineString(vidalar).buffer(M4_SOMUN_AA / 2, cap_style=2)])
+    return altigen(vidalar[0], M4_SOMUN_AA, M4_ACI[vidalar[0]])
 
 
 def m4_yuva(vidalar):
-    return m4_oluk(vidalar).union(unary_union([daire(p, M4_PUL_R) for p in vidalar]))
+    return m4_oluk(vidalar).union(daire(vidalar[0], M4_PUL_R))
 
+
+toprak_oluk = unary_union([LineString(p) for p in TOPRAK.values()]).buffer(KABLO_EN / 2 + 0.1)
 
 # ---- bağlantılar: (ad, Patara pedi ('P', ad) ya da vida ('V', nokta), vida)
-def zincir(bas, noktalar):
-    """Başlangıçtan en yakın komşu sırasıyla vidaları dolaşan zincir."""
-    kalan, sira, cur = list(noktalar), [], bas
-    while kalan:
-        nxt = min(kalan, key=lambda q: math.dist(q, cur))
-        sira.append(nxt)
-        kalan.remove(nxt)
-        cur = nxt
-    return sira
-
-
-BAGLANTILAR = []
-for ad, vidalar in [(k, t['vidalar']) for k, t in TUSLAR.items()] + list(GND_AVUC.items()):
-    BAGLANTILAR.append((ad, ('P', ad), ('V', zincir(PEDLER[ad], vidalar)[0])))
+BAGLANTILAR = [(k, ('P', k), ('V', t['s'])) for k, t in TUSLAR.items()] + [
+    ('GND_S', ('P', 'GND_S'), ('V', TOPRAK['GND_S'][0])),
+    ('GND_D', ('P', 'GND_D'), ('V', TUSLAR['ENTER']['g'][0])),
+    ('GND_D2', ('V', TUSLAR['ENTER']['g'][0]), ('V', TOPRAK['GND_D'][0])),
+]
 
 
 def cikis_noktasi(merkez, r, uygun, tercih):
@@ -404,6 +401,8 @@ def cikis_noktasi(merkez, r, uygun, tercih):
 tum_somun = [altigen(p, SOMUN_AA) for p in PEDLER.values()] + [m4_yuva(g) for g in GRUPLAR]
 tum_somun_nokta = [[p] for p in PEDLER.values()] + GRUPLAR
 somun_engel = unary_union([g.buffer(0.9) for g in tum_somun])
+_toprak_uclar = {TOPRAK['GND_S'][0], TOPRAK['GND_D'][0]}
+CIKIS_YONU = {('GND_D', 1): (-0.3, -1.0)}   # sağdaki toprak teli ENTER'ın altından gelsin, yukarı giden devamıyla kesişmesin
 CIKIS = {}                # (ad, uç 0/1) -> delik merkezi
 secilen = []
 
@@ -418,6 +417,7 @@ for ad, a, b in BAGLANTILAR:
         diger = uc_nokta(b if i == 0 else a)
         merkez = uc_nokta(uc)
         tercih = (diger[0] - merkez[0], diger[1] - merkez[1] + 1e-4)
+        tercih = CIKIS_YONU.get((ad, i), tercih)
         mevcut = unary_union([daire(q, 2 * CIKIS_R + 1.6) for q in secilen]) if secilen else Polygon()   # delikler arası en az 1.6 mm duvar
         if uc[0] == 'P':
             diger_pul = unary_union([daire(q, PATARA_PUL_R + 0.8) for n, q in PEDLER.items() if n != uc[1]] + [mevcut])
@@ -431,6 +431,7 @@ for ad, a, b in BAGLANTILAR:
             kendi = unary_union([g for g, q in zip(tum_somun, tum_somun_nokta) if merkez in q])
             ok = lambda pt: (pt.buffer(CIKIS_R).within(govde.buffer(-4)) and not pt.buffer(CIKIS_R).intersects(diger_somun)
                              and pt.distance(kendi) > 0.7
+                             and pt.distance(toprak_oluk) > CIKIS_R + 1.0
                              and not pt.buffer(CIKIS_R).intersects(mevcut) and not pt.buffer(CIKIS_R).intersects(yuva.buffer(1)))
             p = cikis_noktasi(merkez, 6.1, ok, tercih)
         CIKIS[(ad, i)] = p
@@ -501,6 +502,7 @@ def kablo_yollari():
         box(ORTA_X - 1.2 - yari, -10, ORTA_X + 1.2 + yari, 200),
     ]).union(Polygon(govde.exterior).buffer(0).symmetric_difference(box(X0, Y0, X1, Y1)))
     temel = np.where(rasterla(sabit), np.inf, 1.0)
+    temel[rasterla(toprak_oluk.buffer(yari)) & np.isfinite(temel)] = 6.0      # derin toprak oluğunu dik kesebilir, boyunca gitmesin
     yollar, kesisim = {}, []
     for ad, _, _ in BAGLANTILAR:
         m = temel.copy()
@@ -523,6 +525,24 @@ def kablo_yollari():
 
 
 ALT_YOL, KESISIM = kablo_yollari()
+
+
+def alt_isaretler():
+    """Alt yüzde her toprak somununun yanına, alttan okunan küçük bir "T": hangi vidaya siyah tel gideceği görünür."""
+    dolu = unary_union([toprak_oluk] + tum_somun + [LineString(p).buffer(KABLO_EN / 2) for p in ALT_YOL.values()]
+                       + [daire(q, CIKIS_R) for q in CIKIS.values()] + [daire(p, 5.2) for p in AYAKLAR])
+    out, harf_t = [], affinity.scale(metin('T', (0, 0), boy=3.4), -1, 1, origin=(0, 0))
+    for v in TOPRAK_VIDALARI:
+        for r, derece in itertools.product((7.0, 7.6, 8.2, 9.0), range(0, 360, 15)):
+            q = (v[0] + r * math.cos(math.radians(derece)), v[1] + r * math.sin(math.radians(derece)))
+            g = affinity.translate(harf_t, *q)
+            if g.distance(dolu) > 0.9 and all(g.distance(o) > 1.5 for o in out):
+                out.append(g)
+                break
+    return unary_union(out)
+
+
+alt_isaret = alt_isaretler()
 
 
 # ---------------------------------------------------------------- gövde
@@ -550,12 +570,6 @@ def konsol(kapak_yuvasi=True):
     m -= prizma(bag_yariklari, -1, UST + 1)                                 # kablo bağı yarıkları
     if kapak_yuvasi:                                                         # yalnızca iki yarılı baskıda gerekir
         m -= prizma(alt_kapak_yuva, -1, ALT_KAPAK['derin'])                 # alt kapağın yuvası
-    # GND bilekliği kulağı
-    m += prizma(kulak_sekli(), KULAK['z0'], KULAK['z1'])
-    m -= prizma(daire(KULAK['vida'], M4_DELIK / 2), -1, UST + 1)
-    avuc = GND_AVUC['GND_S']
-    orta = min(avuc, key=lambda v: abs(v[0] - KULAK['vida'][0]))
-    m -= prizma(LineString([(orta[0], orta[1] - 3.0), (KULAK['vida'][0], KULAK['y1'] - 4.0)]).buffer(KABLO_EN / 2 + 0.1), -1, KABLO_DERIN)
     m -= prizma(gomme_aksan, UST - AKSAN_GOMME, UST + 1)
     m -= prizma(adalar, UST - ADA_GOMME, UST + 1)
     # Patara tarafı: vida, alttan somun + pul yuvası (destek sütununun içinde)
@@ -569,6 +583,8 @@ def konsol(kapak_yuvasi=True):
         for p in g:
             m -= prizma(daire(p, M4_DELIK / 2), -1, UST + 3)
             m -= prizma(daire(p, M4_PUL_R), M4_TAVAN - M4_PUL_KAT, M4_TAVAN)
+    m -= prizma(toprak_oluk, -1, M4_TAVAN - 0.1)            # toprak telinin derin olukları
+    m -= prizma(alt_isaret, -1, 0.4)                        # toprak somunlarının yanında "T"
     for ad, a, b in BAGLANTILAR:
         m -= prizma(LineString(ALT_YOL[ad]).buffer(KABLO_EN / 2, resolution=8), -1, KABLO_DERIN)
         for i, uc in enumerate((a, b)):
@@ -623,11 +639,6 @@ def topuz():
     return m
 
 
-def kulak_sekli():
-    k = KULAK
-    return yuvarlak_dikd(k['x0'], k['y0'], k['x1'], k['y1'], 4)
-
-
 def alt_kapak():
     """Birleşim çizgisinin altına yapışan plaka: iki yarıyı geniş alandan bağlar. Düz yatırılarak basılır."""
     k = ALT_KAPAK
@@ -649,42 +660,50 @@ def somun_deneme():
     return m
 
 
+def cift_deneme():
+    """Büyük parçayı basmadan parmakla dene: üç tuş, vida aralıkları 9.0 / 9.6 / 10.4 mm. 4 mm levha; vidaların ucu ve
+    somunu altta açıkta kalır, timsah kıskaç doğrudan vidaya takılır. En rahat tetiklenen aralık CIFT'e yazılır."""
+    T, m, ust_ = 4.0, prizma(yuvarlak_dikd(0, 0, 93, 30, 4), 0, 4.0), Manifold()
+    for i, c in enumerate([9.0, 9.6, 10.4]):
+        x, y = 16.5 + 30 * i, 11.0
+        cift = [(x - c / 2, y), (x + c / 2, y)]
+        m += prizma(ada(cift), T, T + ADA_YUKSEK)
+        for q in cift:
+            m -= prizma(daire(q, M4_DELIK / 2), -1, 10)
+        m -= prizma(metin(f'{c:.1f}', (x, 24.0), boy=4.0), T - 0.6, T + 1)
+    return m
+
+
 def deneme(m):
     return m ^ prizma(box(8.0, 52.0, 46.0, 98.0), -5, 20)
 
 
 # ---------------------------------------------------------------- önizleme verisi
 def kablo_3b(ad, a, b):
-    z_alt = KABLO_DERIN - 0.7
-    pts = []
+    z_alt, pts = KABLO_DERIN - 0.7, []
     q, merkez = CIKIS[(ad, 1)], uc_nokta(b)
-    grup = next(g for g in GRUPLAR if merkez in g)
-    for v in sorted(grup, key=lambda v: -math.dist(v, merkez)):     # oluk boyunca öteki vidaların pullarının altından
-        pts.append([*v, M4_TAVAN - 0.35])
-    pts += [[*q, M4_TAVAN - 0.35], [*q, z_alt]]
+    pts += [[*merkez, M4_TAVAN - 0.35], [*q, M4_TAVAN - 0.35], [*q, z_alt]]
     pts += [[x, y, z_alt] for x, y in ALT_YOL[ad][1:-1]]
     q, merkez = CIKIS[(ad, 0)], uc_nokta(a)
-    if a[0] == 'P':
-        pts += [[*q, z_alt], [*q, PATARA_SOMUN_TAVAN - 0.35], [*merkez, PATARA_SOMUN_TAVAN - 0.35]]
-    else:
-        pts += [[*q, z_alt], [*q, M4_TAVAN - 0.35], [*merkez, M4_TAVAN - 0.35]]
+    tavan = PATARA_SOMUN_TAVAN if a[0] == 'P' else M4_TAVAN
+    pts += [[*q, z_alt], [*q, tavan - 0.35], [*merkez, tavan - 0.35]]
     return [[round(v, 2) for v in p] for p in pts]
 
 
 def kablo_boylari():
-    out = {}
-    for ad, a, b in BAGLANTILAR:
-        grup = next(g for g in GRUPLAR if uc_nokta(b) in g)
-        oluk = LineString(grup).length if len(grup) > 1 else 0
-        uz = LineString(ALT_YOL[ad]).length + 6.1 + (5.1 + UST if a[0] == 'P' else 6.1 + M4_TAVAN) + M4_TAVAN + 24 + oluk
-        out[ad] = math.ceil(uz / 10)
-    return out
+    """Kesilecek boylar (cm): uçlardaki kıvrım payı dahil. Toprak telleri her yanda tek parçadır."""
+    uz = {ad: LineString(ALT_YOL[ad]).length + 6.1 + (5.1 + PATARA_SOMUN_TAVAN if a[0] == 'P' else 6.1 + M4_TAVAN) + M4_TAVAN + 24 for ad, a, b in BAGLANTILAR}
+    uz['GND_S'] += LineString(TOPRAK['GND_S']).length + 4 * 10            # her vidada bir tur
+    uz['GND_D'] += uz.pop('GND_D2') + LineString(TOPRAK['GND_D']).length + 3 * 10
+    return {ad: math.ceil(v / 10) for ad, v in uz.items()}
 
 
 def onizleme_verisi():
     return {
         'kart': KART['dis'], 'delikler': KART['delikler'], 'pedler': PEDLER, 'ust': UST, 'oturma': OTURMA,
-        'patara_tavan': PATARA_SOMUN_TAVAN, 'tus_vida': {k: t['vidalar'] for k, t in TUSLAR.items()}, 'gnd_vida': GND_AVUC, 'ada_yuksek': ADA_YUKSEK, 'm4_tavan': M4_TAVAN,
+        'patara_tavan': PATARA_SOMUN_TAVAN, 'tus_vida': {k: t['s'] for k, t in TUSLAR.items()},
+        'toprak_vida': TOPRAK_VIDALARI, 'ada_yuksek': ADA_YUKSEK, 'm4_tavan': M4_TAVAN,
+        'toprak_tel': [[[round(x, 2), round(y, 2), M4_TAVAN - 0.35] for x, y in p] for p in TOPRAK.values()],
         'kablolar': {ad: dict(nokta=kablo_3b(ad, a, b), gnd=ad.startswith('GND'),
                               uclar=[uc_nokta(a), uc_nokta(b)], patara=a[0] == 'P') for ad, a, b in BAGLANTILAR},
         'kablo_cm': kablo_boylari(), 'kesisim': KESISIM,
@@ -739,6 +758,7 @@ if __name__ == '__main__':
     yaz(topuz(), f'patara-konsol-topuz-x{len(PEDLER)}.stl')
     yaz(deneme(tum), 'patara-konsol-deneme.stl')
     yaz(somun_deneme(), 'patara-konsol-somun-deneme.stl')
+    yaz(cift_deneme(), 'patara-konsol-cift-vida-deneme.stl')
     yaz(alt_kapak(), 'patara-konsol-alt-kapak.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
