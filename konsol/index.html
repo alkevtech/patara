@@ -74,7 +74,7 @@
 
   <h2>Dosyalar</h2>
   <div class="indir">
-    <a href="stl/patara-konsol-tek-parca.3mf" download>tek parça (3MF, iki renk, A1 tablasına 45° yatırılmış)</a>
+    <a href="stl/patara-konsol-tek-parca.3mf" download>tek parça (3MF, iki renk, A1 tablasına hazır)</a>
     <a href="stl/patara-konsol-sol.3mf" download>sol yarı (3MF, iki renk)</a>
     <a href="stl/patara-konsol-sag.3mf" download>sağ yarı (3MF, iki renk)</a>
     <a href="stl/patara-konsol-sol-govde.stl" download>sol gövde</a>
@@ -98,9 +98,9 @@
       <h3>Malzemeler</h3>
       <table>
         <tr><th>Parça</th><th>Adet</th><th>Not</th></tr>
-        <tr><td>PLA filament, ana renk</td><td>~180 g</td><td>gövde (öneri: kırık beyaz ya da açık gri)</td></tr>
+        <tr><td>PLA filament, ana renk</td><td>~150 g</td><td>gövde (öneri: kırık beyaz ya da açık gri)</td></tr>
         <tr><td>PLA filament, aksan rengi</td><td>~5 g</td><td>ped çerçeveleri, yuva çizgisi, yazılar (öneri: Patara yeşili)</td></tr>
-        <tr><td>Tek damarlı kablo, 24 AWG</td><td>~1,3 m</td><td>6 renkli (tuşlar) + 2 siyah (toprak)</td></tr>
+        <tr><td>Tek damarlı kablo, 24 AWG</td><td>~1,1 m</td><td>6 renkli (tuşlar) + 2 siyah (toprak)</td></tr>
         <tr><td>M4 × 10 bombe başlı imbus vida (ISO 7380, paslanmaz)</td><td>13</td><td>6 tuş + 7 toprak. Eski konsoldaki sayının aynısı: avuçlukların altı vidası toprak vidası oldu</td></tr>
         <tr><td>M4 fiberli somun (DIN 985)</td><td>13</td><td>alttaki yuvalara, naylon halka aşağı bakar; gevşemez</td></tr>
         <tr><td>M4 pul</td><td>yok</td><td>kullanma: Ø9 pul yandaki vidanın puluna değer ve tuş sürekli basılı kalır</td></tr>
@@ -119,7 +119,7 @@
         <tr><td>Doluluk</td><td>%15 (topuz %40)</td></tr>
         <tr><td>Renk</td><td>3MF dosyasını aç: gövde ve aksan tek nesnenin iki parçası; aksana ikinci rengi ata. STL kullanacaksan gövde ve aksanı birlikte aç, "tek nesne, çok parça" de</td></tr>
         <tr><td>Destek</td><td>gerekmez; parçalar düz yüzleri tablada olacak şekilde basılır</td></tr>
-        <tr><td>Tabla</td><td><b>Tek parça</b> (Bambu A1, 256 mm): <code>tek-parca.3mf</code> tablaya 45° yatırılmış gelir; döndürülmüş hâli 246 mm'lik karenin içinde, kenarlarda 5 mm pay. Çok renkli baskıda temizleme kulesini boş köşelerden birine sürükle. <b>İki yarı</b> (daha küçük tablalar): her yarı 220 mm tablaya sığar</td></tr>
+        <tr><td>Tabla</td><td><b>Tek parça</b> 240 × 174 mm: Bambu A1 tablasına (256 mm) döndürmeden, düz oturur; yanlarda 8 mm, arkada temizleme kulesi için 74 mm yer kalır. <b>İki yarı</b> (daha küçük tablalar): her yarı 220 mm tablaya sığar</td></tr>
       </table>
       <p style="font-size:14px;margin:8px 0 0">Ölçüler değiştirilebilir: <code>python3 uret.py</code> (manifold3d, shapely, trimesh) bütün STL'leri yeniden üretir. Kart verisi <code>veri/patara-kart.json</code> içinde.</p>
     </div>
@@ -128,7 +128,7 @@
   <h2>Kurulum</h2>
   <ol class="kurulum">
     <li><b>Bas.</b> 256 mm tablan (Bambu A1) varsa <code>tek-parca.3mf</code> dosyasını aç ve olduğu gibi bas: kama, alt kapak ve yapıştırma gerekmez, sonraki adıma geç. Daha küçük tablada iki yarı bas ve birleştir: her yarıyı gövde + aksan olarak tek seferde iki renkle bas. Kamayı 2 kez bas. İki yarının birleşim yüzünde, kartın altındaki orta kaburgada karşılıklı 2 dikdörtgen yuva var. Kamaları bir yarının yuvalarına yapıştır, birleşim yüzüne de yapıştırıcı sür, öbür yarıyı kamalara geçirip bastır; kamalar iki yarıyı hizalar. Sonra konsolu ters çevir ve alt kapağı birleşim çizgisinin üstündeki yuvaya yapıştır: iki yarıyı geniş bir alandan birbirine bağlar.</li>
-    <li><b>Kabloları kes.</b> Boylar (uçlara pay dahil): UP 12 cm, LEFT 13, RIGHT 8, DOWN 10, SPACE 12, ENTER 10; sol toprak 23, sağ toprak 24 cm. Renkli kabloların iki ucundan 12 mm soy. Siyah toprak kablolarının Patara ucundan 12 mm soy; öbür ucunu sol telde 12 cm, sağ telde 16 cm soy: çıplak tel toprak vidalarını tek tek dolaşacak.</li>
+    <li><b>Kabloları kes.</b> Boylar (uçlara pay dahil): UP 10 cm, LEFT 12, RIGHT 7, DOWN 9, SPACE 11, ENTER 8; sol toprak 20, sağ toprak 23 cm. Renkli kabloların iki ucundan 12 mm soy. Siyah toprak kablolarının Patara ucundan 12 mm soy; öbür ucunu sol telde 10 cm, sağ telde 14 cm soy: çıplak tel toprak vidalarını tek tek dolaşacak.</li>
     <li><b>Önce toprağı döşe.</b> Konsolu ters çevir. Toprak vidalarının yanında kazınmış küçük bir <b>T</b> var. Sol siyah tel Patara'nın GND yuvasından çıkar, LEFT, DOWN, RIGHT ve UP'ın T vidalarını bu sırayla dolaşır; aralarındaki derin oluğa, dibine kadar bastır. Sağ siyah tel GND yuvasından ENTER'ın T vidasına, oradan SPACE'in iki T vidasına gider (ortadaki SPACE vidasının altından dolaşır).</li>
     <li><b>Sonra tuş kabloları.</b> Her renkli kabloyu kendi kanalına bastır: bir ucu Patara'nın vidasının yuvasına, öbürü tuş vidasının yuvasına. LEFT kablosu haçın ortasından geçer ve derin toprak teline değmeden altından atlar; oradan yalıtımı soyulmamış geçsin.</li>
     <li><b>Tuş vidaları.</b> M4 × 10 bombe vidaları üstten tak. Alttan soyulmuş teli vidanın gövdesine "J" gibi kıvır (toprak telini vidanın çevresinde bir tur dolayıp devam ettir), fiberli somunu naylon halkası aşağıda olacak şekilde yuvasına bastır, üstten alyanla sık. <b>Pul koyma.</b> Bitince ölçü aletiyle bak: yan yana iki vida arasında bağlantı olmamalı, bütün T vidaları birbirine bağlı olmalı. Sonra sekiz lastik ayağı yapıştır.</li>
@@ -314,7 +314,7 @@ for (const [x, y] of Object.values(yer.pedler)) {
 scene.add(patara);
 
 const ADIMLAR = [
-  ['Baskı: gövde kırık beyaz, aksan Patara yeşili. Ortadaki yuva Patara\'nın dış hattıdır; kartın altı boştur, kart yalnızca ped noktalarına, montaj deliklerine ve orta kaburgaya oturur. Şapkanın üstündeki kanal USB fişi içindir. Alt kenardaki üç oyukta konsolun kenarı kartın arkasındaki CN1, CN2 ve CN3 başlıklarının ağzına kadar geri çekilir: Patara konsoldayken de bunlara Dupont kablo takılabilir. Yeşil adacıklar tuşların yeri; her birinde yan yana iki vida deliği var, yön tuşları okun baktığı yönde sivrilir. Kanat köşeleri, konsol Bambu A1 tablasına çapraz yatırılıp tek parça basılabilsin diye pahlıdır.', [0, 0, 0, 0]],
+  ['Baskı: gövde kırık beyaz, aksan Patara yeşili. Ortadaki yuva Patara\'nın dış hattıdır; kartın altı boştur, kart yalnızca ped noktalarına, montaj deliklerine ve orta kaburgaya oturur. Şapkanın üstündeki kanal USB fişi içindir. Alt kenardaki üç oyukta konsolun kenarı kartın arkasındaki CN1, CN2 ve CN3 başlıklarının ağzına kadar geri çekilir: Patara konsoldayken de bunlara Dupont kablo takılabilir. Yeşil adacıklar tuşların yeri; her birinde yan yana iki vida deliği var, yön tuşları okun baktığı yönde sivrilir. Konsol 240 mm geniştir, Bambu A1 tablasına düz sığar.', [0, 0, 0, 0]],
   ['Kablolar alttan geçer: gövde burada yarı saydam. Her kablo alt yüzdeki kanaldan geçer; iki ucu da alttan açık yarıklarla somun yuvalarına girer ve vidaya "J" kıvrılıp pul ve somunla sıkıştırılır: bir ucu Patara\'nın vidasında, öbürü tuş vidasında. Bakır renkli çıplak tel toprak hattıdır: her yanda tek parça, o yanın bütün toprak vidalarını derin oluklardan dolaşır.', [1, 0, 0, 1]],
   ['Her tuşta yan yana iki bombe vida: parlak olan tuş, koyu gösterilen toprak (gerçekte ikisi de aynı vida). Aralarında 2 mm boşluk var. SPACE\'te tuş ortada, toprak iki yanda. M4 × 10, alttaki fiberli somunlara, pulsuz.', [1, 1, 0, 0]],
   ['Patara yüzü yukarı yuvaya oturur, on topuzla sıkılır. Parmak iki vidanın ortasına basınca devre parmak ucunda kapanır; toprağa ayrıca değmek gerekmez.', [1, 1, 1, 0]],

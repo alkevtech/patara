@@ -80,7 +80,7 @@ M4_PUL_R = 4.15      # somunun üstünde tel halkası için yuvarlak kısım (pu
 M4_PUL_KAT = 0.7     # yuvarlak kısmın yüksekliği
 ADA_YUKSEK = 1.2     # hap adacığı yüzeyden bu kadar yükselir
 ADA_GOMME = 0.4
-ADA_R = 7.5          # hap adacığının yarı genişliği
+ADA_R = 6.0          # hap adacığının yarı genişliği
 
 KABLO_EN = 1.5       # 24 AWG tek damarlı kablo
 KABLO_DERIN = 1.6    # alt yüz kanalı
@@ -102,8 +102,9 @@ PEDLER = {
     'RCLICK': (113.3, 79.3),
 }
 
-ART = (-36.0, 74.0)  # yön haçının merkezi: kanadın kenarından 44 mm, başparmağın rahat eriştiği yer
-IC_R = 11.5          # haçta toprak vidalarının merkezden uzaklığı; sinyal vidası IC_R + CIFT'te
+EN = 240.0           # konsolun toplam genişliği: Bambu A1 tablasına (256) döndürmeden, düz sığar
+ART = (-21.5, 74.0)  # yön haçının merkezi: kanadın kenarından 30 mm, başparmağın rahat eriştiği yer
+IC_R = 9.4           # haçta toprak vidalarının merkezden uzaklığı; sinyal vidası IC_R + CIFT'te
 SAG = (2 * ORTA_X - ART[0], ART[1])     # sağ kanatta haçın simetriği
 
 
@@ -126,8 +127,8 @@ TOPRAK = {
     'GND_S': [TUSLAR[k]['g'][0] for k in ('LEFT', 'DOWN', 'RIGHT', 'UP')],
     'GND_D': [_sag, (_bos[0] + 5.5, _bos[1] - 8.2), (_bos[0] - 5.5, _bos[1] - 8.2), _sol],
 }
-YAZILAR = {'SPACE': (SAG[0], SAG[1] + 29.5), 'ENTER': (SAG[0], SAG[1] - 2.5), '#24230 AG ROBOTİK': (-6.0, 124.0)}
-AYAKLAR = [(-66, 58), (-66, 95), (202.2, 58), (202.2, 95), (48, 4.5), (88.2, 4.5), (30, 133), (106, 133)]
+YAZILAR = {'SPACE': (SAG[0], SAG[1] + 28.0), 'ENTER': (SAG[0], SAG[1] - 4.0), '#24230 AG ROBOTİK': (2.0, 122.0)}
+AYAKLAR = [(-40, 47), (-40, 101), (176.2, 47), (176.2, 101), (48, 4.5), (88.2, 4.5), (30, 133), (106, 133)]
 MONTAJ = [(56.4, 115.0), (79.7, 115.0), (56.2, 14.3), (80.0, 14.3)]   # Patara'nın 4 montaj deliği (STEP)
 KAMA = dict(uzun=10.0, en=4.4, z0=2.0, z1=5.5, pay=0.2)
 
@@ -277,15 +278,14 @@ def jumper_oyugu(a, b, n):
 
 jumper_kanallari = unary_union([jumper_oyugu(*v) for v in JUMPERLAR.values()])
 
-# Bambu A1 (256 x 256) tablasına çapraz (45°) yatırıldığında tek parça sığsın diye kanatların dış köşeleri
-# 45° pahlı ve geniş yarıçapla yuvarlatılmış: gövde, merkezi ELMAS_MERKEZ olan bir eşkenar dörtgenin içinde kalır.
-CAPRAZ_KARE = 248.0                       # 45° döndürülmüş gövdenin sığacağı kare (A1: 256, kenarlarda 4'er mm pay)
+# Kanatların dış köşeleri 45° pahlı ve geniş yarıçapla yuvarlatılmış: gövde merkezi ELMAS_MERKEZ olan eşkenar
+# dörtgenin içinde kalır (ele rahat oturur, filament azalır). Toplam genişlik EN.
 ELMAS_MERKEZ = (ORTA_X, 77.0)
-ELMAS_R = CAPRAZ_KARE / math.sqrt(2)      # |x - cx| + |y - cy| <= ELMAS_R
+ELMAS_R = 162.0                           # |x - cx| + |y - cy| <= ELMAS_R
 _ex, _ey = ELMAS_MERKEZ
 elmas = Polygon([(_ex + ELMAS_R, _ey), (_ex, _ey + ELMAS_R), (_ex - ELMAS_R, _ey), (_ex, _ey - ELMAS_R)])
 KANAT_KOSE_R = 16.0
-kanatlar = unary_union([box(-80.0, 18.0, 22.0, 136.0), box(114.2, 18.0, 216.2, 136.0)]).intersection(elmas.buffer(-1.0, join_style=2))
+kanatlar = unary_union([box(ORTA_X - EN / 2, 18.0, 22.0, 136.0), box(114.2, 18.0, ORTA_X + EN / 2, 136.0)]).intersection(elmas.buffer(-1.0, join_style=2))
 kanatlar = kanatlar.buffer(-KANAT_KOSE_R, resolution=24).buffer(KANAT_KOSE_R, resolution=24)
 govde = unary_union([
     yuvarlak_dikd(4.0, 0.0, 132.2, 141.0, 10),
@@ -348,7 +348,7 @@ def ada(vidalar, ok=None):
         (x, y), (dx, dy) = vidalar[-1], ok           # en dıştaki (sinyal) vidadan dışarı
         kenar = (x + dx * (ADA_R - 0.8), y + dy * (ADA_R - 0.8))
         nx, ny = -dy, dx
-        uc = Point(x + dx * (ADA_R + 6.0), y + dy * (ADA_R + 6.0))
+        uc = Point(x + dx * (ADA_R + 2.0), y + dy * (ADA_R + 2.0))
         g = g.union(unary_union([Point(x, y).buffer(ADA_R, resolution=24), uc.buffer(1.0, resolution=12)]).convex_hull)     # ucu sivri işaretçi
     return g
 
@@ -762,9 +762,8 @@ if __name__ == '__main__':
     yaz(alt_kapak(), 'patara-konsol-alt-kapak.stl')
     yaz_3mf([('govde', sol), ('aksan', asol)], 'patara-konsol-sol.3mf')
     yaz_3mf([('govde', sag), ('aksan', asag)], 'patara-konsol-sag.3mf')
-    # A1 (256 mm) tablasına hazır: 45° döndürülmüş
-    cx, cy = ELMAS_MERKEZ
-    don = lambda m: m.translate([-cx, -cy, 0]).rotate([0, 0, 45]).translate([128.0, 128.0, 0])
+    # A1 (256 mm) tablasına hazır: düz, ortalı; önde 8 mm pay, arkada temizleme kulesine geniş şerit
+    don = lambda m: m.translate([128.0 - ORTA_X, 8.0 - govde.bounds[1], 0])
     yaz_3mf([('govde', don(tek)), ('aksan', don(ak))], 'patara-konsol-tek-parca.3mf')
     json.dump(onizleme_verisi(), open(os.path.join(KLASOR, 'veri', 'yerlesim.json'), 'w'))
     print('baglantilar:', [(a, x, y) for a, x, y in BAGLANTILAR])
