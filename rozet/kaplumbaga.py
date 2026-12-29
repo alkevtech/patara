@@ -20,6 +20,7 @@ from shapely.ops import unary_union
 
 import uret as u
 
+TARZ = 'sevimli'                # 'sevimli': büyük başlı, iri gözlü çizim (sevimli.py) · 'kart': kartın ön yüzünün kopyası
 EN = 58.0                       # rozetin genişliği (kol ucundan kol ucuna)
 PX = (55, 1992, 45, 2304)       # görüntüde kartın sınırları (x0, x1, y0, y1)
 S = EN / (PX[1] - PX[0])        # mm / piksel
@@ -30,7 +31,7 @@ PED_R = 1.25                    # kollardaki ped noktaları
 UNVAN = dict(yazi='PATARA ELÇİSİ', boy=2.9, dar=True, ara=0.14)
 TAKIM = dict(yazi='#24230 AG ROBOTİK', boy=2.6, dar=True, ara=0.17)
 AD = dict(boy=7.5, en_kucuk=3.2, pay=1.0, ara=0.7)
-IGNE_Y = 5.0                    # iğnenin yüksekliği (kabuk merkezinin üstünde, dar boyna gelmeden)
+IGNE_Y = 4.0                    # iğnenin yüksekliği (kabuk merkezinin üstünde, dar boyna gelmeden)
 PLAKA = dict(sutun=4, satir=3, dx=61.0, dy=70.0)
 # kartın pedleri (STEP, mm) → görüntü
 PEDLER = [(39.0, 87.4), (29.9, 86.1), (22.9, 79.3), (20.5, 71.4), (21.6, 62.6), (97.2, 87.4), (106.3, 86.1), (113.3, 79.3), (115.7, 71.4), (114.8, 62.6)]
@@ -51,6 +52,9 @@ def yumusat(g, r):
     return g.buffer(r, resolution=16).buffer(-2 * r, resolution=16).buffer(r, resolution=16)
 
 
+NOKTA = 0.47        # harf noktalarının gövdeye ve birbirine en az uzaklığı
+
+
 def kalinlastir(g, w=0.44):
     """Memenin basamayacağı kadar ince yerleri (Ç ve Ş'nin kuyruğu gibi) w mm'ye yaklaştırır."""
     for _ in range(4):
@@ -58,12 +62,20 @@ def kalinlastir(g, w=0.44):
         if ince.is_empty:
             break
         g = g.union(ince.buffer(0.05))
-    # İ, i, ö, ü noktaları harfin gövdesine yapışmasın: arada en az 0,42 mm
+    # İ, i, ö, ü noktaları harfin gövdesine yapışmasın: arada en az NOKTA mm
     p = sorted(u.parcalar_(g), key=lambda q: -q.area)
     out = []
     for q in p:
-        alt = [h for h in out if h.bounds[0] - 0.1 < q.centroid.x < h.bounds[2] + 0.1 and h.centroid.y < q.centroid.y and q.distance(h) < 0.42]
-        out.append(affinity.translate(q, 0, 0.42 - min(q.distance(h) for h in alt)) if alt else q)
+        alt = [h for h in out if h.bounds[0] - 0.1 < q.centroid.x < h.bounds[2] + 0.1 and h.centroid.y < q.centroid.y and q.distance(h) < NOKTA]
+        out.append(affinity.translate(q, 0, NOKTA - min(q.distance(h) for h in alt)) if alt else q)
+    # ö, ü'nün iki noktası birbirine yapışmasın
+    for n, q in enumerate(out):
+        for m in range(n):
+            h = out[m]
+            if q.area < 0.12 * p[0].area + 0.4 and h.area < 0.12 * p[0].area + 0.4 and abs(q.centroid.y - h.centroid.y) < 0.2 and q.distance(h) < NOKTA:
+                k = (NOKTA - q.distance(h)) / 2 * (1 if q.centroid.x > h.centroid.x else -1)
+                out[n], out[m] = affinity.translate(q, k, 0), affinity.translate(h, -k, 0)
+                q = out[n]
     return unary_union(out)
 
 
@@ -74,6 +86,11 @@ def kaplumbaga():
     """Bütün rozetlerde ortak bölgeler: siluet, baş renkleri, kabuk, levha, piyano, pedler."""
     global _K
     if _K is not None:
+        return _K
+    if TARZ == 'sevimli':
+        import sevimli
+        sevimli.yazi_tipi()
+        _K = sevimli.ciz(UNVAN['yazi'], TAKIM['yazi'], lambda t, boy: satir_ciz(t, boy, True, 0.1))
         return _K
     im = np.asarray(Image.open(u.GORSEL).convert('RGBA')).astype(float)
     r, g, b, a = (im[..., i] for i in range(4))
@@ -114,7 +131,7 @@ def kaplumbaga():
     return _K
 
 
-def satir_ciz(t, boy, dar):
+def satir_ciz(t, boy, dar, ara=None):
     """Tek satır; harflerin tabanı y=0, yatayda ortalı."""
     parca, x = [], 0.0
     for ch in t:
@@ -123,8 +140,11 @@ def satir_ciz(t, boy, dar):
             continue
         p, w = u.harf(ch, boy, dar)
         parca.append(affinity.translate(p, x, 0))
-        x += w + 0.11 * boy
-    g = kalinlastir(unary_union(parca))
+        x += w + (ara if ara is not None else 0.09 if TARZ == 'sevimli' else 0.11) * boy
+    g = unary_union(parca)
+    if dar and TARZ == 'sevimli':                    # bu yazı tipinin dar sürümü yok: yatayda %86
+        g = affinity.scale(g, 0.86, 1, origin=(0, 0))
+    g = kalinlastir(g)
     return affinity.translate(g, -(g.bounds[0] + g.bounds[2]) / 2, 0)
 
 
@@ -140,10 +160,39 @@ def yazi_sigdir(satirlar, alan, y_ust, y_alt, boy, en_kucuk, dar):
             while affinity.translate(alt, 0, y).distance(g) < AD['ara']:
                 y -= 0.05
             g = g.union(affinity.translate(alt, 0, y))
-        g = affinity.translate(g, cx, (y_ust + y_alt) / 2 - (g.bounds[1] + g.bounds[3]) / 2)
-        if g.within(alan) and g.bounds[3] <= y_ust and g.bounds[1] >= y_alt:
-            return g, boy
+        orta = (y_ust + y_alt) / 2 - (g.bounds[1] + g.bounds[3]) / 2
+        uyan = [dy for dy in np.arange(-8, 8.01, 0.2) if (q := affinity.translate(g, cx, orta + dy)).within(alan) and q.bounds[3] <= y_ust and q.bounds[1] >= y_alt]
+        if uyan:                                      # sığdığı aralığın ortasına
+            return affinity.translate(g, cx, orta + (uyan[0] + uyan[-1]) / 2), boy
         boy -= 0.1
+    return None, 0
+
+
+def iki_satir(satirlar, alan, tavan=6.2):
+    """Sevimli rozet: her satır kendi genişliğine göre büyür (kısa ad büyük kalır), sonra ikisi birlikte alana sığana kadar küçülür."""
+    en = (alan.bounds[2] - alan.bounds[0]) * 0.97
+    secim = []
+    for t in satirlar:
+        for dar in (False, True):
+            g = satir_ciz(t, 5.0, dar)
+            b = min(tavan, 5.0 * en / (g.bounds[2] - g.bounds[0]))
+            if b >= 5.2 or dar:
+                break
+        secim.append((t, b, dar))
+    cx, cy = (alan.bounds[0] + alan.bounds[2]) / 2, (alan.bounds[1] + alan.bounds[3]) / 2
+    for n in range(60):
+        k = 0.985 ** n
+        (t1, b1, d1), (t2, b2, d2) = secim
+        g, alt = satir_ciz(t1, b1 * k, d1), satir_ciz(t2, b2 * k, d2)
+        y = -b2 * k * 1.12
+        while affinity.translate(alt, 0, y).distance(g) < AD['ara'] + 0.1:
+            y -= 0.05
+        g = g.union(affinity.translate(alt, 0, y))
+        g = affinity.translate(g, cx, cy - (g.bounds[1] + g.bounds[3]) / 2)
+        for dy in sorted(np.arange(-6, 6.01, 0.2), key=abs):          # ortaya en yakın yer
+            q = affinity.translate(g, 0, dy)
+            if q.within(alan):
+                return q, (b1 * k, b2 * k)
     return None, 0
 
 
@@ -160,8 +209,12 @@ def levha_yazisi(isim=None):
             if q.within(alan):
                 return q
         raise ValueError(o['yazi'] + ' levhaya sığmıyor')
-    unvan, takim = sabit(UNVAN, True), sabit(TAKIM, False)
-    y_ust, y_alt = unvan.bounds[1] - AD['pay'], takim.bounds[3] + AD['pay']
+    if TARZ == 'sevimli':        # unvan ve takım şapkada (sevimli.py); levha yalnızca ad içindir
+        unvan = takim = Polygon()
+    else:
+        unvan, takim = sabit(UNVAN, True), sabit(TAKIM, False)
+    y_ust = alan.bounds[3] if unvan.is_empty else unvan.bounds[1] - AD['pay']
+    y_alt = (alan.bounds[1] if takim.is_empty else takim.bounds[3]) + (0 if takim.is_empty else AD['pay'])
     ad_alani = alan.intersection(box(-99, y_alt, 99, y_ust))
     if not isim:
         return kalinlastir(unary_union([unvan, takim])), None, 'boş', ad_alani
@@ -180,6 +233,10 @@ def levha_yazisi(isim=None):
         g, boy = yazi_sigdir(satirlar, alan, y_ust, y_alt, AD['boy'], AD['en_kucuk'], dar)
         if g is not None and (en_iyi is None or boy - ceza > en_iyi[0]):
             en_iyi = (boy - ceza, g, f"{len(satirlar)} satır, {'dar' if dar else 'normal'} yazı, {boy:.1f} mm")
+    if TARZ == 'sevimli' and (elle or len(kelime) > 1):
+        g, b = iki_satir(elle or cift, ad_alani)
+        if g is not None and min(b) >= AD['en_kucuk']:
+            en_iyi = (0, g, f'2 satır, {b[0]:.1f} / {b[1]:.1f} mm')
     if en_iyi is None:
         raise ValueError(f'"{isim}" sığmıyor; daha kısa yaz')
     ad = en_iyi[1]
@@ -194,6 +251,8 @@ def bolgeler(isim=None):
     siyah = unary_union([k['bas']['siyah'], k['kabuk'].difference(k['levha']).difference(k['beyaz']), yazi])
     beyaz = unary_union([k['bas']['beyaz'], k['beyaz']]).difference(siyah)
     bej = unary_union([k['bas']['bej'], k['levha'], k['ped']]).difference(siyah).difference(beyaz)
+    tum = unary_union([siyah, beyaz, bej])                       # renkler arasındaki kıl payı boşluklar siyaha katılır
+    siyah = siyah.union(tum.buffer(0.04).buffer(-0.04).difference(tum))
     return {'siyah': siyah.intersection(dis), 'beyaz': beyaz.intersection(dis), 'bej': bej.intersection(dis)}, ad, aciklama, ad_alani
 
 
@@ -207,6 +266,7 @@ def rozet(isim=None):
     for m in kakma.values():
         govde -= m
     govde += u.percin_yuvasi(IGNE_Y, u.KALIN)
+    govde = max(govde.decompose(), key=lambda m: m.volume())     # hacmi olmayan çizgi artıklarını at
     return {'yesil': govde, **kakma}, renk, ad, aciklama
 
 

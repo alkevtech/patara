@@ -61,11 +61,11 @@ for isim in ornekler:
     if isim is None:
         tamam(ortak < 0.05, 'renkler üst üste binmiyor')
         for r in ('beyaz', 'bej', 'siyah'):
-            q = ince(renk[r] if r != 'bej' else renk[r].union(k.levha_yazisi()[0]), 0.4)     # harflerin içi ve arası ayrıca bakılır
+            q = ince(renk[r] if r != 'bej' else unary_union([renk[r], k.levha_yazisi()[0], K.get('siper', Point())]), 0.4)     # harflerin içi ve arası ayrıca bakılır
             tamam(not q, f"{r}: 0,4 mm'den dar bölge yok" + ('' if not q else ' — ' + ', '.join(f'({p.centroid.x:.1f},{p.centroid.y:.1f}) {p.area:.2f} mm2' for p in q[:5])))
         yesil = d.difference(unary_union(list(renk.values())))
         harfler = u.parcalar_(k.levha_yazisi()[0])
-        ara = min(p.distance(q) for n, p in enumerate(harfler) for q in harfler[:n])
+        ara = min(p.distance(q) for hs in (harfler, u.parcalar_(K['siper']) if 'siper' in K else []) for n, p in enumerate(hs) for q in hs[:n])
         tamam(ara >= 0.4, f'küçük yazılarda harfler arası en az {ara:.2f} mm (birbirine yapışmaz)')
         a = alan.bounds
         tamam(alan.difference(unary_union([renk['bej']])).area < 0.01, f'ad alanı boş: {a[2] - a[0]:.0f} x {a[3] - a[1]:.0f} mm (kalemle yazılır ya da etiket yapıştırılır)')
