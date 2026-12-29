@@ -246,7 +246,7 @@ def harf(ch, boy, dar=False):
     return dis.difference(ic), f['hmtx'][g][0] * olcek
 
 
-def yay_yazi(yazi, boy, taban_r, aralik, ust):
+def yay_yazi(yazi, boy, taban_r, aralik, ust, delik=0.3, yumusak=0.2):
     """Yazıyı çemberin üstüne (ust=True: soldan sağa saat yönünde, harflerin tepesi dışa) ya da altına
     (harflerin tepesi merkeze, soldan sağa saatin tersine) dizer."""
     harfler = [harf(ch, boy) for ch in yazi]
@@ -268,8 +268,8 @@ def yay_yazi(yazi, boy, taban_r, aralik, ust):
             q = affinity.translate(q, taban_r * math.cos(th), taban_r * math.sin(th))
         parca.append(q)
         s += w + aralik
-    g = unary_union(parca).buffer(0.2, resolution=8).buffer(-0.2, resolution=8)
-    return unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area >= 0.3]) for q in parcalar_(g)])
+    g = unary_union(parca).buffer(yumusak, resolution=8).buffer(-yumusak, resolution=8)
+    return unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area >= delik]) for q in parcalar_(g)])
 
 
 # ---------------------------------------------------------------- rozet
