@@ -90,7 +90,7 @@ def kaplumbaga():
     if TARZ == 'sevimli':
         import sevimli
         sevimli.yazi_tipi()
-        _K = sevimli.ciz(UNVAN['yazi'], TAKIM['yazi'], lambda t, boy: satir_ciz(t, boy, True, 0.1))
+        _K = sevimli.ciz(UNVAN['yazi'], TAKIM['yazi'], lambda t, boy: satir_ciz(t, boy, True, 0.125))
         return _K
     im = np.asarray(Image.open(u.GORSEL).convert('RGBA')).astype(float)
     r, g, b, a = (im[..., i] for i in range(4))
