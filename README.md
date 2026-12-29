@@ -139,6 +139,8 @@ Oyunlar [Phaser 3.90](https://phaser.io) (MIT, `vendor/phaser/`) ile çalışır
 | `rozet/kontrol.py` | Baskı öncesi kontrol: kapalı parçalar, renk çakışması, 0,4 mm'den ince ayrıntı, tabla |
 | `rozet/gorsel/` | Önizleme görüntüleri |
 
+**Kaplumbağa biçimli rozet:** `python3 kaplumbaga.py`. Rozetin dış hattı Patara'nın siluetidir (59 × 68 mm, 3 mm); kabuğundaki levhada üstte "PATARA ELÇİSİ", altta "#24230 AG ROBOTİK", ortada 37 × 10 mm ad alanı, altında piyano vardır. Aynı dört filament: yeşil gövde, bej, beyaz, siyah. Arkada aynı ısıl perçin yuvası. `stl/kaplumbaga/kaplumbaga-bos.3mf` ve 12'li A1 plakasında ad alanı boştur (kalıcı kalemle yazılır ya da etiket yapıştırılır); `isimler.txt` doluysa her öğrenciye adı basılı bir rozet ve isimli plakalar da üretilir. Kontrol: `kaplumbaga_kontrol.py`.
+
 Baskı: 0,2 mm katman, destek yok, ön yüz tablada (pürüzsüz tablada en temiz sonuç). Renkler yalnızca ilk 3 katmanda değişir; 12'li plakada filament değişimi ve atık az olur. Rozet başına ~7 g beyaz, toplam ~1 g öbür renkler.
 
 ## Patara Taban (3B baskı)
