@@ -28,8 +28,8 @@ PIYANO = 0.26                   # kabuğun alttaki bu oranı piyano
 PED_R = 1.25                    # kollardaki ped noktaları
 # levhadaki yazılar: üstte unvan, ortada ad (boş rozette yok), altta takım
 UNVAN = dict(yazi='PATARA ELÇİSİ', boy=2.9, dar=True, ara=0.14)
-TAKIM = dict(yazi='#24230 AG ROBOTİK', boy=2.8, dar=True, ara=0.17)
-AD = dict(boy=7.5, en_kucuk=3.2, pay=1.2, satir=0.35)
+TAKIM = dict(yazi='#24230 AG ROBOTİK', boy=2.6, dar=True, ara=0.17)
+AD = dict(boy=7.5, en_kucuk=3.2, pay=1.0, ara=0.7)
 IGNE_Y = 5.0                    # iğnenin yüksekliği (kabuk merkezinin üstünde, dar boyna gelmeden)
 PLAKA = dict(sutun=4, satir=3, dx=61.0, dy=70.0)
 # kartın pedleri (STEP, mm) → görüntü
@@ -114,18 +114,33 @@ def kaplumbaga():
     return _K
 
 
+def satir_ciz(t, boy, dar):
+    """Tek satır; harflerin tabanı y=0, yatayda ortalı."""
+    parca, x = [], 0.0
+    for ch in t:
+        if ch == ' ':
+            x += boy * 0.32
+            continue
+        p, w = u.harf(ch, boy, dar)
+        parca.append(affinity.translate(p, x, 0))
+        x += w + 0.11 * boy
+    g = kalinlastir(unary_union(parca))
+    return affinity.translate(g, -(g.bounds[0] + g.bounds[2]) / 2, 0)
+
+
 def yazi_sigdir(satirlar, alan, y_ust, y_alt, boy, en_kucuk, dar):
-    """Satırları y_alt–y_ust arasına ortalar; alana sığan en büyük boyu bulur."""
+    """Satırları y_alt–y_ust arasına ortalar; alana sığan en büyük boyu bulur. Satırlar arasında en az AD['ara'] mm kalır
+    (üst satırın kuyrukları ile alt satırın noktaları birbirine değmez)."""
+    cx = (alan.bounds[0] + alan.bounds[2]) / 2
     while boy >= en_kucuk - 1e-9:
-        parca, y = [], 0.0
-        for t in satirlar:
-            g = u.yazi_duz(t, 0, 0, boy, aralik=0.11 * boy, dar=dar)
-            taban = affinity.translate(g, 0, 0)
-            parca.append(affinity.translate(taban, 0, y))
-            y -= boy * (1 + AD['satir'])
-        g = unary_union(parca)
-        cx = (alan.bounds[0] + alan.bounds[2]) / 2
-        g = affinity.translate(g, cx - (g.bounds[0] + g.bounds[2]) / 2, (y_ust + y_alt) / 2 - (g.bounds[1] + g.bounds[3]) / 2)
+        g = satir_ciz(satirlar[0], boy, dar)
+        for t in satirlar[1:]:
+            alt = satir_ciz(t, boy, dar)
+            y = -boy * 1.2
+            while affinity.translate(alt, 0, y).distance(g) < AD['ara']:
+                y -= 0.05
+            g = g.union(affinity.translate(alt, 0, y))
+        g = affinity.translate(g, cx, (y_ust + y_alt) / 2 - (g.bounds[1] + g.bounds[3]) / 2)
         if g.within(alan) and g.bounds[3] <= y_ust and g.bounds[1] >= y_alt:
             return g, boy
         boy -= 0.1
@@ -150,9 +165,13 @@ def levha_yazisi(isim=None):
     ad_alani = alan.intersection(box(-99, y_alt, 99, y_ust))
     if not isim:
         return kalinlastir(unary_union([unvan, takim])), None, 'boş', ad_alani
+    elle = [t.strip() for t in isim.split('/')] if '/' in isim else None      # "Ad Ad2/Soyad": satır tam burada bölünür
+    isim = isim.replace('/', ' ')
     kelime = isim.split()
     secenek = [([isim], False, 0.0), ([isim], True, 0.1)]
-    if len(kelime) > 1:
+    if elle:
+        secenek = [(elle, False, 0.0), (elle, True, 0.1)]
+    elif len(kelime) > 1:
         bol = min(range(1, len(kelime)), key=lambda i: abs(len(' '.join(kelime[:i])) - len(' '.join(kelime[i:]))))
         cift = [' '.join(kelime[:bol]), ' '.join(kelime[bol:])]
         secenek += [(cift, False, 0.2), (cift, True, 0.3)]
@@ -163,7 +182,7 @@ def levha_yazisi(isim=None):
             en_iyi = (boy - ceza, g, f"{len(satirlar)} satır, {'dar' if dar else 'normal'} yazı, {boy:.1f} mm")
     if en_iyi is None:
         raise ValueError(f'"{isim}" sığmıyor; daha kısa yaz')
-    ad = kalinlastir(en_iyi[1])
+    ad = en_iyi[1]
     return unary_union([kalinlastir(unary_union([unvan, takim])), ad]), ad, en_iyi[2], ad_alani
 
 
@@ -211,7 +230,7 @@ def onizleme(liste, yol, arka=True):
         ciz(ax, dis, rk['yesil'])
         for ad in ('bej', 'beyaz', 'siyah'):
             ciz(ax, renk[ad], rk[ad])
-        ax.set_title(isim or 'adı boş', fontsize=11)
+        ax.set_title((isim or 'adı boş').replace('/', ' '), fontsize=11)
     if arka:
         ax = axs.flat[len(liste)]; i = u.IGNE
         ciz(ax, affinity.scale(dis, -1, 1, origin=(0, 0)), rk['yesil'])

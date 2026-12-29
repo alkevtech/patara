@@ -433,7 +433,7 @@ def yaz_stl(m, ad):
 
 def dosya_adi(isim):
     tr = str.maketrans('çğıöşüÇĞİÖŞÜ', 'cgiosuCGIOSU')
-    return '-'.join(isim.translate(tr).lower().split())
+    return '-'.join(isim.replace('/', ' ').translate(tr).lower().split())
 
 
 def isim_oku(yol=None):
