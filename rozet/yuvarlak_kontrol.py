@@ -81,8 +81,13 @@ if __name__ == '__main__':
     for p in y.rozet('Ali')[0]['siyah'].slice(0.3).to_polygons():
         kes = kes.symmetric_difference(Polygon(p))
     tamam(kes.intersection(ay).area > 0.98 * ay.area, 'modelde aynalı: önden bakınca doğru okunur')
-    print('\n4. İğne')
-    i = u.IGNE
-    tamam(len(parcalar['beyaz'].decompose()) == 1, 'gövde tek parça, iğne pimleri dahil')
-    tamam(box(-i['boy'] / 2, y.IGNE_Y - 4, i['boy'] / 2, y.IGNE_Y + 4).within(o['disk']) and y.IGNE_Y > 4, f'iğne rozetin içinde, merkezin {y.IGNE_Y:.0f} mm üstünde: öne devrilmez')
+    print('\n4. Arka yüz')
+    g = parcalar['beyaz']
+    tamam(len(g.decompose()) == 1, 'gövde tek parça')
+    if y.PERCIN:
+        tamam(y.IGNE_Y > 4, f'perçinli iğne merkezin {y.IGNE_Y:.0f} mm üstünde: öne devrilmez')
+    else:
+        z = g.bounding_box()[5]
+        arka = sum(Polygon(p).area for p in g.slice(u.KALIN - 0.01).to_polygons())
+        tamam(abs(z - u.KALIN) < 1e-6 and abs(arka - o['disk'].area) < 0.5, f'dümdüz: {u.KALIN:.0f} mm üstünde çıkıntı, yüzeyde çukur yok (yapışkanlı iğne için Ø{2 * y.R:.0f} mm boş alan)')
     print('\nSorun yok.' if not sorun else f'\n{len(sorun)} sorun:\n' + '\n'.join('  - ' + s for s in sorun))

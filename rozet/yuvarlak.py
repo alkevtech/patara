@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Patara Elçisi rozeti, yuvarlak ve isim bantlı: yeşil çemberde beyaz yazılar, ortada kartın ön yüzündeki Patara,
 altında boydan boya bej isim bandı. Dört renk (beyaz gövde, yeşil, bej, siyah), ön yüz tablada (model aynalı),
-arkada ısıl perçin yuvası.
+arkası dümdüz: yapışkanlı iğne yapıştırılır.
 
 Kullanım:  python3 yuvarlak.py     adı boş rozet + isimler.txt'teki her öğrenciye bir rozet (stl/yuvarlak/, gorsel/)
 Satırı kendin bölmek için: Ad Ad2/Soyad. Öğrenci adlı çıktılar herkese açık depoya konmaz.
@@ -27,6 +27,7 @@ ALT = dict(yazi='#24230 AG ROBOTİK', boy=2.8, aralik=0.38)
 BANT = dict(y0=-15.4, y1=-5.0, cizgi=0.8)
 BAS = dict(alt=-4.9, ust=20.8)
 KONTUR = 0.6                    # Patara'nın çevresindeki ve şapkanın altındaki siyah çizgi  # başın oturduğu yükseklik aralığı
+PERCIN = False                  # True: arkada ısıl perçin pimleri (IGNE_Y yüksekliğinde); False: dümdüz, yapışkanlı iğne için
 IGNE_Y = 8.0
 PLAKA = dict(sutun=4, satir=3, adim=62.0)
 _O = None
@@ -127,7 +128,8 @@ def rozet(isim=None):
     govde = u.prizma(ic, 0, u.PAH) + u.prizma(disk, u.PAH, u.KALIN)
     for m in kakma.values():
         govde -= m
-    govde += u.percin_yuvasi(IGNE_Y, u.KALIN)
+    if PERCIN:
+        govde += u.percin_yuvasi(IGNE_Y, u.KALIN)
     govde = reduce(lambda a, b: a + b, [m for m in govde.decompose() if m.volume() > 0.001])
     return {'beyaz': govde, **kakma}, renk, ad, aciklama
 
